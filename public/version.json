@@ -1,12 +1,12 @@
 {
-  "versionCode": 51,
-  "versionName": "1.50",
-  "apkUrl": "https://pub-2416186352064f76ad404097041588ba.r2.dev/MyKiezBerlin.com.apk",
+  "versionCode": 68,
+  "versionName": "1.67",
+  "apkUrl": "https://pub-2416186352064f76ad404097041588ba.r2.dev/MyKiezBerlin.com.apk?v=68",
   "mandatory": false,
   "notes": {
-    "de": "Neu: Unser WhatsApp-Kanal mit Berlin-News und WhatsApp-Gruppen für deinen Kiez (Neukölln, Kreuzberg, Wedding, Moabit, Spandau, Ganz Berlin). Stories jetzt mit WhatsApp-Kanal-Link teilen.",
-    "tr": "Yeni: Berlin haberleri için WhatsApp kanalımız ve semt grupları (Neukölln, Kreuzberg, Wedding, Moabit, Spandau, Ganz Berlin). Hikâyeleri artık WhatsApp kanal linkiyle paylaş.",
-    "en": "New: our WhatsApp channel with Berlin news and WhatsApp groups for your Kiez (Neukölln, Kreuzberg, Wedding, Moabit, Spandau, all Berlin). Share stories with the WhatsApp channel link."
+    "de": "Neu: Story-Videos bis 3 Minuten, Kleinanzeigen als laufendes Band, Ziehen zum Aktualisieren, Sponsor-Bilder laufen automatisch, Updates direkt in der App.",
+    "tr": "Yeni: 3 dakikaya kadar story videoları, kayan mahalle ilanları, aşağı çekerek yenileme, sponsor resimleri kendiliğinden kayıyor, güncellemeler artık uygulamanın içinden.",
+    "en": "New: story videos up to 3 minutes, classifieds as a running strip, pull to refresh, sponsor pictures run by themselves, updates inside the app."
   },
   "beta": {
     "versionCode": 68,
