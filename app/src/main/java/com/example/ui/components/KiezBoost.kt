@@ -275,8 +275,10 @@ fun StoryKeyFields(language: AppLanguage) {
 
 // ---------------- data: /api/sponsor-stories ----------------
 
-data class SponsorStoryMedia(val url: String, val isVideo: Boolean, val caption: String, val createdAt: Long)
-data class SponsorStoryGroup(val id: String, val name: String, val logo: String, val image: String, val media: List<SponsorStoryMedia>)
+// 2026-11-29 (owner "UYGULA 5"): + days = how long this package stays (each package with its own date)
+data class SponsorStoryMedia(val url: String, val isVideo: Boolean, val caption: String, val createdAt: Long, val days: Int = 1)
+// 2026-11-29 (owner "UYGULA 8"): + the sponsor's saved address / Kiez / phone
+data class SponsorStoryGroup(val id: String, val name: String, val logo: String, val image: String, val media: List<SponsorStoryMedia>, val address: String = "", val kiez: String = "", val tel: String = "")
 data class SponsorDeal(val adId: String, val name: String, val what: String, val price: String, val old: String, val url: String, val isVideo: Boolean, val ends: Long)
 
 object SponsorStoriesRepo {
@@ -298,9 +300,10 @@ object SponsorStoriesRepo {
                 val ms = g.optJSONArray("media")
                 val media = (0 until (ms?.length() ?: 0)).mapNotNull { j ->
                     val m = ms!!.optJSONObject(j) ?: return@mapNotNull null
-                    SponsorStoryMedia(abs(m.optString("url")), m.optString("type") == "video", m.optString("caption"), m.optLong("created_at"))
+                    SponsorStoryMedia(abs(m.optString("url")), m.optString("type") == "video", m.optString("caption"), m.optLong("created_at"), m.optInt("days", 1).coerceAtLeast(1))
                 }
-                if (media.isEmpty()) null else SponsorStoryGroup(g.optString("id"), g.optString("name"), abs(g.optString("logo")), abs(g.optString("image")), media)
+                if (media.isEmpty()) null else SponsorStoryGroup(g.optString("id"), g.optString("name"), abs(g.optString("logo")), abs(g.optString("image")), media,
+                    g.optString("address"), g.optString("kiez"), g.optString("tel").ifBlank { g.optString("wa") })
             }
             val ds = o.optJSONArray("deals")
             val deals = (0 until (ds?.length() ?: 0)).mapNotNull { i ->
@@ -414,7 +417,10 @@ fun SponsorStoryViewer(groups: List<SponsorStoryGroup>, startGroup: Int, startMe
                     Column(Modifier.weight(1f)) {
                         Text(g.name, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val min = ((System.currentTimeMillis() - m.createdAt) / 60000).coerceAtLeast(1)
-                        Text("🤝 Sponsor · " + if (min < 60) "$min min" else "${min / 60} h", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
+                        // 2026-11-29 (owner "UYGULA 5"): date of this package + its days ("📅 29.11 · 3 gün")
+                        val day = java.text.SimpleDateFormat("dd.MM", java.util.Locale.GERMANY).format(java.util.Date(m.createdAt))
+                        val pkg = "📅 $day" + if (m.days > 1) " · ${m.days} " + pk(language, "Tage", "gün", "days") else ""
+                        Text("🤝 Sponsor · $pkg · " + if (min < 60) "$min min" else "${min / 60} h", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
                     }
                     TextButton(onClick = onClose) { Text("✕", color = Color.White, fontSize = 22.sp) }
                 }
@@ -442,6 +448,12 @@ fun SponsorStoryViewer(groups: List<SponsorStoryGroup>, startGroup: Int, startMe
                     }
                 }
                 if (m.caption.isNotBlank()) Text(m.caption, color = Color.White, fontSize = 15.sp)
+                // 2026-11-29 (owner "UYGULA 8"): saved address / Kiez + phone of the sponsor
+                val contact = listOfNotNull(
+                    (g.address.ifBlank { g.kiez }).takeIf { it.isNotBlank() }?.let { "📍 $it" },
+                    g.tel.takeIf { it.isNotBlank() }?.let { "☎️ $it" }
+                ).joinToString(" · ")
+                if (contact.isNotBlank()) Text(contact, color = Color.White.copy(alpha = 0.85f), fontSize = 12.5.sp)
                 Box(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Gold).clickable {
                         val id = g.id
