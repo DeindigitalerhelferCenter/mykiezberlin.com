@@ -115,11 +115,36 @@
       '<figcaption style="padding:6px 8px;font-size:11.5px"><b>' + e(m.name || m.ad_id) + "</b><br>" + e(m.caption || "") + '<br><span style="color:#8b949e">' + new Date(m.created_at).toLocaleString("de-DE") + (m.bytes ? " · " + kb(m.bytes) : "") + (m.status === "hidden" ? " · gizli" : "") + "</span>" +
       '<div style="display:flex;gap:4px;margin-top:6px"><button type="button" data-s="' + (m.status === "hidden" ? "live" : "hidden") + '" style="' + BTN + ';flex:1;padding:5px">' + (m.status === "hidden" ? "👁 Göster" : "🙈 Gizle") + '</button>' +
       '<button type="button" data-s="delete" style="' + BTN + ';padding:5px" title="Kalıcı sil · endgültig löschen">🗑️</button></div>' +
+      storyBox(m) +
       // 2026-11-17 (owner): order of the pictures (same order in web and app) – only inside one sponsor
       (movable ? '<div style="display:flex;gap:4px;margin-top:4px">' + [["first", "⏮", "En öne"], ["up", "◀", "Bir öne"], ["down", "▶", "Bir arkaya"], ["last", "⏭", "En arkaya"]].map(function (b) { return '<button type="button" data-to="' + b[0] + '" title="' + b[2] + '" style="' + BTN + ';flex:1;padding:4px">' + b[1] + "</button>"; }).join("") + "</div>" : "") +
       "</figcaption></figure>";
   }
+  // 2026-11-29 (owner "UYGULA 4"): ☑ = this (older) picture/video goes into TODAY's story package of the sponsor for the
+  // days next to it; untick = out of the story (the picture stays in the sponsor window). Same as in the sponsor panel.
+  function storyBox(m) {
+    if (m.media_type !== "image" && m.media_type !== "video") return "";
+    var now = Date.now(), days = Number(m.days) || 1, perm = days >= 3650;
+    var picked = Number(m.story_at) > 0 && Number(m.story_at) + Math.max(1, Number(m.story_days) || 1) * 86400000 > now;
+    var own = !perm && m.created_at + days * 86400000 > now;
+    var d = picked ? Math.max(1, Number(m.story_days) || 1) : perm ? 1 : days;
+    var info = picked ? "📣 Story ab " + new Date(Number(m.story_at)).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " · " + d + " T."
+      : own ? "📣 in der Story (" + days + " T.)" : perm ? "nur Fenster · sadece pencere" : "abgelaufen · süresi doldu";
+    return '<div style="display:flex;gap:4px;align-items:center;margin-top:6px;flex-wrap:wrap"><label style="display:flex;gap:4px;align-items:center;margin:0" title="Bugünkü story paketine ekle · zum heutigen Story-Paket">' +
+      '<input type="checkbox" data-pick="1"' + (picked ? " checked" : "") + ' style="width:auto"> ☑</label>' +
+      '<input type="number" min="1" step="1" data-pdays="1" value="' + d + '" style="width:58px;padding:3px 4px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px"> gün' +
+      '<span style="color:#8b949e;font-size:11px;width:100%">' + e(info) + "</span></div>";
+  }
   function bindFigs(grid, reload) {
+    grid.querySelectorAll("input[data-pick]").forEach(function (b) {
+      if (b.dataset.bound) return;
+      b.dataset.bound = "1";
+      b.onchange = function () {
+        var fig = b.closest("figure"), d = Math.max(1, Math.floor(Number(fig.querySelector("[data-pdays]").value) || 1));
+        b.disabled = true;
+        panel("adminPickStory", { id: fig.dataset.id, on: b.checked, days: d }).then(reload);
+      };
+    });
     grid.querySelectorAll("button[data-s]").forEach(function (b) {
       if (b.dataset.bound) return;
       b.dataset.bound = "1";

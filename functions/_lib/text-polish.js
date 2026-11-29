@@ -140,3 +140,31 @@ export async function finishPair(env, p) {
     tDe: tidy(q.tDe, "de", "text"), tTr: tidy(q.tTr, "tr", "text"),
   };
 }
+
+/**
+ * 2026-11-29 (owner "UYGULA 10"): a short text in ONE or both languages (sponsor caption) – AI corrects grammar, spelling,
+ * capital letters (German nouns, "Kampanya" at the start of a part) and punctuation; names, shops, brands, streets,
+ * prices and web addresses stay exactly as they are; nothing is translated. Keeps the old text when the answer looks wrong.
+ */
+export async function fixWriting(env, text) {
+  const src = String(text || "").trim();
+  if (!src || !env || !env.AI) return src;
+  const sys = "Du bist Korrektor einer Berliner App (Deutsch und Türkisch). Korrigiere NUR Grammatik, Rechtschreibung, Groß- und Kleinschreibung " +
+    "(Satzanfang groß, jeder Teil nach ' / ', ' · ', ' - ' beginnt groß, deutsche Nomen groß) und Zeichensetzung (Punkt, Komma, Ausrufe- und Fragezeichen). " +
+    "Jede Sprache bleibt in ihrer Sprache – NICHTS übersetzen. Namen von Geschäften, Marken, Personen, Straßen, Preise, Telefonnummern, Webadressen und Emojis genau so lassen. " +
+    "Nichts hinzufügen, nichts weglassen. Antworte NUR mit dem korrigierten Text.";
+  for (const model of MODELS) {
+    try {
+      const out = await withTimeout(env.AI.run(model, { messages: [{ role: "system", content: sys }, { role: "user", content: src }], max_tokens: 500, temperature: 0.1 }), 9000);
+      const v = answer(out);
+      if (!v) continue;
+      if (v.length < src.length * 0.7 || v.length > src.length * 1.4 + 10) return src; // shortened / invented -> keep
+      const urls = src.match(URLS) || [];
+      if (urls.some((u) => !v.includes(u))) return src; // a web address changed -> keep
+      const nums = (s) => (s.match(/\d+/g) || []).join(",");
+      if (nums(v) !== nums(src)) return src; // a price / number changed -> keep
+      return v;
+    } catch (e) { /* next model */ }
+  }
+  return src;
+}

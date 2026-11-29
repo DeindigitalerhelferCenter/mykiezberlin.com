@@ -154,6 +154,24 @@ async function plannerAiFill(row, force) {
     if (data.kiez && (force || !row.kiez.trim() || row.kiez === "Ganz Berlin")) row.kiez = data.kiez;
     if (data.kind && (force || !row.kind.trim() || row.kind === "news")) row.kind = data.kind;
     plannerDateFromPicture(row, data.date);
+    // 2026-11-29 (owner "UYGULA 8"): saved sponsor on the picture -> its Kiez, web page, address + phone (only empty fields)
+    const sp = data.sponsor;
+    if (sp) {
+      row.sponsor = sp.name;
+      if (sp.kiez && (force || !row.kiez.trim() || row.kiez === "Ganz Berlin")) row.kiez = sp.kiez;
+      if (sp.web && (force || !row.link.trim())) row.link = sp.web;
+      const contact = [sp.address ? "📍 " + sp.address : sp.kiez ? "📍 " + sp.kiez : "", sp.tel ? "☎️ " + sp.tel : ""].filter(Boolean).join(" · ");
+      const digits = String(sp.tel || "").replace(/\D/g, "").slice(-6);
+      const has = (sp.address && row.subtext.includes(sp.address.split(",")[0])) || (digits && row.subtext.replace(/\D/g, "").includes(digits));
+      if (contact && !has) row.subtext = (row.subtext.trim() + "\n\n" + contact).trim();
+    }
+    // 2026-11-29 (owner "UYGULA 9"): price on the picture -> offer under "Güncel indirimler" (only empty fields)
+    const dl = data.deal;
+    if (dl && dl.price && (force || !(row.deal_price || "").trim())) {
+      row.deal_price = dl.price;
+      row.deal_old = dl.old || "";
+      row.deal_what = dl.what || row.headline.split(" · ")[0].slice(0, 80);
+    }
     row.ai = "ok";
   } catch (e) {
     row.ai = "error";
@@ -351,7 +369,7 @@ function renderPlannerRows() {
           <label style="display: grid; gap: 2px; flex: 1;">⏹️ Bitiş<input type="datetime-local" class="form-control" value="${toLocalInput(row.end)}" onchange="plannerSet(${row.key}, 'end', this.value)"></label>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="color: #8b949e;">${row.status === "ok" ? "✅ Planlandı" : row.status === "error" ? `❌ ${adminEsc(row.error || "Hata")}` : row.status === "busy" ? "⏳ Yükleniyor…" : row.ai === "busy" ? "✨ KI resmi okuyor…" : row.ai === "error" ? `KI: ${adminEsc(row.aiError || "Fehler")} · ` + `${Math.max(1, Math.ceil((row.end - row.start) / 3600000))} saat yayında` : `${Math.max(1, Math.ceil((row.end - row.start) / 3600000))} saat yayında`}${row.aiDate ? ` · 📅 Tarih resimden: ${adminEsc(row.aiDate)}` : ""}</span>
+          <span style="color: #8b949e;">${row.status === "ok" ? "✅ Planlandı" : row.status === "error" ? `❌ ${adminEsc(row.error || "Hata")}` : row.status === "busy" ? "⏳ Yükleniyor…" : row.ai === "busy" ? "✨ KI resmi okuyor…" : row.ai === "error" ? `KI: ${adminEsc(row.aiError || "Fehler")} · ` + `${Math.max(1, Math.ceil((row.end - row.start) / 3600000))} saat yayında` : `${Math.max(1, Math.ceil((row.end - row.start) / 3600000))} saat yayında`}${row.aiDate ? ` · 📅 Tarih resimden: ${adminEsc(row.aiDate)}` : ""}${row.sponsor ? ` · 🤝 Sponsor: ${adminEsc(row.sponsor)} (adres/telefon eklendi)` : ""}</span>
           <span style="display: flex; gap: 5px;">
             ${row.file ? `<button class="chip-btn" title="Resimden yeniden doldur" onclick="plannerAiButton(${row.key})">${row.ai === "busy" ? "⏳ KI…" : row.ai === "ok" ? "✨ KI ✓" : row.ai === "error" ? `✨ KI ✗` : "✨ KI"}</button>` : ""}
             ${row.headline.trim() || row.subtext.trim() ? `<button class="chip-btn" title="Dilbilgisi, büyük/küçük harf, noktalama ve çeviriyi kontrol et" onclick="plannerPolish(${row.key})">${row.polish === "busy" ? "⏳ Düzelt…" : row.polish === "ok" ? "🔤 Düzelt ✓" : row.polish === "error" ? "🔤 Düzelt ✗" : "🔤 Düzelt"}</button>` : ""}
@@ -386,6 +404,9 @@ async function plannerUploadAll() {
   const missing = todo.filter((r) => !r.headline.trim());
   if (missing.length) { alert(`${missing.length} story'de başlık eksik.`); return; }
   for (const row of todo) {
+    // 2026-11-29 (owner "UYGULA 10"): text the admin typed himself (not filled + checked by the KI) is corrected
+    // automatically before sending – grammar, capital letters, punctuation; names stay (same as "🔤 Düzelt")
+    if (row.ai !== "ok" && row.polish !== "ok" && (row.headline.trim() || row.subtext.trim())) await plannerPolish(row.key).catch(() => {});
     row.status = "busy";
     renderPlannerRows();
     try {

@@ -232,16 +232,30 @@ input.mdays-n{width:90px!important;padding:6px 8px!important}
       if (m.media_type === "image" || m.media_type === "video") {
         var tr = lang === "tr";
         var days = Number(m.days) || 1;
-        var left = m.created_at + days * 86400000 - Date.now();
+        // 2026-11-29 (owner "UYGULA 3"): ☑ = this older picture/video goes into TODAY's story package for the days next
+        // to it (story_at = day it was ticked); window-only pictures (days >= 3650) are in the story only when ticked
+        var picked = Number(m.story_at) > 0 && Number(m.story_at) + Math.max(1, Number(m.story_days) || 1) * 86400000 > Date.now();
+        var perm = days >= 3650;
+        if (picked) days = Math.max(1, Number(m.story_days) || 1);
+        else if (perm) days = 1;
+        var left = (picked ? Number(m.story_at) : perm ? 0 : m.created_at) + days * 86400000 - Date.now();
         var ex = document.createElement("div");
         ex.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:4px 8px 8px;font-size:12px";
         ex.innerHTML = '<label style="display:flex;gap:4px;align-items:center;margin:0"><input type="checkbox" class="msel" style="width:auto"> ☑</label>' +
           daysField(days, "mdays") +
-          '<span class="muted">' + (left > 0 ? (tr ? "kalan " : "noch ") + (left > 86400000 ? Math.ceil(left / 86400000) + (tr ? " gün" : " T.") : Math.max(1, Math.round(left / 3600000)) + " h") : (tr ? "süresi doldu" : "abgelaufen")) + "</span>" +
+          '<span class="muted">' + (left > 0 ? (picked ? "📣 " + new Date(Number(m.story_at)).toLocaleDateString(lang, { day: "2-digit", month: "2-digit" }) + " · " : "") + (tr ? "kalan " : "noch ") + (left > 86400000 ? Math.ceil(left / 86400000) + (tr ? " gün" : " T.") : Math.max(1, Math.round(left / 3600000)) + " h") : perm ? (tr ? "sadece pencerede · ☑ = bugün story'de" : "nur im Fenster · ☑ = heute in der Story") : (tr ? "süresi doldu · ☑ = bugün tekrar story'de" : "abgelaufen · ☑ = heute wieder in der Story")) + "</span>" +
           '<button type="button" class="m1share" style="border:0;border-radius:8px;padding:4px 8px;background:#1f6feb;color:#fff;cursor:pointer">📤</button>';
-        ex.querySelector(".msel").checked = !!selected[m.id];
-        ex.querySelector(".msel").onchange = function () { if (this.checked) selected[m.id] = 1; else delete selected[m.id]; };
-        ex.querySelector(".mdays").onchange = function () { var sel = this; var v = cleanDays(sel.value); if (!v) { sel.value = days; return; } sel.disabled = true; api("setDays", { id: m.id, days: v }).then(load); };
+        ex.querySelector(".msel").checked = !!selected[m.id] || picked;
+        ex.querySelector(".msel").title = tr ? "Bugünkü story paketine ekle" : "Zum heutigen Story-Paket";
+        ex.querySelector(".msel").onchange = function () {
+          var box = this, on = box.checked;
+          if (on) selected[m.id] = 1; else delete selected[m.id];
+          // an upload that is still in the story by its own days only needs the share selection
+          if (!perm && !picked && m.created_at + (Number(m.days) || 1) * 86400000 > Date.now()) return;
+          box.disabled = true;
+          api("pickStory", { id: m.id, on: on, days: cleanDays(ex.querySelector(".mdays").value) || 1 }).then(load);
+        };
+        ex.querySelector(".mdays").onchange = function () { var sel = this; var v = cleanDays(sel.value); if (!v) { sel.value = days; return; } if (perm && !picked) return; /* 2026-11-29: window picture – the days count when it is ticked */ sel.disabled = true; api("setDays", { id: m.id, days: v }).then(load); };
         ex.querySelector(".m1share").onclick = function () { shareItems([m]); };
         fig.appendChild(ex);
       }

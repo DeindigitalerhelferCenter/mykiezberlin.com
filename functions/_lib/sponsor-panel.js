@@ -20,9 +20,41 @@ export async function ensureSponsorTables(database) {
     await database.prepare(`ALTER TABLE sponsor_media ADD COLUMN days INTEGER DEFAULT 1`).run().catch(() => {});
     sortReady = true;
   }
+  // 2026-11-29 (owner "UYGULA"): an older picture of the sponsor window goes into the story only when it is ticked (☑):
+  // story_at = the day it was ticked, story_days = how long it stays from then on. 0 = not ticked.
+  if (!pickReady) {
+    await database.prepare(`ALTER TABLE sponsor_media ADD COLUMN story_at INTEGER DEFAULT 0`).run().catch(() => {});
+    await database.prepare(`ALTER TABLE sponsor_media ADD COLUMN story_days INTEGER DEFAULT 0`).run().catch(() => {});
+    pickReady = true;
+  }
 }
 
 let sortReady = false;
+let pickReady = false;
+
+/**
+ * 2026-11-29 (owner "UYGULA 1-3"): which sponsor uploads are in the story right now.
+ * - a normal upload: from its upload time for its own number of days (each package on its own: 3 days, 5 days …)
+ * - pictures that only belong to the sponsor window (days >= PERM_DAYS, e.g. 36500 "stays until deleted") and the
+ *   logo are NOT in the story …
+ * - … unless the sponsor/admin ticked them (☑): then from that day for story_days days.
+ * Use with the table alias m; binds: now - 7 days, now, now.
+ */
+export const PERM_DAYS = 3650;
+export const STORY_LIVE_SQL = `((COALESCE(m.days, 1) < ${PERM_DAYS} AND (m.created_at > ? OR m.days > 7) AND m.created_at + COALESCE(m.days, 1) * 86400000 > ?)
+  OR (COALESCE(m.story_at, 0) > 0 AND m.story_at + MAX(1, COALESCE(m.story_days, 1)) * 86400000 > ?))`;
+
+/** Start of the story time of one upload: the day it was ticked, else the upload time. */
+export function storyStart(r, now = Date.now()) {
+  const pickLive = Number(r.story_at) > 0 && Number(r.story_at) + Math.max(1, Number(r.story_days) || 1) * 86400000 > now;
+  return pickLive ? Number(r.story_at) : Number(r.created_at);
+}
+
+/** Days the upload stays in the story (ticked: story_days, else its own days). */
+export function storyDays(r, now = Date.now()) {
+  const pickLive = Number(r.story_at) > 0 && Number(r.story_at) + Math.max(1, Number(r.story_days) || 1) * 86400000 > now;
+  return pickLive ? Math.max(1, Number(r.story_days) || 1) : Math.max(1, Number(r.days) || 1);
+}
 
 /** Order of sponsor pictures everywhere (web, app, panels): moved ones by their place, the rest newest first. */
 export const MEDIA_ORDER = "COALESCE(NULLIF(sort, 0), created_at) DESC";

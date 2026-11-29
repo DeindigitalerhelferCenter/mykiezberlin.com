@@ -258,6 +258,14 @@ export async function onRequestPost({ request, env }) {
         .all();
       return json({ groups: results });
     }
+    // 2026-11-29 (owner "UYGULA 4"): the admin ticks (☑) an older picture of a sponsor -> it goes into today's story
+    // package for `days` days; untick -> out of the story again (the picture stays in the sponsor window)
+    if (action === "adminPickStory") {
+      await ensureSponsorTables(database);
+      const row = await database.prepare(`SELECT m.id, a.plan FROM sponsor_media m LEFT JOIN ads a ON a.id = m.ad_id WHERE m.id = ?`).bind(cleanText(body.id, 60)).first();
+      if (!row) return json({ error: "not_found" }, 404);
+      return json(await pickStory(database, row.id, body.on, cleanStoryDays("l", body.days)));
+    }
     if (action === "adminMediaOf") {
       const limit = Math.min(Math.max(Number(body.limit) || 24, 1), 60);
       const offset = Math.max(Number(body.offset) || 0, 0);
@@ -266,7 +274,7 @@ export async function onRequestPost({ request, env }) {
       const where = `${adId ? "m.ad_id = ? AND " : ""}m.created_at > ?`;
       const args = adId ? [adId, since] : [since];
       const { results } = await database
-        .prepare(`SELECT m.id, m.ad_id, m.media_key, m.media_type, m.caption, m.status, m.created_at, m.by_admin, m.bytes, a.name FROM sponsor_media m LEFT JOIN ads a ON a.id = m.ad_id WHERE ${where} ORDER BY ${adId ? "COALESCE(NULLIF(m.sort, 0), m.created_at) DESC" : "m.created_at DESC"} LIMIT ? OFFSET ?`)
+        .prepare(`SELECT m.id, m.ad_id, m.media_key, m.media_type, m.caption, m.status, m.created_at, m.by_admin, m.bytes, COALESCE(m.days, 1) AS days, COALESCE(m.story_at, 0) AS story_at, COALESCE(m.story_days, 0) AS story_days, a.name, a.plan FROM sponsor_media m LEFT JOIN ads a ON a.id = m.ad_id WHERE ${where} ORDER BY ${adId ? "COALESCE(NULLIF(m.sort, 0), m.created_at) DESC" : "m.created_at DESC"} LIMIT ? OFFSET ?`)
         .bind(...args, limit + 1, offset)
         .all();
       return json({ media: results.slice(0, limit), more: results.length > limit });
@@ -364,7 +372,7 @@ export async function onRequestPost({ request, env }) {
   if (!ad) return json({ error: "unauthorized" }, 401);
   if (action === "me") {
     const { results } = await database
-      .prepare(`SELECT id, media_key, media_type, caption, status, created_at, days FROM sponsor_media WHERE ad_id = ? ORDER BY ${MEDIA_ORDER} LIMIT 200`) /* 2026-11-23: + days */
+      .prepare(`SELECT id, media_key, media_type, caption, status, created_at, days, COALESCE(story_at, 0) AS story_at, COALESCE(story_days, 0) AS story_days FROM sponsor_media WHERE ad_id = ? ORDER BY ${MEDIA_ORDER} LIMIT 200`) /* 2026-11-23: + days */
       .bind(ad.id)
       .all();
     const stats = await database.prepare(`SELECT SUM(imp) AS imp, SUM(clk) AS clk FROM ad_stats WHERE ad_id = ? AND day >= ?`).bind(ad.id, new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10)).first();
@@ -410,12 +418,38 @@ export async function onRequestPost({ request, env }) {
       .run();
     return json({ ok: true, which, url });
   }
+  // 2026-11-29 (owner "UYGULA 3"): the existing ☑ box of an older picture/video -> into today's story package
+  // (for the days next to it); untick -> out of the story. Nothing is deleted.
+  if (action === "pickStory") {
+    await ensureSponsorTables(database);
+    const row = await database.prepare(`SELECT id FROM sponsor_media WHERE id = ? AND ad_id = ?`).bind(cleanText(body.id, 60), ad.id).first();
+    if (!row) return json({ error: "not_found" }, 404);
+    return json(await pickStory(database, row.id, body.on, cleanStoryDays(ad.plan, body.days)));
+  }
   // 2026-11-23 (owner "UYGULA 11"): the sponsor changes how long an upload stays in the story (1, 2, 3 or 7 days)
   if (action === "setDays") {
     const days = cleanStoryDays(ad.plan, body.days); // 2026-11-25 (owner): Basic 1/2/3/7, Plus ≤ 14, Premium free
+    // 2026-11-29 (owner "UYGULA 3"): a ticked older picture -> its days from the day it was ticked (story_days)
+    await ensureSponsorTables(database);
+    const picked = await database.prepare(`SELECT COALESCE(story_at, 0) AS story_at FROM sponsor_media WHERE id = ? AND ad_id = ?`).bind(cleanText(body.id, 60), ad.id).first();
+    if (picked && picked.story_at > 0) {
+      await database.prepare(`UPDATE sponsor_media SET story_days = ? WHERE id = ? AND ad_id = ?`).bind(days, cleanText(body.id, 60), ad.id).run();
+      return json({ ok: true, days, picked: true });
+    }
     const r = await database.prepare(`UPDATE sponsor_media SET days = ? WHERE id = ? AND ad_id = ?`).bind(days, cleanText(body.id, 60), ad.id).run();
     if (!r.meta || !r.meta.changes) return json({ error: "not_found" }, 404);
     return json({ ok: true, days });
   }
   return json({ error: "bad_request" }, 400);
+}
+
+/** 2026-11-29 (owner "UYGULA 3-4"): tick / untick one sponsor upload for today's story package. */
+async function pickStory(database, id, on, days) {
+  if (on) {
+    const now = Date.now();
+    await database.prepare(`UPDATE sponsor_media SET story_at = ?, story_days = ? WHERE id = ?`).bind(now, days, id).run();
+    return { ok: true, picked: true, story_at: now, days };
+  }
+  await database.prepare(`UPDATE sponsor_media SET story_at = 0, story_days = 0 WHERE id = ?`).bind(id).run();
+  return { ok: true, picked: false };
 }

@@ -8,6 +8,8 @@ import { cleanStoryDays, mediaQuota, parseExtra } from "../_lib/plans.js";
 import { ensureSponsorTables, MEDIA_ORDER, sponsorFromToken } from "../_lib/sponsor-panel.js";
 import { isVipAd } from "../_lib/story-vip.js";
 import { BIG_TYPES, bigRef } from "../_lib/big-upload.js";
+import { polishHeadline, polishText } from "../_lib/story-offer.js"; // 2026-11-29 (owner "UYGULA 10")
+import { fixWriting } from "../_lib/text-polish.js";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
@@ -26,7 +28,7 @@ export async function onRequestGet({ request, env }) {
   return json({ media: results.map((m) => ({ ...m, url: m.media_key.startsWith("/") || m.media_key.startsWith("https://") ? m.media_key : `/media/${m.media_key}` /* 2026-11-14: instagram posts */ })) }, 200, { "cache-control": "public, max-age=60" });
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   const database = await db(env);
   if (!database) return noDb();
   if (!env.BUCKET) return json({ error: "r2_unbound" }, 503);
@@ -67,15 +69,26 @@ export async function onRequestPost({ request, env }) {
   }
 
   const id = crypto.randomUUID();
+  // 2026-11-29 (owner "UYGULA 10"): the caption is written correctly – fixed rules at once (capital letters, spaces,
+  // punctuation, every part after " / " " · " " - " capital), then one AI pass in the background (grammar, German nouns);
+  // names, shops, prices and web addresses stay, nothing is translated
+  const rawCaption = cleanText(form.get("caption"), 300);
+  let caption = rawCaption;
+  try { caption = /[\n.!?]\s*\S/.test(rawCaption) ? polishText(rawCaption) : polishHeadline(rawCaption); } catch (e) { caption = rawCaption; }
+  caption = String(caption || rawCaption).slice(0, 300);
   const key = ref ? ref.key : `ads/media/${ad.id}/${id}.${ext}`;
   if (!ref) await env.BUCKET.put(key, file.stream(), { httpMetadata: { contentType: file.type } });
   await database
     .prepare(`INSERT INTO sponsor_media (id, ad_id, media_key, media_type, caption, status, bytes, created_at, by_admin) VALUES (?, ?, ?, ?, ?, 'live', ?, ?, ?)`)
-    .bind(id, ad.id, key, isVideo ? "video" : "image", cleanText(form.get("caption"), 300), file.size, Date.now(), byAdmin)
+    .bind(id, ad.id, key, isVideo ? "video" : "image", caption, file.size, Date.now(), byAdmin)
     .run();
   // 2026-11-23 (owner "UYGULA 11"): 1, 2, 3 or 7 days in the sponsor story (default 1 = as before)
   // 2026-11-25 (owner): Basic 1/2/3/7, Plus up to 14, Premium any number (lib/plans.js cleanStoryDays)
   const days = cleanStoryDays(ad.plan, form.get("days"));
   if (days !== 1) await database.prepare(`UPDATE sponsor_media SET days = ? WHERE id = ?`).bind(days, id).run().catch(() => {});
+  if (caption && env.AI) {
+    const fix = fixWriting(env, caption).then((v) => (v && v !== caption ? database.prepare(`UPDATE sponsor_media SET caption = ? WHERE id = ? AND caption = ?`).bind(String(v).slice(0, 300), id, caption).run() : null)).catch(() => {});
+    if (typeof waitUntil === "function") waitUntil(fix);
+  }
   return json({ ok: true, id, url: `/media/${key}` }, 201);
 }

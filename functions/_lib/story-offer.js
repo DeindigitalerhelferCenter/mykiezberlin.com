@@ -24,7 +24,9 @@ export function polishHeadline(h) {
   const s = String(h || "").trim();
   if (!s) return s;
   try {
-    return s.split(/(\s+[·|]\s+)/).map((part, i) => (i % 2 ? part : tidy(part, langOf(part), "headline") || part)).join("");
+    // 2026-11-29 (owner "UYGULA 10"): also "/" and " – " / " - " separate parts ("kampanya/ angebot" -> "Kampanya / Angebot");
+    // a slash without any space (web addresses, 1/2) is no separator
+    return s.split(/(\s+[·|–-]\s+|\s*\/\s+|\s+\/\s*)/).map((part, i) => (i % 2 ? (/\//.test(part) ? " / " : part) : /^\s*(https?:\/\/|www\.)/i.test(part) ? part : tidy(part, langOf(part), "headline") || part)).join("");
   } catch (e) {
     return s;
   }

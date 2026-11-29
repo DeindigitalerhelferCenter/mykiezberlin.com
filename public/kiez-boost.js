@@ -168,6 +168,19 @@
     show();
   }
   function ago(t) { var m = Math.max(1, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + " min" : Math.round(m / 60) + " h"; }
+  // 2026-11-29 (owner "UYGULA 5"): every package with its own date and days ("29.11 · 3 Tage / 3 gün")
+  function pkgDate(m) {
+    var d = new Date(m.created_at), dd = ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2);
+    var n = Number(m.days) || 1;
+    return "📅 " + dd + (n > 1 ? " · " + n + " " + L("Tage", "gün", "days") : "");
+  }
+  // 2026-11-29 (owner "UYGULA 8"): the sponsor's saved address / Kiez / phone under the picture
+  function contactLine(s) {
+    var p = [];
+    if (s.address) p.push("📍 " + s.address); else if (s.kiez) p.push("📍 " + s.kiez);
+    if (s.tel || s.wa) p.push("☎️ " + (s.tel || s.wa));
+    return p.length ? '<p class="mk-sps-cap" style="opacity:.85;font-size:12.5px;margin-top:2px">' + e(p.join(" · ")) + "</p>" : "";
+  }
   function show() {
     var box = document.getElementById("mk-sps-viewer");
     if (!box || !V) return;
@@ -177,11 +190,11 @@
     box.innerHTML =
       '<div class="mk-sps-card">' +
       '<div class="mk-sps-bars">' + bars + "</div>" +
-      '<div class="mk-sps-head"><img src="' + e(s.logo || s.image || "assets/images/mykiez_logo.png") + '" alt=""><div><b>' + e(s.name) + "</b><small>🤝 " + e(L("Sponsor", "Sponsor")) + " · " + ago(m.created_at) + "</small></div>" +
+      '<div class="mk-sps-head"><img src="' + e(s.logo || s.image || "assets/images/mykiez_logo.png") + '" alt=""><div><b>' + e(s.name) + "</b><small>🤝 " + e(L("Sponsor", "Sponsor")) + " · " + e(pkgDate(m)) + " · " + ago(m.created_at) + "</small></div>" +
       '<button type="button" class="mk-sps-x" aria-label="' + e(L("Schließen", "Kapat", "Close")) + '">✕</button></div>' +
       '<div class="mk-sps-media">' + (m.type === "video" ? '<video src="' + e(m.url) + '" autoplay playsinline controls></video>' : '<img src="' + e(m.url) + '" alt="">') +
       '<button type="button" class="mk-sps-prev" aria-label="zurück"></button><button type="button" class="mk-sps-next" aria-label="weiter"></button></div>' +
-      (m.caption ? '<p class="mk-sps-cap">' + e(m.caption) + "</p>" : "") +
+      (m.caption ? '<p class="mk-sps-cap">' + e(m.caption) + "</p>" : "") + contactLine(s) +
       '<button type="button" class="mk-sps-more">🤝 ' + e(L("Zum Sponsor", "Sponsora git", "Open sponsor")) + " →</button></div>";
     box.querySelector(".mk-sps-x").onclick = closeViewer;
     box.querySelector(".mk-sps-prev").onclick = function () { step(-1); };

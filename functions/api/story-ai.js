@@ -1,7 +1,8 @@
 // POST /api/story-ai (admin token) – reads a story picture (or a video frame) with Cloudflare Workers AI
 // and suggests headline and text in German + Turkish, Kiez, category and a web link found on the picture.
 // Form field "image": JPEG/PNG/WebP, max 4 MB (the clients send a reduced copy).
-import { isAdmin, json } from "../_lib/util.js";
+import { db, isAdmin, json } from "../_lib/util.js";
+import { parseExtra } from "../_lib/plans.js";
 import kiezData from "../_lib/kieze.json";
 import { finishPair, mixedLang, tidy } from "../_lib/text-polish.js";
 
@@ -30,7 +31,7 @@ kiezData.kieze.forEach((k) => String(k.postalCodes || "").split(/[^\d]+/).filter
 
 const PROMPT = `Du bist Redakteur der Berliner Lokal-App "My Kiez Berlin". Lies ALLES, was auf dem Bild steht (Überschriften, Datum, Uhrzeit, Ort, Preise, Webadressen) und beschreibe, was zu sehen ist.
 Antworte NUR mit JSON, ohne Erklärung, genau in dieser Form:
-{"headline_de":"…","headline_tr":"…","text_de":"…","text_tr":"…","place":"…","kind":"…","link":"…","date":"…"}
+{"headline_de":"…","headline_tr":"…","text_de":"…","text_tr":"…","place":"…","kind":"…","link":"…","date":"…","firm":"…","phone":"…","item":"…","price":"…","old_price":"…"}
 Regeln:
 - date: das Datum der Veranstaltung / des Angebots, das auf dem Bild steht, als JJJJ-MM-TT (fehlt das Jahr, nimm ${new Date().getFullYear()}). Steht kein Datum auf dem Bild: "".
 - headline_de / headline_tr: kurze Schlagzeile (max. 60 Zeichen), Deutsch bzw. Türkisch.
@@ -38,6 +39,11 @@ Regeln:
 - place: Berliner Kiez oder Ort vom Bild, sonst "".
 - kind: eines von ${KINDS.join(", ")}.
 - link: Webadresse, die auf dem Bild steht (mit https://), sonst "".
+- firm: Name des Geschäfts / der Firma / Marke auf dem Bild genau so geschrieben, sonst "".
+- phone: Telefonnummer auf dem Bild, sonst "".
+- price: der (Angebots-)Preis auf dem Bild mit € (z. B. "0,99 €"), sonst "". old_price: der alte / durchgestrichene Preis ("statt …"), sonst "". item: wofür der Preis gilt (kurz, z. B. "Ayran 1 L"), sonst "".
+- Namen von Geschäften, Marken, Straßen und deutsche Eigennamen NICHT übersetzen, genau so lassen.
+- Rechtschreibung: Satzanfang groß, deutsche Nomen groß, Punkt/Komma/Ausrufe- und Fragezeichen richtig.
 - 2026-11-17: headline_de, headline_tr, text_de und text_tr dürfen NIE leer sein – egal welches Bild.
   Steht kaum oder kein Text auf dem Bild (Foto, Screenshot, Produkt, Person, Ort), beschreibe sachlich und kurz,
   was zu sehen ist. Steht der Text auf Türkisch oder einer anderen Sprache, übersetze ihn ins Deutsche und Türkische.`;
@@ -187,7 +193,12 @@ export async function onRequestPost({ request, env }) {
   const half = 240;
   const subtext = [tTr && "🇹🇷 " + fit(tTr, half), tDe && "🇩🇪 " + fit(tDe, half)].filter(Boolean).join("\n\n").slice(0, 500);
   const kind = KINDS.includes(String(data.kind || "").toLowerCase()) ? String(data.kind).toLowerCase() : "news";
+  // 2026-11-29 (owner "UYGULA 8-9"): a saved sponsor on the picture -> its address, Kiez, phone, web; price on the picture -> offer
+  const sponsor = await findSponsor(env, [data.firm, data.link, data.phone, data.headline_de, data.text_de, raw].join(" ")).catch(() => null);
+  const price = euro(data.price), old = euro(data.old_price);
+  const deal = price ? { what: clean(data.item, 80) || hDe.slice(0, 80), price, old: old && old !== price ? old : "" } : null;
   return json({
+    sponsor, deal,
     headline, subtext, kiez: matchKiez(clean(data.place, 60), [data.place, data.text_de, data.headline_de, raw].join(" ")), place: clean(data.place, 60), kind, link: webLink(data.link),
     headline_de: hDe, headline_tr: hTr, text_de: tDe, text_tr: tTr, model: used,
     date: pictureDate(data.date),
@@ -206,4 +217,48 @@ function pictureDate(value) {
   const oneYearLater = `${+berlinToday.slice(0, 4) + 1}${berlinToday.slice(4)}`;
   if (iso < berlinToday || iso > oneYearLater) return "";
   return iso;
+}
+
+// "0,99", "0.99 €", "1,49€" -> "0,99 €"; nothing usable -> ""
+function euro(v) {
+  const m = String(v || "").match(/(\d{1,4}(?:[.,]\d{1,2})?)/);
+  if (!m) return "";
+  return m[1].replace(".", ",") + " €";
+}
+
+/**
+ * 2026-11-29 (owner "UYGULA 8"): which saved sponsor is on the picture? By the firm name (2 shared words or one long
+ * word), the web address or the phone number. -> { id, name, address, kiez, tel, web } or null.
+ */
+const STOP = new Set(["berlin", "kiez", "gmbh", "und", "the", "der", "die", "das", "von", "für", "service", "shop", "handel", "store"]);
+function words(s) {
+  return String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !STOP.has(w));
+}
+async function findSponsor(env, text) {
+  const database = await db(env);
+  if (!database) return null;
+  const { results } = await database.prepare(`SELECT id, name, kieze, link_tel, link_wa, link_web, link_ig, extra FROM ads WHERE active = 1`).all();
+  const hay = new Set(words(text));
+  const digits = String(text || "").replace(/[^\d]/g, "");
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+  const low = String(text || "").toLowerCase();
+  let best = null, score = 0;
+  for (const a of results || []) {
+    let s = 0;
+    const same = words(a.name).filter((w) => hay.has(w));
+    s += same.length >= 2 ? 3 : same.some((w) => w.length >= 5) ? 2 : 0;
+    const h = host(a.link_web || "");
+    if (h && !/google|goo\.gl|instagram|facebook/.test(h) && low.includes(h)) s += 3;
+    for (const p of [a.link_tel, a.link_wa]) {
+      const d = String(p || "").replace(/[^\d]/g, "").replace(/^49/, "").replace(/^0/, "");
+      if (d.length >= 7 && digits.includes(d.slice(-7))) s += 3;
+    }
+    if (s > score) { score = s; best = a; }
+  }
+  if (!best || score < 2) return null;
+  const extra = parseExtra(best.extra);
+  return {
+    id: best.id, name: best.name, address: extra.address || "", kiez: String(best.kieze || "").split(",")[0].trim(),
+    tel: best.link_tel || best.link_wa || "", web: /maps\.app|goo\.gl/.test(best.link_web || "") ? "" : best.link_web || "",
+  };
 }

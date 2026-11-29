@@ -190,7 +190,7 @@ export async function metaSweep(env, database) {
     // sponsor folder pictures go in the Social-Planer collections (one carousel per sponsor)
     if (!(results || []).length) {
       const v = await database.prepare(`SELECT m.id, m.media_key, m.caption, a.name FROM sponsor_media m JOIN ads a ON a.id = m.ad_id
-          WHERE m.status = 'live' AND m.media_type = 'video' AND a.active = 1 AND m.created_at >= ? AND m.created_at > ? AND m.media_key NOT LIKE 'http%' AND m.media_key NOT LIKE '/%'
+          WHERE m.status = 'live' AND m.media_type = 'video' AND a.active = 1 AND m.created_at >= ? AND m.created_at > ? AND m.media_key NOT LIKE 'http%' AND m.media_key NOT LIKE '/%' AND COALESCE(m.days, 1) < 3650 /* 2026-11-29 (owner "UYGULA 6"): no window-only videos */
             AND ('sm-' || m.id) NOT IN (SELECT story_id FROM meta_sent) AND ('sm-' || m.id) NOT IN (SELECT story_id FROM social_items WHERE channel = 'meta')
           ORDER BY m.created_at ASC LIMIT 1`).bind(since, now - MAX_AGE_MS).first().catch(() => null);
       if (v) results.push({ id: `sm-${v.id}`, headline: `📣 ${v.name} · Sponsor`, subtext: v.caption || "", kiez: "", media_key: v.media_key, media_type: "video" });

@@ -13,6 +13,7 @@
 import { OWN_AUTHORS, telegramBacklog, telegramReady } from "./telegram.js";
 import { metaReady, metaEnv } from "./meta-social.js";
 import { shareAuthors } from "./social-authors.js"; // 2026-11-23
+import { ensureSponsorTables, PERM_DAYS } from "./sponsor-panel.js"; // 2026-11-29 (owner "UYGULA 6")
 
 const SITE = "https://mykiezberlin.com";
 const GRAPH = "https://graph.facebook.com/v21.0";
@@ -409,15 +410,22 @@ export async function runJobsNow(env, database, maxMs = 25000) {
 async function sponsorMediaGroups(database, now) {
   await database.prepare(`INSERT OR IGNORE INTO social_state (key, value) VALUES ('since_sm', ?)`).bind(String(now)).run();
   const since = Number((await database.prepare(`SELECT value FROM social_state WHERE key = 'since_sm'`).first())?.value) || now;
-  const { results } = await database.prepare(`SELECT m.id, m.ad_id, m.media_key, m.caption, a.name FROM sponsor_media m JOIN ads a ON a.id = m.ad_id
-      WHERE m.status = 'live' AND m.media_type = 'image' AND m.created_at >= ? AND m.created_at > ? AND a.active = 1
-        AND ('sm-' || m.id) NOT IN (SELECT story_id FROM social_items WHERE channel = 'meta')
-      ORDER BY m.created_at ASC LIMIT 60`).bind(since, now - 2 * 86400000).all().catch(() => ({ results: [] }));
+  // 2026-11-29 (owner "UYGULA 6"): only really new uploads – NOT the window-only pictures (days >= 3650, e.g. gallery
+  // pictures added by the admin) – plus older pictures the sponsor/admin ticked (☑) for today's package (own id per tick)
+  await ensureSponsorTables(database).catch(() => {});
+  const { results } = await database.prepare(`SELECT * FROM (
+      SELECT m.id, m.ad_id, m.media_key, m.caption, a.name, m.created_at AS t, ('sm-' || m.id) AS sid FROM sponsor_media m JOIN ads a ON a.id = m.ad_id
+        WHERE m.status = 'live' AND m.media_type = 'image' AND m.created_at >= ? AND m.created_at > ? AND a.active = 1 AND COALESCE(m.days, 1) < ${PERM_DAYS}
+      UNION ALL
+      SELECT m.id, m.ad_id, m.media_key, m.caption, a.name, m.story_at AS t, ('sm-' || m.id || '-' || m.story_at) AS sid FROM sponsor_media m JOIN ads a ON a.id = m.ad_id
+        WHERE m.status = 'live' AND m.media_type = 'image' AND COALESCE(m.story_at, 0) >= ? AND m.story_at > ? AND a.active = 1)
+      WHERE sid NOT IN (SELECT story_id FROM social_items WHERE channel = 'meta')
+      ORDER BY t ASC LIMIT 60`).bind(since, now - 2 * 86400000, since, now - 2 * 86400000).all().catch(() => ({ results: [] }));
   const map = new Map();
   for (const r of results || []) {
     const g = map.get(r.ad_id) || { title: r.name, ids: [], media: [], caps: [] };
     if (g.ids.length >= 10) continue;
-    g.ids.push(`sm-${r.id}`);
+    g.ids.push(r.sid);
     g.media.push(r.media_key.startsWith("https://") ? r.media_key : r.media_key.startsWith("/") ? `${SITE}${r.media_key}` : `${SITE}/media/${r.media_key}`);
     if (r.caption && g.caps.length < 3) g.caps.push(String(r.caption).trim().slice(0, 200));
     map.set(r.ad_id, g);
