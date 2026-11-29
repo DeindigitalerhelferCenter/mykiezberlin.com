@@ -654,28 +654,28 @@ fun SportsAndMarketsScreen(
                             Spacer(modifier = Modifier.height(10.dp))
 
                             // League Tabs
-                            TabRow(
-                                selectedTabIndex = selectedLeagueTabIndex,
-                                containerColor = Color.Transparent,
-                                contentColor = MaterialTheme.colorScheme.primary
-                            ) {
-                                Tab(
-                                    selected = selectedLeagueTabIndex == 0,
-                                    onClick = { selectedLeagueTabIndex = 0 },
-                                    text = { Text("1. Bundesliga", fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-                                )
-                                Tab(
-                                    selected = selectedLeagueTabIndex == 1,
-                                    onClick = { selectedLeagueTabIndex = 1 },
-                                    text = { Text("2. Bundesliga", fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-                                )
+                            // 2026-11-30 (owner "UYGULA lig"): one tab per league the server sends (1. + 2. Bundesliga, DEL
+                            // Eishockey, Süper Lig … and every league added later) – same as the web page; scrolls when many
+                            val leagueTabs = sportData.leagues.filter { it.table.isNotEmpty() || it.matches.isNotEmpty() }
+                            val leagueIndex = selectedLeagueTabIndex.coerceIn(0, (leagueTabs.size - 1).coerceAtLeast(0))
+                            if (leagueTabs.isNotEmpty()) {
+                                ScrollableTabRow(
+                                    selectedTabIndex = leagueIndex,
+                                    containerColor = Color.Transparent,
+                                    contentColor = MaterialTheme.colorScheme.primary,
+                                    edgePadding = 0.dp
+                                ) {
+                                    leagueTabs.forEachIndexed { idx, lg ->
+                                        Tab(
+                                            selected = leagueIndex == idx,
+                                            onClick = { selectedLeagueTabIndex = idx },
+                                            text = { Text(lg.name, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
+                                        )
+                                    }
+                                }
                             }
 
-                            val activeLeague = if (selectedLeagueTabIndex == 0) {
-                                sportData.leagues.firstOrNull { it.id == "bl1" } ?: sportData.leagues.getOrNull(0)
-                            } else {
-                                sportData.leagues.firstOrNull { it.id == "bl2" } ?: sportData.leagues.getOrNull(1)
-                            }
+                            val activeLeague = leagueTabs.getOrNull(leagueIndex)
 
                             if (activeLeague != null) {
                                 Spacer(modifier = Modifier.height(10.dp))
