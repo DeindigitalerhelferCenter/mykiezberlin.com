@@ -156,7 +156,13 @@
   var base = getStories;
   getStories = function () {
     var list = base.apply(this, arguments) || [];
-    return list.filter(function (s) { return !(s && OLD_IDS[s.id]); }).concat(topicStories());
+    // 2026-11-30 (owner): "Günün Esması" at the very front of the bar (was at the end, nobody saw it)
+    var topics = topicStories();
+    var isEsma = function (s) { return s && String(s.id).indexOf("esma_") === 0; };
+    var server = list.filter(function (s) { return !(s && OLD_IDS[s.id]); });
+    var esma = server.filter(isEsma); // from /api/stories (2026-11-30) – if missing, the one made here
+    if (!esma.length) esma = topics.filter(isEsma);
+    return esma.slice(0, 1).concat(server.filter(function (s) { return !isEsma(s); }), topics.filter(function (s) { return !isEsma(s); }));
   };
 
   try {

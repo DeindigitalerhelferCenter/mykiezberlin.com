@@ -1,4 +1,5 @@
 // Shared Kiez stories: public list and moderated submissions.
+import "../../public/esma-daily.js"; // 2026-11-30 (owner): globalThis.mkEsma – "Günün Esması" first in the list (web + app)
 import { safeLink } from "../_lib/blocklist.js";
 import { telegramSweep } from "../_lib/telegram.js";
 import { metaSweep } from "../_lib/meta-social.js";
@@ -84,11 +85,20 @@ export async function onRequestGet({ request, env, waitUntil }) {
   // 2026-11-13: "media" = every picture/video of the story in order (old clients keep using media_key)
   // 2026-11-27 (owner): every offer story (also without a price) is in "Güncel indirimler" with its picture;
   // the admin can change or remove the offer (deal "none")
-  return json({ stories: results.map(({ media_extra, overlay, deal, cats, ...r }) => {
+  const out = results.map(({ media_extra, overlay, deal, cats, ...r }) => {
     const list = catsOf({ ...r, cats, deal });
     const offer = offerOf({ ...r, deal }, list);
     return { ...r, link: safeLink(r.link), media: storyMediaList({ ...r, media_extra, overlay }), deal: offer, cats: offer && !list.includes("angebote") ? [...list, "angebote"].slice(0, 6) : list };
-  }) });
+  });
+  // 2026-11-30 (owner): "Günün Esması" always at the front (app shows server stories first, topic stories at the end).
+  // Picture comes from /media/stories/esma/… which functions/media serves from /assets/esma/ (no R2 copy).
+  const e = globalThis.mkEsma ? globalThis.mkEsma.esmaStory(now, "") : null;
+  if (e) {
+    const key = "stories/esma/" + e.image.split("/").pop();
+    out.unshift({ id: e.id, headline: e.headline, subtext: e.subtext, kiez: e.kiez, kind: e.kind, author: e.author, media_key: key, media_type: "image",
+      duration_hours: 24, approved_at: now - (24 * 3600000 - e.endsInMs), link: "", media: [{ key, type: "image", caption: "", overlay: null }], deal: null, cats: e.cats });
+  }
+  return json({ stories: out });
 }
 
 export async function onRequestPost({ request, env, waitUntil }) {
