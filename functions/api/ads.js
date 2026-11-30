@@ -5,6 +5,7 @@
 import { cleanText, db, json, noDb, sha256Hex } from "../_lib/util.js";
 import { effectivePlaces, parseExtra, planRule , monthlyGoal } from "../_lib/plans.js";
 import { seedSponsors } from "../_lib/sponsor-seed.js";
+import { runOnceTasks } from "../_lib/once-tasks.js"; // 2026-11-30
 import { safeLink } from "../_lib/blocklist.js";
 
 const MAX_ADS = 12;
@@ -30,7 +31,7 @@ async function thisMonthViews(database) {
   return map;
 }
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet({ request, env, waitUntil }) {
   const database = await db(env);
   if (!database) return noDb();
   const place = cleanText(new URL(request.url).searchParams.get("place"), 20) || "slider";
@@ -38,6 +39,9 @@ export async function onRequestGet({ request, env }) {
   if (!seeded) {
     await seedSponsors(database).catch(() => {});
     seeded = true;
+    // 2026-11-30: one-time tasks (e.g. owner's Allianz test mail) – after the answer, never twice
+    const t = runOnceTasks(env, database).catch(() => {});
+    if (typeof waitUntil === "function") waitUntil(t); else await t;
   }
   const { results } = await database
     .prepare(`SELECT * FROM ads WHERE active = 1 AND (start_at = 0 OR start_at <= ?) AND (end_at = 0 OR end_at > ?)`)

@@ -205,7 +205,15 @@
       return '<label style="display:inline-flex;gap:4px;align-items:center;font-size:12px;margin:2px 8px 2px 0">' + label + ' <select data-to="' + kind + '" style="' + BTN + ';padding:4px 6px">' +
         [["1", "E-Mail 1"], ["2", "E-Mail 2"], ["both", "beide · ikisi"]].map(function (o) { return '<option value="' + o[0] + '"' + (v === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>";
     }
-    out.innerHTML = (when ? '<p style="color:#3fb950;margin:4px 0">✓ Schon gesendet · Gönderildi: ' + e(when) + "</p>" : "") +
+    // 2026-11-30 (owner: "nereye basacağımı bulamıyorum"): TEST box at the very top – e-mail test + WhatsApp test to the owner
+    out.innerHTML = '<div style="border:2px solid #d29922;border-radius:10px;padding:10px;margin:6px 0 10px;background:#2d2408">' +
+      '<b style="color:#f0c000">🧪 TEST – erst an mich · önce bana gönder</b>' +
+      '<div style="margin:6px 0"><input data-w="testto" type="email" value="mykiezberlin@gmail.com" style="' + INPUT + ';max-width:260px;display:inline-block"> ' +
+      '<button type="button" data-w="test" style="' + BTN + ';background:#1f6feb;border-color:#1f6feb;color:#fff;font-size:15px;padding:10px 14px">🧪 E-Mail-Test: alle 3 an mich · 3 e-postayı bana gönder</button> <span data-w="tr"></span></div>' +
+      '<div style="margin:6px 0">📱 <input data-w="watestnum" value="4917640556109" style="' + INPUT + ';max-width:180px;display:inline-block"> ' +
+      '<span data-w="watest" style="color:#8b949e">⏳</span></div>' +
+      '<small style="color:#8b949e">WhatsApp öffnet die Nachricht fertig an deine Nummer – "Senden" drückst du selbst · WhatsApp mesajı numarana hazır açar – gönder\'e sen basarsın</small></div>' +
+      (when ? '<p style="color:#3fb950;margin:4px 0">✓ Schon gesendet · Gönderildi: ' + e(when) + "</p>" : "") +
       '<input data-w="email" type="email" placeholder="E-Mail 1" style="' + INPUT + '" value="' + e(ad.panel_email || ad.email || "") + '">' +
       '<input data-w="email2" type="email" placeholder="E-Mail 2 (optional · isteğe bağlı)" style="' + INPUT + '" value="' + e(ad.email2 || "") + '">' +
       '<div style="margin:2px 0 6px">' + sel("welcome", "1 Willkommen") + sel("panel", "2 Panel") + sel("share", "3 Teilen") + sel("report", "📊 Bericht") +
@@ -213,9 +221,6 @@
       '<input data-w="contact" placeholder="Ansprechpartner (optional) · Yetkili adı (isteğe bağlı)" style="' + INPUT + '">' +
       '<button type="button" data-w="mail" style="' + BTN + ';background:#E30613;border-color:#E30613;color:#fff">📧 Alle 3 per E-Mail senden · 3 mesajı e-postayla gönder</button> ' +
       '<button type="button" data-w="again" style="' + BTN + '">🔄 Texte neu · Metinleri yenile</button> <span data-w="r"></span>' +
-      // 2026-11-30 (owner "UYGULA 3"): test first – only to the test address, sponsor data stays unchanged
-      '<div style="margin:6px 0"><input data-w="testto" type="email" value="mykiezberlin@gmail.com" style="' + INPUT + ';max-width:260px;display:inline-block"> ' +
-      '<button type="button" data-w="test" style="' + BTN + ';background:#1f6feb;border-color:#1f6feb;color:#fff">🧪 Test: alle 3 nur an diese Adresse · sadece bu adrese test</button> <span data-w="tr"></span></div>' +
       (num ? "" : '<p style="color:#d29922;margin:6px 0">Kein WhatsApp eingetragen – nur E-Mail · WhatsApp numarası yok – sadece e-posta</p>') +
       '<div data-w="box"><p style="color:#8b949e">⏳ Texte werden erstellt · metinler hazırlanıyor …</p></div>';
     var r = out.querySelector('[data-w="r"]'), box = out.querySelector('[data-w="box"]');
@@ -237,6 +242,18 @@
     function wa(t) { return "https://wa.me/" + num + "?text=" + encodeURIComponent(t); }
     function show(j) {
       if (!j.ok) { box.innerHTML = '<p style="color:#f85149">Fehler · Hata: ' + e(j.error || "?") + "</p>"; return; }
+      // 2026-11-30: WhatsApp test links (owner's own number) for the 3 messages
+      var wt = out.querySelector('[data-w="watest"]');
+      if (wt) {
+        var tn = function () { return String(out.querySelector('[data-w="watestnum"]').value || "").replace(/[^\d]/g, ""); };
+        wt.innerHTML = [j.text1, j.text2, j.text3].map(function (t, i) {
+          return '<button type="button" data-wat="' + i + '" style="' + BTN + ';background:#25D366;border-color:#25D366;color:#000;font-weight:700">💬 WhatsApp-Test ' + (i + 1) + "</button>";
+        }).join(" ");
+        var texts = [j.text1, j.text2, j.text3];
+        wt.querySelectorAll("[data-wat]").forEach(function (bt) {
+          bt.onclick = function () { window.open("https://wa.me/" + tn() + "?text=" + encodeURIComponent("[TEST]\n" + texts[Number(bt.dataset.wat)]), "_blank", "noopener"); };
+        });
+      }
       box.innerHTML = [["1 · Willkommen · Hoş geldin", j.text1], ["2 · Panel + Anleitung + Video · Panel + kılavuz + video", j.text2], ["3 · Teilen (WhatsApp & Social Media) · Paylaşım paketi", j.text3]].map(function (m, i) {
         return '<p style="margin:10px 0 4px;color:#8b949e">Nachricht · Mesaj ' + e(m[0]) + '</p><textarea readonly rows="7" style="' + INPUT + ';font-size:12px">' + e(m[1]) + "</textarea>" +
           '<button type="button" data-copy="' + i + '" style="' + BTN + '">📋 Kopieren</button> ' +
