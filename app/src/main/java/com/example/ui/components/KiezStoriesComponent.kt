@@ -144,13 +144,26 @@ fun KiezStoriesBar(
                     )
                 }
             }
+            // 2026-11-30 (owner): "Günün Esması" (id esma_…) right after "+", before the sponsor circles
+            val esmaFirst = shownStories.withIndex().filter { it.value.id.startsWith("esma_") }
+            val restStories = shownStories.withIndex().filterNot { it.value.id.startsWith("esma_") }
+            items(esmaFirst.size) { n ->
+                val (index, story) = esmaFirst[n]
+                StoryAvatarItem(
+                    story = story,
+                    onClick = {
+                        if (onStoryClickWithList != null) onStoryClickWithList(story, shownStories, index) else onStoryClick(story)
+                    }
+                )
+            }
             // 2026-11-21 (owner): sponsor circles right after "+"
             if (showSponsorGroups) {
                 items(sponsorGroups.size) { gi -> com.example.ui.components.SponsorStoryCircle(sponsorGroups[gi]) { openSponsorGroup = gi } }
             }
 
-            // Visible approved stories with sequential index support
-            itemsIndexed(shownStories) { index, story ->
+            // Visible approved stories with sequential index support (index = place in shownStories, viewer unchanged)
+            items(restStories.size) { n ->
+                val (index, story) = restStories[n]
                 StoryAvatarItem(
                     story = story,
                     onClick = {
