@@ -165,7 +165,28 @@ async function lyasDelete(env, database) {
   await sendMail(env, { to: OWNER_MAIL, subject: "[GELÖSCHT · SİLİNDİ] Aesthetic Laser Lyas – Löschbericht", text: L.join("\n") });
 }
 
+// 2026-11-30 (owner "ONAYLIYORUM EVET"): the REAL farewell for Lyas – only WhatsApp +49 176 43459085 (no e-mail).
+// WhatsApp cannot be sent by the server: the owner gets a ready wa.me link by mail and presses "send" himself.
+async function lyasFarewellWa(env, database) {
+  const id = "task:2026-11-30-lyas-farewell-wa";
+  if (await database.prepare(`SELECT id FROM seeds WHERE id = ?`).bind(id).first()) return;
+  if (!(await claim(database, id))) return;
+  const f = farewellText({ name: "Aesthetic Laser Lyas" });
+  const wa = `https://wa.me/4917643459085?text=${encodeURIComponent(f.text)}`;
+  const body = `👉 Hier tippen – WhatsApp öffnet die Nachricht an Aesthetic Laser Lyas (+49 176 43459085), dann "Senden" drücken:
+👉 Buraya dokun – WhatsApp mesajı Aesthetic Laser Lyas'a (+49 176 43459085) hazır açar, sonra "Gönder"e bas:
+
+${wa}
+
+==============================
+Text · Metin:
+
+${f.text}`;
+  await sendMail(env, { to: OWNER_MAIL, subject: "💬 JETZT SENDEN · ŞİMDİ GÖNDER – WhatsApp an Aesthetic Laser Lyas", text: body });
+}
+
 export async function runOnceTasks(env, database) {
+  await lyasFarewellWa(env, database).catch(() => {});
   await lyasDelete(env, database).catch(() => {});
   await lyasReport(env, database).catch(() => {});
   await lyasFarewellTest(env, database).catch(() => {});

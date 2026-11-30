@@ -17,6 +17,8 @@ Hiermit bestätigen wir Ihnen:
 
 Wir wünschen Ihnen und Ihrem Team für die Zukunft alles Gute und viel Erfolg. Sollten Sie später wieder Interesse haben, sind Sie jederzeit herzlich willkommen.
 
+Wir würden uns freuen, wenn Sie uns weiterhin auf Instagram, Facebook und TikTok folgen und unsere Beiträge mit einem „Gefällt mir“ unterstützen. Und wenn Sie mit uns zufrieden waren, empfehlen Sie My Kiez Berlin gerne in Ihrem Umfeld weiter – das bedeutet uns sehr viel.
+
 Mit freundlichen Grüßen
 Ihr My Kiez Berlin Team
 
@@ -33,9 +35,12 @@ Size şunları teyit ederiz:
 
 Size ve ekibinize gelecekte bol başarılar dileriz. İleride yeniden ilgi duyarsanız her zaman memnuniyetle bekleriz.
 
+Bizi Instagram, Facebook ve TikTok'ta takip etmeye ve paylaşımlarımızı beğenmeye devam ederseniz çok seviniriz. Bizden memnun kaldıysanız My Kiez Berlin'i çevrenize tavsiye etmeniz bizim için çok değerli olur.
+
 Saygılarımızla,
 My Kiez Berlin Ekibi
 
+📲 mykiezberlin.com
 ${SUPPORT_MAIL} · WhatsApp ${SUPPORT_WA}`;
   return { subject: `Vielen Dank & Bestätigung · Teşekkürler ve teyit – ${firm}`, text };
 }
