@@ -35,7 +35,7 @@
     return {
       id: "esma_" + e.day,
       author: "My Kiez Berlin",
-      kiez: "Ganz Berlin",
+      kiez: "Günün Esması", // 2026-11-30 (owner): label under the circle (web + app)
       kind: "info",
       headline: "Günün Esması " + e.n + "/100: " + e.name,
       subtext: "99 Esmaül Hüsna – Die 99 schönsten Namen Allahs",
