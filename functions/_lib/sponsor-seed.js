@@ -309,22 +309,7 @@ export const SPONSOR_SEED = [
     extra: { category: { de: "Kfz-Zulassungsdienst", tr: "Araç tescil hizmeti", en: "Vehicle registration service" }, address: "Heimstraße 9a, 10965 Berlin", hours: "Mo–Do 07:30–12:30 & 13:30–17:00, Fr 08:30–14:30", email: "info@aktiv-zulassungsdienst.de", contact: "Mehmet Cakmak", fax: "030 81797622", primary: "tel",
       description: "Ihr Zulassungsdienst in Berlin-Kreuzberg: Anmeldung, Ummeldung, Abmeldung, Kurzzeitkennzeichen (5 Tage), Zoll-Zulassung, Wunschkennzeichen, Kfz-Schilder und Fahrtenbücher. Abholung und Zustellung Ihrer Unterlagen in Berlin und Umgebung. Individuelle Preise für Gewerbe, Firmen und Freiberufler.\n⭐ Google: 4,9 von 5 (192 Bewertungen)\nIm selben Büro: DEVK Versicherung · Mert Cakmak e. K. – Versicherung, Vorsorge, Finanzierung. Fahranfänger starten mit SF2 (55 %) oder SF15 (30 %).\n\nBerlin-Kreuzberg'de araç tescil hizmeti: kayıt, nakil, kayıt silme, kısa süreli plaka (5 gün), gümrük tescili, özel plaka, plakalar. Evraklarınızı Berlin ve çevresinde alıp getiriyoruz. Aynı ofiste: DEVK sigorta (Mert Cakmak).\n\nHotline: 030 817 97 600\nMobil: 0172 979 36 55\nMobil: 0176 84 54 31 85" },
   },
-  // Lyas: Excel row 30. Owner: name "Aesthetic Laser Lyas", Kiez Britz (12347), text DE + TR + RU + EN,
-  // WhatsApp for women +49 176 43459085, phone/WhatsApp only for men 0163 0078766. Black Week coupon ends 27.11.2026.
-  {
-    id: "laser-lyas", plan: "m", name: "Aesthetic Laser Lyas", kieze: "Britz",
-    headline_de: "Premium-Laserhaarentfernung für Frauen in Britz – Dioden- & Alexandritlaser, Ganzkörper 5 Zonen 249 €",
-    headline_tr: "Britz'te kadınlara premium lazer epilasyon – diyot ve aleksandrit lazer, tüm vücut 5 bölge 249 €",
-    headline_en: "Premium laser hair removal for women in Britz – diode & alexandrite laser, full body 5 zones €249",
-    cta_de: "WhatsApp schreiben", cta_tr: "WhatsApp yaz", cta_en: "Message on WhatsApp",
-    link_web: "", link_wa: "+4917643459085", link_tel: "+49 176 43459085", link_ig: IG("@aesthetic.laser.lyas"),
-    extra: { category: { de: "Kosmetik · Laser-Haarentfernung", tr: "Kozmetik · Lazer epilasyon", en: "Beauty · Laser hair removal" }, address: "Tempelhofer Weg 91, 12347 Berlin", hours: "Termin nach Vereinbarung", primary: "wa",
-      coupon: { code: "BLACK WEEK", until: Date.parse("2026-11-27T23:59:59+01:00"),
-        de: "23.–27.11.: 1 Zone −10 %, 2 Zonen −15 %, 3 Zonen −20 % (Neukundinnen, erste Sitzung)",
-        tr: "23–27.11.: 1 bölge %10, 2 bölge %15, 3 bölge %20 indirim (yeni müşteriler, ilk seans)",
-        en: "23–27 Nov: 1 zone −10%, 2 zones −15%, 3 zones −20% (new clients, first session)" },
-      description: "🇩🇪 Premium-Laserhaarentfernung für Frauen mit Dioden- und Alexandritlaser – sichtbare Ergebnisse. Ganzkörper 5 Zonen 249 €, alle Zonen 349 €. Kostenloses Beratungsgespräch per WhatsApp. Gutscheine für Laser-Haarentfernung – das perfekte Geschenk.\n\n🇹🇷 Kadınlara diyot ve aleksandrit lazer ile premium lazer epilasyon – görünür sonuçlar. Tüm vücut 5 bölge 249 €, tüm bölgeler 349 €. WhatsApp üzerinden ücretsiz danışmanlık. Hediye çeki mevcut.\n\n🇷🇺 Премиальная лазерная эпиляция для женщин (диодный и александритовый лазер) – видимый результат. Всё тело 5 зон 249 €, все зоны 349 €. Бесплатная консультация в WhatsApp. Подарочные сертификаты.\n\n🇬🇧 Premium laser hair removal for women with diode and alexandrite laser – visible results. Full body 5 zones €249, all zones €349. Free consultation via WhatsApp. Gift vouchers available.\n\n👩 Frauen / Kadınlar / Женщины / Women – WhatsApp: +49 176 43459085\n👨 Nur für Männer / Sadece erkekler / Только для мужчин / Men only – Telefon & WhatsApp: 0163 0078766\n📸 Instagram: @aesthetic.laser.lyas" },
-  },
+  // 2026-11-30 (owner): Aesthetic Laser Lyas left – entry and contact data removed (DB row deleted by once-tasks).
   {
     id: "packpress", plan: "m", name: "PackPress", kieze: "",
     headline_de: "Bedruckte Verpackungen mit Ihrem Logo: Pizzakartons, Burgerboxen, Tüten, Becher & Dönerpapier",
@@ -679,14 +664,6 @@ async function applyBurnoutBismarckFix(database) {
 // order of the numbers top right (1/6 … 6/6). Owner: sponsor carousels stay in the stories until he deletes them
 // -> days = 36500 (no end). Order: first picture newest (MEDIA_ORDER = newest first). Runs once.
 const CAROUSEL_NEW_PLUS = [
-  ["laser-lyas", [
-    ["g-laser-lyas-c1", "laser-lyas-carousel-1", "Gestern rasiert. Heute Kaktus. – Frag mich nach Laser-Haarentfernung"],
-    ["g-laser-lyas-c2", "laser-lyas-carousel-2", "Der Rasierer macht Feierabend. Deine Haare nicht."],
-    ["g-laser-lyas-c3", "laser-lyas-carousel-3", "Rasierer: oben ab. Laser: tiefer dran."],
-    ["g-laser-lyas-c4", "laser-lyas-carousel-4", "Einmal lasern und tschüss? Haare wachsen in Phasen."],
-    ["g-laser-lyas-c5", "laser-lyas-carousel-5", "Weniger Stoppeln. Mehr Zeit für Kaffee."],
-    ["g-laser-lyas-c6", "laser-lyas-carousel-6", "Kostenlose Beratung per WhatsApp · Tempelhofer Weg 91"],
-  ]],
   ["berlin-cigkoefte", [
     ["g-cigkoefte-1", "berlin-cigkoefte-1", "Frische Çiğköfte – von Hand geformt · Taze çiğköfte"],
     ["g-cigkoefte-2", "berlin-cigkoefte-2", "Black Friday 27.–29.11.: 2 Menüs + 250 g gratis · Vegane Platte 15 €"],
@@ -729,9 +706,6 @@ const AKTIV_LYAS_MORE = [
   ["g-aktiv-zulassungsdienst-2", "aktiv-zulassungsdienst", "/assets/sponsors/gallery/aktiv-zulassungsdienst-2.webp", "image", "Heimstraße 9a · Kreuzberg"],
   ["g-aktiv-zulassungsdienst-3", "aktiv-zulassungsdienst", "/assets/sponsors/gallery/aktiv-zulassungsdienst-3.webp", "image", "Unser Büro · Ofisimiz"],
   ["g-aktiv-zulassungsdienst-4", "aktiv-zulassungsdienst", "/assets/sponsors/gallery/aktiv-zulassungsdienst-4.webp", "image", "Anmeldung · Ummeldung · Abmeldung · Kurzzeit · Schilder"],
-  ["v-laser-lyas-1", "laser-lyas", "/assets/sponsors/gallery/laser-lyas-video-1.mp4", "video", "Aesthetic Laser Lyas"],
-  ["v-laser-lyas-2", "laser-lyas", "/assets/sponsors/gallery/laser-lyas-video-2.mp4", "video", "Aesthetic Laser Lyas"],
-  ["v-laser-lyas-3", "laser-lyas", "/assets/sponsors/gallery/laser-lyas-video-3.mp4", "video", "Aesthetic Laser Lyas"],
 ];
 async function applyAktivLyasMoreFix(database) {
   const id = "fix:2026-11-24-aktiv-lyas-2";
@@ -758,11 +732,6 @@ async function applyAktivLyasMoreFix(database) {
 // and Aesthetic Laser Lyas (all 5 pictures) in their gallery / story folder. Runs once.
 const AKTIV_LYAS_MEDIA = [
   ["g-aktiv-zulassungsdienst-1", "aktiv-zulassungsdienst", "/assets/sponsors/gallery/aktiv-zulassungsdienst-1.webp", "Heimstraße 9a, 10965 Berlin · Hotline 030 817 97 600"],
-  ["g-laser-lyas-1", "laser-lyas", "/assets/sponsors/gallery/laser-lyas-1.webp", "Gutscheine für Laser-Haarentfernung · Hediye çeki"],
-  ["g-laser-lyas-2", "laser-lyas", "/assets/sponsors/gallery/laser-lyas-2.webp", "Aesthetic Laser Lyas"],
-  ["g-laser-lyas-3", "laser-lyas", "/assets/sponsors/gallery/laser-lyas-3.webp", "Laser Behandlung · Tempelhofer Weg 91"],
-  ["g-laser-lyas-4", "laser-lyas", "/assets/sponsors/gallery/laser-lyas-4.webp", "Kostenlose Beratung per WhatsApp · Ücretsiz danışmanlık"],
-  ["g-laser-lyas-5", "laser-lyas", "/assets/sponsors/gallery/laser-lyas-5.webp", "Dioden- & Alexandritlaser · Diyot ve aleksandrit lazer"],
 ];
 async function applyAktivLyasMediaFix(database) {
   const id = "fix:2026-11-24-aktiv-lyas";

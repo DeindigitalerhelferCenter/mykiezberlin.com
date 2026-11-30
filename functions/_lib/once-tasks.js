@@ -4,6 +4,8 @@
 import { sendMail, lastError } from "./mail.js";
 import { sendWelcomePackage, welcomePackage } from "./sponsor-welcome-send.js";
 import { farewellText } from "./sponsor-farewell.js";
+import { metaReady, metaEnv } from "./meta-social.js";
+const GRAPH = "https://graph.facebook.com/v21.0";
 
 async function claim(database, id) {
   const r = await database.prepare(`INSERT OR IGNORE INTO seeds (id, created_at) VALUES (?, ?)`).bind(id, Date.now()).run();
@@ -102,7 +104,69 @@ async function lyasFarewellTest(env, database) {
   await sendMail(env, { to: OWNER_MAIL, subject: "[TEST] " + f.subject, text: head + f.text });
 }
 
+// 2026-11-30 (owner "GÖNDER VE SİL"): Aesthetic Laser Lyas – remove everything (site, app, server, Facebook),
+// cancel panel links, then mail a deletion report to the owner. Accounting lines (ledger) stay (law).
+async function lyasDelete(env, database) {
+  const id = "task:2026-11-30-lyas-delete";
+  if (await database.prepare(`SELECT id FROM seeds WHERE id = ?`).bind(id).first()) return;
+  if (!(await claim(database, id))) return;
+  const adId = "laser-lyas", like = "%lyas%", R = [];
+  const run = async (label, sql, ...b) => { try { const r = await database.prepare(sql).bind(...b).run(); R.push(`✓ ${label}: ${(r.meta && r.meta.changes) || 0}`); } catch (e) { R.push(`✗ ${label}: ${String(e.message || e).slice(0, 100)}`); } };
+  const media = await all(database, `SELECT id, media_key FROM sponsor_media WHERE ad_id = ?`, adId);
+  const stories = await all(database, `SELECT id, media_key, media_extra FROM stories WHERE lower(headline) LIKE ? OR lower(subtext) LIKE ? OR lower(author) LIKE ? OR lower(COALESCE(link,'')) LIKE ? OR lower(media_key) LIKE ?`, like, like, like, like, like);
+  const ids = [...media.filter((m) => m.id).map((m) => "sm-" + m.id), ...stories.filter((s) => s.id).map((s) => s.id)];
+  // 1. Facebook: delete lasting posts + stories that are still there
+  const q = ids.length ? ids.map(() => "?").join(",") : "''";
+  const meta = ids.length ? await all(database, `SELECT story_id, fb_post, fb_story, ig_post, ig_story FROM meta_sent WHERE story_id IN (${q})`, ...ids) : [];
+  const igLeft = [];
+  let menv = null;
+  try { menv = metaReady(env) ? await metaEnv(env, database) : null; } catch (e) { menv = null; }
+  for (const m of meta) {
+    for (const k of ["fb_post", "fb_story"]) {
+      if (!m[k]) continue;
+      if (!menv) { R.push(`✗ Facebook ${k} ${m[k]}: Meta-Token fehlt · yok`); continue; }
+      try {
+        const res = await fetch(`${GRAPH}/${m[k]}?access_token=${encodeURIComponent(menv.META_PAGE_TOKEN)}`, { method: "DELETE" });
+        R.push(`${res.ok ? "✓" : "✗"} Facebook ${k} ${m[k]} gelöscht · silindi: ${res.ok ? "ja" : "nein " + res.status + " " + (await res.text().catch(() => "")).slice(0, 80)}`);
+      } catch (e) { R.push(`✗ Facebook ${k} ${m[k]}: ${String(e.message || e).slice(0, 80)}`); }
+    }
+    if (m.ig_post) igLeft.push(`Instagram-Beitrag/Reel ID ${m.ig_post}`);
+    if (m.ig_story) igLeft.push(`Instagram-Story ID ${m.ig_story} (nach 24 h von selbst weg · 24 saatte kendiliğinden kalkar)`);
+  }
+  // 2. files in R2 (sponsor folder + stories)
+  let r2 = 0;
+  if (env.BUCKET) {
+    const keys = [];
+    for (const m of media) if (m.media_key && !/^(https?:|\/)/.test(m.media_key)) keys.push(m.media_key);
+    for (const s of stories) {
+      if (s.media_key && !/^(https?:|\/)/.test(s.media_key)) keys.push(s.media_key);
+      try { for (const x of JSON.parse(s.media_extra || "[]") || []) if (x && x.key && !/^(https?:|\/)/.test(x.key)) keys.push(x.key); } catch (e) { /* none */ }
+    }
+    for (const k of keys) { try { await env.BUCKET.delete(k); r2++; } catch (e) { R.push(`✗ R2 ${k}`); } }
+  }
+  R.push(`✓ Dateien im Speicher (R2) gelöscht · silinen dosya: ${r2}`);
+  // 3. database rows
+  await run("Sponsor-Medien · sponsor medyası", `DELETE FROM sponsor_media WHERE ad_id = ?`, adId);
+  if (stories.length) await run("Stories", `DELETE FROM stories WHERE id IN (${stories.map(() => "?").join(",")})`, ...stories.map((s) => s.id));
+  await run("Panel-Links (Sponsor-Link) · panel linkleri", `DELETE FROM sponsor_tokens WHERE ad_id = ?`, adId);
+  await run("geplante Social-Posts gestoppt · planlanan paylaşımlar durduruldu", `UPDATE social_jobs SET status = 'cancelled' WHERE status NOT IN ('done','cancelled') AND (lower(COALESCE(title,'')) LIKE ? OR lower(COALESCE(text,'')) LIKE ? OR lower(COALESCE(media,'')) LIKE ? OR lower(COALESCE(ids,'')) LIKE ?)`, like, like, like, like);
+  await run("Werbe-Anfragen (Kontaktdaten) · reklam talepleri", `DELETE FROM ad_requests WHERE lower(COALESCE(company,'')) LIKE ?`, like);
+  await run("Sponsor-Eintrag inkl. Adresse/Telefon · sponsor kaydı (adres/telefon dahil)", `DELETE FROM ads WHERE id = ?`, adId);
+  const left = await all(database, `SELECT COUNT(*) AS n FROM ads WHERE id = ?`, adId);
+  const ledger = await all(database, `SELECT COUNT(*) AS n FROM ledger WHERE ad_id = ?`, adId);
+  const L = ["LÖSCHBERICHT · SİLME RAPORU – Aesthetic Laser Lyas", new Date().toISOString(), "", ...R, "",
+    `Kontrolle · kontrol: Sponsor-Eintrag noch da? · kayıt hâlâ var mı? ${JSON.stringify(left[0] || {})}`, "",
+    "Statische Bilder/Videos im Code (Cover, Logo, 11 Bilder, 3 Videos, Kiez-Tipp-Karte) werden mit demselben Update entfernt · aynı güncellemeyle silindi.", "",
+    "BITTE SELBST LÖSCHEN · LÜTFEN ELLE SİL:",
+    ...(igLeft.length ? igLeft.map((x) => "• " + x + " – Instagram-App: Beitrag öffnen → ⋯ → Löschen") : ["• Instagram: keine Einträge im System · sistemde kayıt yok – trotzdem Profil kurz prüfen · yine de profile bak"]),
+    "• Telegram-Kanal: Nachrichten mit Lyas von Hand löschen (Bot kann alte Nachrichten nicht löschen) · elle sil",
+    "• TikTok, WhatsApp-Kanal/Status und von Hand geteilte Karten (Desktop/MyKiez-Sponsor-Karten/laser-lyas) · elle sil", "",
+    `Buchhaltung (ledger) bleibt gesetzlich gespeichert · yasal olarak kalır: ${JSON.stringify(ledger[0] || {})}`];
+  await sendMail(env, { to: OWNER_MAIL, subject: "[GELÖSCHT · SİLİNDİ] Aesthetic Laser Lyas – Löschbericht", text: L.join("\n") });
+}
+
 export async function runOnceTasks(env, database) {
+  await lyasDelete(env, database).catch(() => {});
   await lyasReport(env, database).catch(() => {});
   await lyasFarewellTest(env, database).catch(() => {});
   await allianzWelcomeTest(env, database).catch(() => {});
