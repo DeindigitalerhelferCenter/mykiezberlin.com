@@ -105,6 +105,9 @@
           '<span class="story-label">' + e(s.name) + "</span><small class=\"mk-sps-cnt\">" + (ni ? ni + "📷" : "") + (nv ? " " + nv + "🎬" : "") + "</small></div>";
       }).join("");
       var first = box.querySelector(".story-item");
+      // 2026-11-30 (owner): "Günün Esması" stays directly after "+", the sponsor circles come after it
+      var nx = first && first.nextElementSibling;
+      if (nx && nx.querySelector('img[src*="/esma/esma-"]')) first = nx;
       if (first) first.insertAdjacentHTML("afterend", html); else box.insertAdjacentHTML("afterbegin", html);
     }
     // story-folders.js may paint the folder row after us -> add our chips a moment later
