@@ -19,6 +19,9 @@
     var p = berlinParts(now);
     var day = Date.UTC(p.year, p.month - 1, p.day) - (p.hour < HOUR ? 86400000 : 0);
     var k = Math.round((day - START) / 86400000);
+    // 2026-11-30 (owner): ONE-TIME preview – today 30.11.2026 from now until 01.12. 07:00 already card 001 Allah
+    // (k = -1 only on 30.11.2026 after 07:00). From 01.12. 07:00 on the normal order 001, 002 … stays the same.
+    if (k === -1) k = 0;
     if (k < 0) return null;
     var n = (k % 100) + 1;
     var nn = ("00" + n).slice(-3);
