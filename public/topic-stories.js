@@ -143,9 +143,13 @@
   function topicStories() {
     var md = berlinMD(new Date());
     var list = eventStories();
+    // 2026-11-30 (owner "UYGULA B"): "Günün Esması" (esma-daily.js) first, not counted against MAX
+    var esma = window.mkEsma ? window.mkEsma.esmaStory(Date.now(), "") : null;
+    var esmaList = esma ? [{ id: esma.id, author: esma.author, kiez: esma.kiez, headline: esma.headline, subtext: esma.subtext, image: esma.image,
+      isVideo: false, status: "approved", link: "", cats: esma.cats, mkTopic: true }] : [];
     TOPICS.filter(function (t) { return inWindow(md, t.from, t.to); }).forEach(function (t) { if (list.length < MAX) list.push(toStory(t, "season")); });
     ALWAYS.forEach(function (t) { if (list.length < MAX) list.push(toStory(t, "always")); });
-    return list.map(function (s) { return typeof escapeStory === "function" ? escapeStory(s) : s; });
+    return esmaList.concat(list).map(function (s) { return typeof escapeStory === "function" ? escapeStory(s) : s; });
   }
   window.mkTopicStories = topicStories;
 

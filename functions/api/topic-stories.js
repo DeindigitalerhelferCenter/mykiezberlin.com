@@ -5,6 +5,7 @@
 // KEEP IN SYNC: the list below is a copy of public/topic-stories.js – change both together.
 import { json } from "../_lib/util.js";
 import { onRequestGet as eventsGet } from "./events.js";
+import "../../public/esma-daily.js"; // 2026-11-30 (owner "UYGULA B"): sets globalThis.mkEsma – daily Esma card
 
 const SITE = "https://mykiezberlin.com/";
 const MAX = 5;
@@ -143,5 +144,13 @@ export async function onRequestGet(context) {
   const list = eventStories(Array.isArray(events) ? events : [], now);
   TOPICS.filter((t) => inWindow(md, t.from, t.to)).forEach((t) => { if (list.length < MAX) list.push(toStory(t, "season", now)); });
   ALWAYS.forEach((t) => { if (list.length < MAX) list.push(toStory(t, "always", now)); });
-  return json({ stories: list }, 200, { "cache-control": "public, max-age=1800" });
+  // 2026-11-30 (owner "UYGULA B"): "Günün Esması" first, does not count against MAX; cache ends at the next 07:00 change
+  let maxAge = 1800;
+  const esma = globalThis.mkEsma ? globalThis.mkEsma.esmaStory(now, SITE) : null;
+  if (esma) {
+    const { endsInMs, esma: n, ...story } = esma;
+    list.unshift({ ...story, media_type: "image", approved_at: now, duration_hours: 24, topic: true });
+    maxAge = Math.max(60, Math.min(maxAge, Math.floor(endsInMs / 1000)));
+  }
+  return json({ stories: list }, 200, { "cache-control": "public, max-age=" + maxAge });
 }
