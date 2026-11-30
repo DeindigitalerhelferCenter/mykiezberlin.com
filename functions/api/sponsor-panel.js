@@ -13,7 +13,7 @@ import { cleanText, db, ipHash, isAdmin, json, noDb } from "../_lib/util.js";
 import { isBlockedUrl } from "../_lib/blocklist.js";
 import { cleanStoryDays, mediaQuota, parseExtra, planRule, storyDaysMax } from "../_lib/plans.js";
 import { isVipAd } from "../_lib/story-vip.js";
-import { sendMail } from "../_lib/mail.js";
+import { sendMail, OWNER_COPY } from "../_lib/mail.js";
 import { welcomeTexts } from "../_lib/sponsor-welcome.js";
 import { mailToOf, saveMailPrefs, sendWelcomePackage, setWelcomeAuto, welcomeAutoOn, welcomePackage } from "../_lib/sponsor-welcome-send.js"; // 2026-11-27
 
@@ -126,7 +126,7 @@ export async function onRequestPost({ request, env }) {
     for (const ad of ads.slice(0, 3)) {
       const token = await createSponsorToken(database, ad.id, email);
       await sendMail(env, {
-        to: email,
+        to: email, bcc: OWNER_COPY,
         subject: `Dein Sponsor-Panel – ${ad.name} · Sponsor panelin`,
         text: `Hallo,\n\nhier ist dein Link zum Sponsor-Panel von My Kiez Berlin für „${ad.name}“ (gültig ${TOKEN_DAYS} Tage):\n${panelUrl(token)}\n\nDort kannst du Texte, Adresse, Öffnungszeiten, Telefon und Links ändern und eigene Bilder und Videos hochladen.\n\n—\n\nMerhaba,\n„${ad.name}“ için My Kiez Berlin sponsor paneli linkin (${TOKEN_DAYS} gün geçerli):\n${panelUrl(token)}\n\nBurada metinleri, adresi, çalışma saatlerini, telefonu ve linkleri değiştirebilir, kendi resim ve videolarını yükleyebilirsin.\n\nMy Kiez Berlin`,
       });
@@ -150,7 +150,7 @@ export async function onRequestPost({ request, env }) {
         extra.panel_email = email; // later the sponsor can request new links with this address
         await database.prepare(`UPDATE ads SET extra = ? WHERE id = ?`).bind(JSON.stringify(extra), ad.id).run();
         mailed = await sendMail(env, {
-          to: email,
+          to: email, bcc: OWNER_COPY,
           subject: `Dein Sponsor-Panel – ${ad.name} · Sponsor panelin`,
           text: `Hallo,\n\nhier ist dein Link zum Sponsor-Panel von My Kiez Berlin für „${ad.name}“ (gültig ${TOKEN_DAYS} Tage):\n${link}\n\n—\n\nMerhaba,\n„${ad.name}“ için sponsor paneli linkin (${TOKEN_DAYS} gün geçerli):\n${link}\n\nMy Kiez Berlin`,
         });
@@ -177,9 +177,9 @@ export async function onRequestPost({ request, env }) {
       const t = welcomeTexts(ad, link, cleanText(body.contact || "", 60));
       let mailed = false;
       if (body.send && email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        const a = await sendMail(env, { to: email, subject: t.subject1, text: t.text1 });
+        const a = await sendMail(env, { to: email, subject: t.subject1, text: t.text1, bcc: OWNER_COPY });
         await new Promise((r) => setTimeout(r, 1200));
-        const b = await sendMail(env, { to: email, subject: t.subject2, text: t.text2 });
+        const b = await sendMail(env, { to: email, subject: t.subject2, text: t.text2, bcc: OWNER_COPY });
         mailed = a && b;
         if (a || b) { log.push({ at: Date.now(), via: "mail", ok: mailed }); extra.panel_email = email; }
         extra.welcome_log = log.slice(-10);
@@ -356,7 +356,7 @@ export async function onRequestPost({ request, env }) {
         const subject = cleanText(body.subject, 160) || `My Kiez Berlin – ${ad.name}`;
         const text = cleanLongText(body.text, 5000);
         if (!text) return json({ error: "missing_fields" }, 400);
-        mailed = await sendMail(env, { to, subject, text });
+        mailed = await sendMail(env, { to, subject, text, bcc: OWNER_COPY });
         if (!mailed) return json({ error: "mail_failed" }, 502);
         extra.offer_log = [...(Array.isArray(extra.offer_log) ? extra.offer_log : []), { at: now, to }].slice(-20);
         extra.offer_next = now + 30 * 86400000; // "from time to time": the reminder comes back after 30 days

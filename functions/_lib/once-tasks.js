@@ -3,6 +3,7 @@
 // so it never runs twice – also not when several requests come at the same time.
 import { sendMail, lastError } from "./mail.js";
 import { sendWelcomePackage, welcomePackage } from "./sponsor-welcome-send.js";
+import { farewellText } from "./sponsor-farewell.js";
 
 async function claim(database, id) {
   const r = await database.prepare(`INSERT OR IGNORE INTO seeds (id, created_at) VALUES (?, ?)`).bind(id, Date.now()).run();
@@ -42,7 +43,68 @@ async function realWelcome(env, database, adId) {
   await database.prepare(`INSERT OR IGNORE INTO seeds (id, created_at) VALUES (?, ?)`).bind(`${id}:result:${note}`.slice(0, 200), Date.now()).run().catch(() => {});
 }
 
+// 2026-11-30 (owner "UYGULA 1-2"): Aesthetic Laser Lyas stops. (1) analysis mail: everything the system has about
+// the sponsor (nothing is deleted); (2) TEST of the farewell text to the owner + a WhatsApp link to the owner's number.
+const OWNER_MAIL = "mykiezberlin@gmail.com";
+const OWNER_WA = "4917640556109";
+async function all(database, sql, ...b) {
+  try { const r = await database.prepare(sql).bind(...b).all(); return r.results || []; } catch (e) { return [{ error: String(e.message || e).slice(0, 120) }]; }
+}
+async function lyasReport(env, database) {
+  const id = "task:2026-11-30-lyas-report";
+  if (await database.prepare(`SELECT id FROM seeds WHERE id = ?`).bind(id).first()) return;
+  if (!(await claim(database, id))) return;
+  const adId = "laser-lyas";
+  const ad = await database.prepare(`SELECT * FROM ads WHERE id = ?`).bind(adId).first().catch(() => null);
+  let x = {};
+  try { x = JSON.parse((ad && ad.extra) || "{}") || {}; } catch (e) { x = {}; }
+  const media = await all(database, `SELECT id, media_key, media_type, status, created_at FROM sponsor_media WHERE ad_id = ? ORDER BY created_at`, adId);
+  const keys = media.map((m) => "sm-" + m.id);
+  const like = "%lyas%";
+  const stories = await all(database, `SELECT id, headline, author, status, media_key, created_at FROM stories WHERE lower(headline) LIKE ? OR lower(subtext) LIKE ? OR lower(author) LIKE ? OR lower(COALESCE(link,'')) LIKE ? OR lower(media_key) LIKE ?`, like, like, like, like, like);
+  const ids = [...keys, ...stories.map((s) => s.id)];
+  const q = ids.length ? ids.map(() => "?").join(",") : "''";
+  const meta = ids.length ? await all(database, `SELECT story_id, sent_at, fb_post, fb_story, ig_post, ig_story, log FROM meta_sent WHERE story_id IN (${q})`, ...ids) : [];
+  const items = ids.length ? await all(database, `SELECT channel, story_id, at, slot FROM social_items WHERE story_id IN (${q})`, ...ids) : [];
+  const tg = ids.length ? await all(database, `SELECT story_id, sent_at, ok FROM telegram_sent WHERE story_id IN (${q})`, ...ids) : [];
+  const jobs = await all(database, `SELECT id, slot, title, status, created, result FROM social_jobs WHERE lower(COALESCE(title,'')) LIKE ? OR lower(COALESCE(text,'')) LIKE ? OR lower(COALESCE(media,'')) LIKE ? OR lower(COALESCE(ids,'')) LIKE ?`, like, like, like, like);
+  const tokens = await all(database, `SELECT COUNT(*) AS n, SUM(CASE WHEN expires_at > ? THEN 1 ELSE 0 END) AS active FROM sponsor_tokens WHERE ad_id = ?`, Date.now(), adId);
+  const ledger = await all(database, `SELECT COUNT(*) AS n FROM ledger WHERE ad_id = ?`, adId);
+  const reqs = await all(database, `SELECT id, status, created_at FROM ad_requests WHERE lower(COALESCE(company,'')) LIKE ? OR lower(COALESCE(email,'')) LIKE ?`, like, like);
+  const d = (t) => (t ? new Date(Number(t)).toISOString().slice(0, 16).replace("T", " ") : "-");
+  const L = [];
+  L.push("ANALYSE · ANALİZ – Aesthetic Laser Lyas (laser-lyas) – nichts gelöscht · hiçbir şey silinmedi", "");
+  L.push(ad ? `Sponsor: ${ad.name} · Paket ${ad.plan} · aktiv=${ad.active} · Start ${d(ad.start_at)} · Ende ${d(ad.end_at)}` : "Sponsor-Eintrag: NICHT gefunden · bulunamadı");
+  L.push(`Kontakt: WhatsApp ${ad ? ad.link_wa : "-"} · Tel ${ad ? ad.link_tel : "-"} · Web ${ad ? ad.link_web : "-"} · Instagram ${ad ? ad.link_ig : "-"}`);
+  L.push(`E-Mail: email=${x.email || "-"} · panel_email=${x.panel_email || "-"} · email2=${x.email2 || "-"} · Adresse ${x.address || "-"}`);
+  L.push(`Willkommen-Log: ${JSON.stringify(x.welcome_log || [])}`, "");
+  L.push(`Sponsor-Medien (${media.length}):`, ...media.map((m) => `  ${m.id} · ${m.media_type} · ${m.status} · ${m.media_key} · ${d(m.created_at)}`), "");
+  L.push(`Stories (${stories.length}):`, ...stories.map((s) => `  ${s.id} · ${s.status} · ${String(s.headline || "").slice(0, 60)} · ${s.media_key || ""} · ${d(s.created_at)}`), "");
+  L.push(`Facebook/Instagram (meta_sent, ${meta.length}):`, ...meta.map((m) => `  ${m.story_id} · ${d(m.sent_at)} · FB-Post ${m.fb_post || "-"} · FB-Story ${m.fb_story || "-"} · IG-Post ${m.ig_post || "-"} · IG-Story ${m.ig_story || "-"} ${m.log ? "· " + String(m.log).slice(0, 60) : ""}`), "");
+  L.push(`Social-Planer Einträge (${items.length}):`, ...items.map((i) => `  ${i.channel} · ${i.story_id} · ${d(i.at)} · ${i.slot || ""}`), "");
+  L.push(`Social-Planer Jobs (${jobs.length}):`, ...jobs.map((j) => `  ${j.id} · ${j.slot || ""} · ${String(j.title || "").slice(0, 50)} · ${j.status || ""} · ${d(j.created)} · ${String(j.result || "").slice(0, 80)}`), "");
+  L.push(`Telegram-Kanal (${tg.length}) – Nachrichten-Nr. nicht gespeichert, Bot kann sie nicht löschen · mesaj no kayıtlı değil:`, ...tg.map((t) => `  ${t.story_id} · ${d(t.sent_at)} · ok=${t.ok}`), "");
+  L.push(`Panel-Links: ${JSON.stringify(tokens[0] || {})}`);
+  L.push(`Buchhaltung (ledger) Zeilen: ${JSON.stringify(ledger[0] || {})} – bleiben gesetzlich gespeichert · yasal olarak saklanır`);
+  L.push(`Werbe-Anfragen: ${JSON.stringify(reqs)}`, "");
+  L.push("Statische Dateien im Code (werden beim Löschen entfernt): assets/sponsors/laser-lyas*.webp, assets/sponsors/gallery/laser-lyas-* (11 Bilder + 3 Videos), assets/kiez-tipp/kiez-tipp-laser-lyas.jpg");
+  L.push("Desktop (von Hand geteilt?): MyKiez-Sponsor-Karten/laser-lyas (2 Karten + Texte) – TikTok/WhatsApp-Status/Kanal bitte selbst prüfen · elle kontrol et");
+  await sendMail(env, { to: OWNER_MAIL, subject: "[ANALYSE] Aesthetic Laser Lyas – alles, was das System hat", text: L.join("\n") });
+}
+async function lyasFarewellTest(env, database) {
+  const id = "task:2026-11-30-lyas-farewell-test";
+  if (await database.prepare(`SELECT id FROM seeds WHERE id = ?`).bind(id).first()) return;
+  if (!(await claim(database, id))) return;
+  const ad = (await database.prepare(`SELECT * FROM ads WHERE id = 'laser-lyas'`).first().catch(() => null)) || { name: "Aesthetic Laser Lyas" };
+  const f = farewellText(ad);
+  const wa = `https://wa.me/${OWNER_WA}?text=${encodeURIComponent("[TEST]\n" + f.text)}`;
+  const head = `TEST – so geht die Nachricht per WhatsApp an +49 176 43459085 (nur WhatsApp, keine E-Mail an den Sponsor).\nBu mesaj sadece WhatsApp ile +49 176 43459085 numarasına gidecek.\n\n💬 WhatsApp-Test an deine Nummer · kendi numarana WhatsApp testi:\n${wa}\n\n==============================\n\n`;
+  await sendMail(env, { to: OWNER_MAIL, subject: "[TEST] " + f.subject, text: head + f.text });
+}
+
 export async function runOnceTasks(env, database) {
+  await lyasReport(env, database).catch(() => {});
+  await lyasFarewellTest(env, database).catch(() => {});
   await allianzWelcomeTest(env, database).catch(() => {});
   await realWelcome(env, database, "allianz-efeoglu").catch(() => {});
   await realWelcome(env, database, "jetgas").catch(() => {});

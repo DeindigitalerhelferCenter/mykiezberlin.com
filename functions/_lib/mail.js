@@ -5,6 +5,8 @@
 // the data is still saved in D1 and the admin phone is still notified.
 export const INFO = "info@mykiezberlin.com";
 export const SUPPORT = "support@mykiezberlin.com";
+// 2026-11-30 (owner): every sponsor mail also goes as a hidden copy (BCC) to the owner's Gmail
+export const OWNER_COPY = "mykiezberlin@gmail.com";
 
 export function mailReady(env) {
   return Boolean(env.BREVO_API_KEY || (env.EMAIL && typeof env.EMAIL.send === "function"));
@@ -27,7 +29,7 @@ function toHtml(text) {
 export let lastError = "";
 
 /** Sends a mail. Returns true when the provider accepted it. */
-export async function sendMail(env, { to, subject, text, from = INFO, replyTo = "" }) {
+export async function sendMail(env, { to, subject, text, from = INFO, replyTo = "", bcc = "" }) {
   if (!to || !mailReady(env)) return false;
   try {
     if (env.BREVO_API_KEY) {
@@ -39,6 +41,7 @@ export async function sendMail(env, { to, subject, text, from = INFO, replyTo = 
         htmlContent: toHtml(text),
       };
       if (replyTo) msg.replyTo = { email: replyTo };
+      if (bcc && String(bcc).toLowerCase() !== String(to).toLowerCase()) msg.bcc = [{ email: bcc }];
       const res = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST",
         headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
@@ -49,6 +52,7 @@ export async function sendMail(env, { to, subject, text, from = INFO, replyTo = 
     }
     const msg = { from: { email: from, name: "My Kiez Berlin" }, to, subject, text };
     if (replyTo) msg.replyTo = replyTo;
+    if (bcc && String(bcc).toLowerCase() !== String(to).toLowerCase()) msg.bcc = bcc;
     await env.EMAIL.send(msg);
     return true;
   } catch (e) {

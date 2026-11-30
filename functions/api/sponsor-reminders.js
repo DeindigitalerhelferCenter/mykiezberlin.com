@@ -3,7 +3,7 @@
 // GET  /api/sponsor-reminders (admin)              -> { due: [{ id, name, email, last }], text: { de, tr } }
 // POST /api/sponsor-reminders {ids: [...]} (admin) -> { sent, failed }
 import { db, isAdmin, json, noDb } from "../_lib/util.js";
-import { INFO, mailReady, sendMail } from "../_lib/mail.js";
+import { INFO, mailReady, sendMail, OWNER_COPY } from "../_lib/mail.js";
 import { parseExtra } from "../_lib/plans.js";
 
 const WEEK = 7 * 86400000;
@@ -73,7 +73,7 @@ export async function onRequestPost({ request, env }) {
   let sent = 0, failed = 0;
   for (const a of list) {
     const t = text(a.name, a.id);
-    const ok = await sendMail(env, { to: a.email, from: INFO, subject: t.subject, text: t.body });
+    const ok = await sendMail(env, { to: a.email, from: INFO, subject: t.subject, text: t.body, bcc: OWNER_COPY });
     await database.prepare(`INSERT INTO sponsor_reminders (ad_id, sent_at, ok) VALUES (?, ?, ?)`).bind(a.id, Date.now(), ok ? 1 : 0).run();
     if (ok) sent++; else failed++;
   }

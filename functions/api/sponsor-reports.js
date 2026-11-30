@@ -6,7 +6,7 @@
 import { cleanText, db, isAdmin, json, noDb } from "../_lib/util.js";
 import { campaignPeriods, CAMPAIGN_START, monthKey, syncLedger } from "../_lib/ledger.js";
 import { parseExtra } from "../_lib/plans.js";
-import { sendMail } from "../_lib/mail.js";
+import { sendMail, OWNER_COPY } from "../_lib/mail.js";
 import { recipientsFor } from "../_lib/sponsor-welcome-send.js"; // 2026-11-27
 import { ensureSponsorReports, FIRST_MONTH, listSponsorReports, nextMonth, reportMessage } from "../_lib/sponsor-report.js";
 
@@ -60,7 +60,7 @@ export async function onRequestPost({ request, env }) {
     if (!valid.length) return json({ error: "email_invalid" }, 400);
     const m = reportMessage({ ...data, comp: row.comp }, link(row.token));
     let ok = false;
-    for (const to of valid) { if (await sendMail(env, { to, subject: m.subject, text: m.text })) ok = true; }
+    for (const to of valid) { if (await sendMail(env, { to, subject: m.subject, text: m.text, bcc: OWNER_COPY })) ok = true; }
     if (ok) await database.prepare(`UPDATE sponsor_reports SET sent_mail = ? WHERE token = ?`).bind(now, row.token).run();
     return json({ ok: !!ok, email: valid.join(", "), sent_mail: ok ? now : row.sent_mail });
   }

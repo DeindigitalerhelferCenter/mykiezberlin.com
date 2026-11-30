@@ -1,7 +1,7 @@
 // Advertising requests (/werben) – admin tools added 2026-11-12:
 // mail log per request, replies from info@ with ready templates (DE/TR/EN), edit, delete,
 // and automatic cleanup: requests marked "Erledigt" or "Gekündigt" are deleted 90 days later.
-import { INFO, mailReady, sendMail } from "./mail.js";
+import { INFO, mailReady, sendMail, OWNER_COPY } from "./mail.js";
 import * as mail from "./mail.js";
 import { PACKAGE_NAMES, lang as pickLang, werbenReply } from "./mail-templates.js";
 import { createCheckout } from "./werbung.js";
@@ -37,7 +37,8 @@ export async function logMail(database, id, entry) {
 
 /** Sends a mail and writes the result into the log. Returns { ok, error }. */
 export async function sendLogged(env, database, id, kind, msg) {
-  const ok = await sendMail(env, msg);
+  // 2026-11-30 (owner): copy to the owner's Gmail for mails to (future) sponsors
+  const ok = await sendMail(env, msg.to && msg.to !== INFO && !msg.bcc ? { ...msg, bcc: OWNER_COPY } : msg);
   const error = ok ? "" : mailReady(env) ? mail.lastError || "unbekannt" : "kein Mail-Anbieter (BREVO_API_KEY fehlt)";
   await logMail(database, id, { kind, to: msg.to, subject: msg.subject, ok, error, text: msg.text });
   return { ok, error };

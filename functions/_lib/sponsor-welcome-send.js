@@ -2,7 +2,7 @@
 // message 1 welcome, message 2 panel link + guide + video, message 3 share kit (WhatsApp & social media).
 // Used by the admin buttons (/api/sponsor-panel adminWelcome) and – when the admin switch is on – automatically
 // for a new sponsor with an e-mail address (news_state 'sponsor_welcome_auto', OFF until the owner switches it on).
-import { sendMail } from "./mail.js";
+import { sendMail, OWNER_COPY } from "./mail.js";
 import { parseExtra } from "./plans.js";
 import { createSponsorToken, panelUrl } from "./sponsor-panel.js";
 import { shareKitText, welcomeTexts } from "./sponsor-welcome.js";
@@ -83,7 +83,7 @@ export async function sendWelcomePackage(env, database, ad, { email = "", contac
     for (const to of p.to) {
       if (tried) await new Promise((r) => setTimeout(r, 1200)); // keeps the order in the inbox
       tried++;
-      if (await sendMail(env, { to, subject: msgs[p.n][0], text: msgs[p.n][1] })) { count++; if (!got.includes(to)) got.push(to); }
+      if (await sendMail(env, { to, subject: msgs[p.n][0], text: msgs[p.n][1], bcc: OWNER_COPY })) { count++; if (!got.includes(to)) got.push(to); }
     }
   }
   const log = Array.isArray(extra.welcome_log) ? extra.welcome_log : [];
