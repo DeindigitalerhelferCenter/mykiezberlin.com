@@ -213,6 +213,9 @@
       '<input data-w="contact" placeholder="Ansprechpartner (optional) · Yetkili adı (isteğe bağlı)" style="' + INPUT + '">' +
       '<button type="button" data-w="mail" style="' + BTN + ';background:#E30613;border-color:#E30613;color:#fff">📧 Alle 3 per E-Mail senden · 3 mesajı e-postayla gönder</button> ' +
       '<button type="button" data-w="again" style="' + BTN + '">🔄 Texte neu · Metinleri yenile</button> <span data-w="r"></span>' +
+      // 2026-11-30 (owner "UYGULA 3"): test first – only to the test address, sponsor data stays unchanged
+      '<div style="margin:6px 0"><input data-w="testto" type="email" value="mykiezberlin@gmail.com" style="' + INPUT + ';max-width:260px;display:inline-block"> ' +
+      '<button type="button" data-w="test" style="' + BTN + ';background:#1f6feb;border-color:#1f6feb;color:#fff">🧪 Test: alle 3 nur an diese Adresse · sadece bu adrese test</button> <span data-w="tr"></span></div>' +
       (num ? "" : '<p style="color:#d29922;margin:6px 0">Kein WhatsApp eingetragen – nur E-Mail · WhatsApp numarası yok – sadece e-posta</p>') +
       '<div data-w="box"><p style="color:#8b949e">⏳ Texte werden erstellt · metinler hazırlanıyor …</p></div>';
     var r = out.querySelector('[data-w="r"]'), box = out.querySelector('[data-w="box"]');
@@ -248,6 +251,16 @@
     }
     call(false).then(show);
     out.querySelector('[data-w="again"]').onclick = function () { box.innerHTML = "⏳"; call(false).then(show); };
+    var tb = out.querySelector('[data-w="test"]');
+    tb.onclick = function () {
+      var tr = out.querySelector('[data-w="tr"]'), to = val("testto");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { tr.textContent = "E-Mail fehlt · e-posta eksik"; return; }
+      tb.disabled = true; tr.textContent = "⏳";
+      panel("adminWelcomeTest", { adId: ad.id, to: to, contact: val("contact") }).then(function (j) {
+        tb.disabled = false;
+        tr.innerHTML = j.ok ? '<span style="color:#3fb950">✓ 3 Test-E-Mails → ' + e(j.to) + "</span>" : '<span style="color:#f85149">' + (j.count || 0) + "/3 · " + e(j.error || "Fehler") + "</span>";
+      });
+    };
     var md = out.querySelector('[data-w="mail"]');
     md.onclick = function () {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("email"))) { r.textContent = "E-Mail fehlt · e-posta eksik"; return; }

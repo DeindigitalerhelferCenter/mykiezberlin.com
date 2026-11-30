@@ -9,7 +9,30 @@ import { BF_END, BF_FREE_MONTHS } from "./blackfriday.js";
 const PRICE = { s: 29, m: 49, l: 89 };
 // owner 2026-11-25 (B): 3 months intro price after the free months – Basic/Plus 19 €, Premium 49 €
 const INTRO = { s: 19, m: 19, l: 49 };
+// 2026-11-30 (owner "tam böyle olacak"): fixed calendar dates for ALL sponsors (Basic, Plus, Premium):
+// 01.12.2026 – 28.02.2027 free, 01.03.2027 – 31.05.2027 Basic/Plus 19 € · Premium 49 €, from 01.06.2027 normal price.
+// (Owner decides later whether NEW sponsors count their 3 months from their own start day – until then fixed dates.)
+export const CAMPAIGN_DATES = { freeFrom: "01.12.2026", freeTo: "28.02.2027", introFrom: "01.03.2027", introTo: "31.05.2027", normalFrom: "01.06.2027" };
 function offerLines(ad) {
+  const p = PRICE[ad.plan];
+  if (!p) return { de: "", tr: "" };
+  const c = CAMPAIGN_DATES;
+  return {
+    de: `
+🎁 Black-Friday-Aktion für alle My Kiez Partner:
+• ${c.freeFrom} – ${c.freeTo}: KOSTENLOS
+• ${c.introFrom} – ${c.introTo}: Aktionspreis ${INTRO[ad.plan]} € pro Monat
+• ab ${c.normalFrom}: ${p} € pro Monat – jederzeit monatlich kündbar.`,
+    tr: `
+🎁 Tüm My Kiez ortaklarına Black Friday kampanyası:
+• ${c.freeFrom} – ${c.freeTo}: ÜCRETSİZ
+• ${c.introFrom} – ${c.introTo}: kampanya fiyatı aylık ${INTRO[ad.plan]} €
+• ${c.normalFrom} tarihinden itibaren: aylık ${p} € – her ay iptal edilebilir.`,
+  };
+}
+// 2026-11-25 version (kept for reference, no longer used – date-dependent text)
+// eslint-disable-next-line no-unused-vars
+function offerLinesOld(ad) {
   const p = PRICE[ad.plan];
   if (!p) return { de: "", tr: "" };
   if (Date.now() <= BF_END || ad.plan_offer === "bf") return {

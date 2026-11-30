@@ -458,6 +458,27 @@ export async function seedSponsors(database) {
   await applyIrmakMoreFix(database); // 2026-11-27 evening (owner: "sponsor olacak, resimleri ve videoları ekle")
   await applyTamEtVideoFix(database); // 2026-11-27 night
   await applyTekHandelsLogoFix(database); // 2026-11-28 owner
+  await applyAllianzMail2Fix(database); // 2026-11-30 owner
+}
+
+// 2026-11-30 (owner "UYGULA"): Allianz gets a 2nd e-mail (employee Irem Ayaz). Every kind of mail (welcome, panel,
+// share kit, monthly report) goes to BOTH addresses at the same time. E-Mail 1 stays ceyhun.efeoglu@allianz.de. Runs once.
+async function applyAllianzMail2Fix(database) {
+  const id = "fix:2026-11-30-allianz-mail2";
+  if (await database.prepare(`SELECT id FROM seeds WHERE id = ?`).bind(id).first()) return;
+  const row = await database.prepare(`SELECT extra FROM ads WHERE id = 'allianz-efeoglu'`).first();
+  if (!row) return;
+  let extra = {};
+  try { extra = JSON.parse(row.extra || "{}") || {}; } catch (e) { extra = {}; }
+  if (!extra.email) extra.email = "ceyhun.efeoglu@allianz.de";
+  if (!extra.panel_email) extra.panel_email = extra.email;
+  extra.email2 = "irem.ayaz@allianz.de";
+  extra.mail_to = { welcome: "both", panel: "both", share: "both", report: "both" };
+  const now = Date.now();
+  await database.batch([
+    database.prepare(`UPDATE ads SET extra = ?, updated_at = ? WHERE id = 'allianz-efeoglu'`).bind(JSON.stringify(extra), now),
+    database.prepare(`INSERT OR IGNORE INTO seeds (id, created_at) VALUES (?, ?)`).bind(id, now),
+  ]);
 }
 
 // 2026-11-28 (owner: "TEK - LOGO desktopda duruyor … bu logoyu oraya da ekle"): the admin-made ad

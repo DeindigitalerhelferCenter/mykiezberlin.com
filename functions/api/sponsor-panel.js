@@ -206,6 +206,21 @@ export async function onRequestPost({ request, env }) {
       const pkg = await welcomePackage(env, database, ad, { email, contact });
       return json({ ok: true, mailed: false, email, link: pkg.link, ...pickTexts(pkg), welcome_log: extra.welcome_log || [] });
     }
+    // 2026-11-30 (owner "UYGULA 3"): TEST – the 3 mails only to a test address (default mykiezberlin@gmail.com),
+    // subject starts with "[TEST]". The sponsor's addresses, mail settings and welcome_log are NOT changed.
+    if (action === "adminWelcomeTest") {
+      const ad = await database.prepare(`SELECT * FROM ads WHERE id = ?`).bind(cleanText(body.adId, 40)).first();
+      if (!ad) return json({ error: "not_found" }, 404);
+      const to = cleanText(body.to || "mykiezberlin@gmail.com", 120).toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return json({ error: "email_invalid" }, 400);
+      const pkg = await welcomePackage(env, database, ad, { email: to, contact: cleanText(body.contact || "", 60) });
+      let count = 0;
+      for (const [s, t] of [[pkg.subject1, pkg.text1], [pkg.subject2, pkg.text2], [pkg.subject3, pkg.text3]]) {
+        if (count) await new Promise((r) => setTimeout(r, 1200));
+        if (await sendMail(env, { to, subject: "[TEST] " + s, text: t })) count++;
+      }
+      return json({ ok: count === 3, count, to });
+    }
     // 2026-11-27: {adId, email?, email2?, to?} -> only save the e-mail addresses / who gets what
     if (action === "adminMailPrefs") {
       const ad = await database.prepare(`SELECT id FROM ads WHERE id = ?`).bind(cleanText(body.adId, 40)).first();
