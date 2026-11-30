@@ -93,7 +93,7 @@ In 3 Schritten:
 🖼️ Titelbild & Logo: im Panel unter "Hauptbilder" – "🔄 Ändern". Die Änderung ist sofort online.
 ✏️ Texte, Adresse, Öffnungszeiten, Telefon & Links ändern Sie ebenfalls im Panel.
 
-🎬 Kurze Video-Anleitung (45 Sek.): ${SITE}/anleitung/?lang=de
+🎬 Kurze Video-Anleitung (72 Sek.): ${SITE}/anleitung/?lang=de
 
 💡 Unser Tipp: Teilen Sie Ihre My Kiez Seite mit Ihren Kunden und hängen Sie unser QR-Plakat in Ihrem Geschäft auf – so wachsen wir gemeinsam, und Sie erscheinen öfter vorne auf der Startseite.
 
@@ -114,7 +114,7 @@ ${link}
 🖼️ Kapak resmi ve logo: panelde "Ana tanıtım resimleri" – "🔄 Değiştir". Değişiklik hemen sitede görünür.
 ✏️ Metinleri, adresi, çalışma saatlerini, telefonu ve linkleri de panelden değiştirebilirsiniz.
 
-🎬 Kısa video kılavuz (45 sn.): ${SITE}/anleitung/?lang=tr
+🎬 Kısa video kılavuz (72 sn.): ${SITE}/anleitung/?lang=tr
 
 💡 Önerimiz: My Kiez sayfanızı müşterilerinizle paylaşın ve QR afişimizi dükkânınıza asın – böylece birlikte büyürüz ve ana sayfada daha sık öne çıkarsınız.
 
