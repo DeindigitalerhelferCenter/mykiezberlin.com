@@ -67,3 +67,8 @@ footer { max-width:1280px; margin:0 auto }
 #cami-list .r { margin-bottom:0 }
 html { background:#041a12 }
 .sec-body .cards { max-width:760px; margin:0 auto }
+/* death notice form: WhatsApp paste box + days choice */
+#vefat-form .wa { border:1px dashed rgba(240,214,130,.5); border-radius:12px; padding:10px; margin:8px 0; background:rgba(37,211,102,.06) }
+#vefat-form .wa textarea { display:block; width:100%; margin-top:4px; padding:8px; border-radius:8px; border:1px solid rgba(212,175,55,.4); background:#03140e; color:var(--txt); font:inherit }
+#vefat-form fieldset.days { border:1px solid rgba(212,175,55,.4); border-radius:10px; padding:6px 10px; margin:8px 0; color:var(--soft); font-size:13px }
+#vefat-form fieldset.days .chk { display:inline-flex; margin:4px 12px 4px 0; color:var(--txt) }

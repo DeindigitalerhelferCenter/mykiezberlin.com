@@ -1,8 +1,8 @@
 // 2026-12-02 (owner "UYGULA" step 4): death notices – public part.
 // GET  /api/vefat            -> approved notices of the last 7 days (+ the automatic condolence text)
-// POST /api/vefat (multipart) name, age?, died_on?, cenaze?, defin?, note?, sender, contact, consent=1, photo? -> status "pending" (admin approves)
+// POST /api/vefat (multipart) name, age?, died_on?, cenaze?, defin?, note?, sender, contact, consent=1, photo?, days? (3|7, default 7) -> status "pending" (admin approves)
 import { cleanText, db, ipHash, json, noDb } from "../_lib/util.js";
-import { PAGE_DAYS, TAZIYE, approvedVefat, publicVefat, vefatTable } from "../_lib/vefat.js";
+import { PAGE_DAYS, TAZIYE, approvedVefat, cleanDays, publicVefat, vefatTable } from "../_lib/vefat.js";
 
 export async function onRequestGet({ env }) {
   const database = await db(env);
@@ -34,9 +34,9 @@ export async function onRequestPost({ request, env }) {
     photoKey = `stories/vefat/${id}-foto.${f.type === "image/png" ? "png" : f.type === "image/webp" ? "webp" : "jpg"}`;
     await env.BUCKET.put(photoKey, await f.arrayBuffer(), { httpMetadata: { contentType: f.type } });
   }
-  await database.prepare(`INSERT INTO vefat (id, name, age, died_on, cenaze, defin, note, photo_key, card_key, sender, contact, ip, status, created_at, approved_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, 'pending', ?, 0)`)
+  await database.prepare(`INSERT INTO vefat (id, name, age, died_on, cenaze, defin, note, photo_key, card_key, sender, contact, ip, status, created_at, approved_at, days)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, 'pending', ?, 0, ?)`)
     .bind(id, name, cleanText(form.get("age"), 12), cleanText(form.get("died_on"), 40), cleanText(form.get("cenaze"), 240), cleanText(form.get("defin"), 160),
-      cleanText(form.get("note"), 400), photoKey, sender, contact, ip, now).run();
+      cleanText(form.get("note"), 400), photoKey, sender, contact, ip, now, cleanDays(form.get("days"))).run(); // days: 3 or 7 (sender's choice)
   return json({ ok: true, id, status: "pending" }, 201);
 }

@@ -79,7 +79,7 @@
   function paint() {
     var b = document.getElementById("admin-vefat");
     var ST = { pending: ["#d29922", "ONAY BEKLİYOR"], approved: ["#238636", "YAYINDA"], rejected: ["#6e7681", "REDDEDİLDİ"] };
-    b.innerHTML = '<b style="font-size:15px;color:#fff">🕊 Vefat ilanları</b> <small style="color:#8b949e">(İslam sayfasında 7 gün, story 3 gün; kart onayda burada çizilir)</small>' +
+    b.innerHTML = '<b style="font-size:15px;color:#fff">🕊 Vefat ilanları</b> <small style="color:#8b949e">(gönderen 3 veya 7 gün seçer – İslam sayfası + story; kart onayda burada çizilir; yayındaki ilanda foto değişince kart kendiliğinden yenilenir)</small>' +
       (items.length ? "" : '<div style="color:#8b949e;margin-top:8px">Henüz ilan yok.</div>') +
       items.map(function (v) {
         var st = ST[v.status] || ["#6e7681", v.status];
@@ -92,6 +92,10 @@
           '<input data-f="cenaze" value="' + e(v.cenaze) + '" placeholder="Cenaze namazı (yer, saat)" style="' + INP + '">' +
           '<input data-f="defin" value="' + e(v.defin) + '" placeholder="Defin yeri" style="' + INP + '">' +
           '<input data-f="note" value="' + e(v.note) + '" placeholder="Not" style="' + INP + '">' +
+          // 2026-12-02 (owner "UYGULA" 5): days (3/7), new photo / remove photo
+          '<label style="color:#8b949e">Süre: <select data-f="days" style="' + INP + ';width:auto"><option value="3"' + (v.days == 3 ? " selected" : "") + '>3 gün</option><option value="7"' + (v.days != 3 ? " selected" : "") + ">7 gün</option></select></label> " +
+          '<label style="color:#8b949e">Yeni foto: <input type="file" data-photo accept="image/jpeg,image/png,image/webp" style="font-size:12px;max-width:210px"></label>' +
+          '<button data-a="photo" style="' + BTN + ';background:#1f6feb">📷 Fotoğrafı değiştir</button>' + (v.photo ? '<button data-a="photo_remove" style="' + BTN + ';background:#6e7681">Fotoğrafı kaldır</button>' : "") + "<br>" +
           '<button data-a="approve" style="' + BTN + ';background:#238636">✅ ' + (v.status === "approved" ? "Kaydet + kartı yenile" : "Kaydet + Onayla (yayınla)") + "</button>" +
           (v.status !== "rejected" ? '<button data-a="reject" style="' + BTN + ';background:#d29922">⛔ Reddet</button>' : "") +
           '<button data-a="delete" style="' + BTN + ';background:#da3633">🗑 Sil</button></div></div>';
@@ -103,6 +107,14 @@
         var edit = { id: id, action: "edit" };
         Array.prototype.forEach.call(row.querySelectorAll("[data-f]"), function (f) { edit[f.getAttribute("data-f")] = f.value.trim(); });
         btn.disabled = true; btn.textContent = "…";
+        if (a === "photo") {
+          var fi = row.querySelector("[data-photo]"), file = fi && fi.files && fi.files[0];
+          if (!file) { alert("Önce yeni fotoğrafı seçin."); return render(); }
+          var fd = new FormData(); fd.append("id", id); fd.append("action", "photo"); fd.append("photo", file);
+          post(edit).then(function () { return post(fd); }).then(function () { var nv = items.filter(function (x) { return x.id === id; })[0]; if (nv && nv.status === "approved") return approve(nv); });
+          return;
+        }
+        if (a === "photo_remove") { post(edit).then(function () { return post({ id: id, action: "photo_remove" }); }).then(function () { var nv = items.filter(function (x) { return x.id === id; })[0]; if (nv && nv.status === "approved") return approve(nv); }); return; }
         if (a === "approve") post(edit).then(function () { var nv = items.filter(function (x) { return x.id === id; })[0] || v; return approve(nv); });
         else if (a === "delete") { if (confirm("İlan, fotoğraf ve kart kalıcı silinsin mi?")) post({ id: id, action: "delete" }); else render(); }
         else post({ id: id, action: a });
