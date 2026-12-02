@@ -21,6 +21,7 @@ export const STORY_CATS = [
   { key: "jobs", icon: "💼", de: "Jobs", tr: "İş İlanları", en: "Jobs" },
   { key: "aemter", icon: "🏛️", de: "Ämter & Info", tr: "Resmî İşler & Bilgi", en: "Offices & info" },
   { key: "fundsachen", icon: "🔎", de: "Verloren & Gefunden", tr: "Kayıp & Bulundu", en: "Lost & found" },
+  { key: "islam", icon: "🕌", de: "Islam", tr: "İslam", en: "Islam" }, // 2026-12-02 (owner): Günün Esması + Tarihte Bugün
 ];
 export const CAT_KEYS = STORY_CATS.map((c) => c.key);
 

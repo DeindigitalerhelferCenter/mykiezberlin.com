@@ -147,6 +147,10 @@
     var esma = window.mkEsma ? window.mkEsma.esmaStory(Date.now(), "") : null;
     var esmaList = esma ? [{ id: esma.id, author: esma.author, kiez: esma.kiez, headline: esma.headline, subtext: esma.subtext, image: esma.image,
       isVideo: false, status: "approved", link: "", cats: esma.cats, mkTopic: true }] : [];
+    // 2026-12-02 (owner "UYGULA"): "Tarihte Bugün" (tarih-daily.js) right after Esma
+    var tarih = window.mkTarih ? window.mkTarih.tarihStory(Date.now(), "") : null;
+    if (tarih) esmaList.push({ id: tarih.id, author: tarih.author, kiez: tarih.kiez, headline: tarih.headline, subtext: tarih.subtext, image: tarih.image,
+      isVideo: false, status: "approved", link: "", cats: tarih.cats, mkTopic: true });
     TOPICS.filter(function (t) { return inWindow(md, t.from, t.to); }).forEach(function (t) { if (list.length < MAX) list.push(toStory(t, "season")); });
     ALWAYS.forEach(function (t) { if (list.length < MAX) list.push(toStory(t, "always")); });
     return esmaList.concat(list).map(function (s) { return typeof escapeStory === "function" ? escapeStory(s) : s; });
@@ -158,11 +162,11 @@
     var list = base.apply(this, arguments) || [];
     // 2026-11-30 (owner): "Günün Esması" at the very front of the bar (was at the end, nobody saw it)
     var topics = topicStories();
-    var isEsma = function (s) { return s && String(s.id).indexOf("esma_") === 0; };
+    var isEsma = function (s) { return s && /^(esma|tarih)_/.test(String(s.id)); }; // 2026-12-02: + "Tarihte Bugün"
     var server = list.filter(function (s) { return !(s && OLD_IDS[s.id]); });
     var esma = server.filter(isEsma); // from /api/stories (2026-11-30) – if missing, the one made here
     if (!esma.length) esma = topics.filter(isEsma);
-    return esma.slice(0, 1).concat(server.filter(function (s) { return !isEsma(s); }), topics.filter(function (s) { return !isEsma(s); }));
+    return esma.slice(0, 2).concat(server.filter(function (s) { return !isEsma(s); }), topics.filter(function (s) { return !isEsma(s); }));
   };
 
   try {

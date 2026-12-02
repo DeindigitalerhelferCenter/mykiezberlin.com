@@ -8,6 +8,9 @@ export async function onRequestGet({ request, params, env, waitUntil }) {
   // 2026-11-30 (owner): "Günün Esması" cards live in /assets/esma/ (static), the story list points here
   const esma = /^stories\/esma\/(esma-\d{3}\.webp)$/.exec(key);
   if (esma && env.ASSETS) return env.ASSETS.fetch(new URL("/assets/esma/" + esma[1], request.url));
+  // 2026-12-02 (owner): "Tarihte Bugün" cards live in /assets/tarih/ (static)
+  const tarih = /^stories\/tarih\/(tarih-\d\d-\d\d\.webp)$/.exec(key);
+  if (tarih && env.ASSETS) return env.ASSETS.fetch(new URL("/assets/tarih/" + tarih[1], request.url));
   if (!env.BUCKET) return new Response("Not found", { status: 404 });
   // 2026-11-27: classified pictures (R2 classifieds/<id>-<n>.<ext>) were not served (404) – allowed now
   if (!key.startsWith("stories/") && !key.startsWith("posts/") && !key.startsWith("ads/") && !key.startsWith("classifieds/")) return new Response("Not found", { status: 404 });

@@ -41,7 +41,7 @@
       subtext: "99 Esmaül Hüsna – Die 99 schönsten Namen Allahs",
       image: (site || "") + e.img,
       link: "",
-      cats: ["berlin"],
+      cats: ["islam"], // 2026-12-02 (owner "UYGULA"): own folder "🕌 İslam" (was "berlin")
       esma: e.n,
       endsInMs: e.endsInMs,
     };

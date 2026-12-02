@@ -1,4 +1,5 @@
 // Shared Kiez stories: public list and moderated submissions.
+import "../../public/tarih-daily.js"; // 2026-12-02 (owner): globalThis.mkTarih – "Tarihte Bugün" right after Esma
 import "../../public/esma-daily.js"; // 2026-11-30 (owner): globalThis.mkEsma – "Günün Esması" first in the list (web + app)
 import { safeLink } from "../_lib/blocklist.js";
 import { telegramSweep } from "../_lib/telegram.js";
@@ -97,6 +98,13 @@ export async function onRequestGet({ request, env, waitUntil }) {
     const key = "stories/esma/" + e.image.split("/").pop();
     out.unshift({ id: e.id, headline: e.headline, subtext: e.subtext, kiez: e.kiez, kind: e.kind, author: e.author, media_key: key, media_type: "image",
       duration_hours: 24, approved_at: now - (24 * 3600000 - e.endsInMs), link: "", media: [{ key, type: "image", caption: "", overlay: null }], deal: null, cats: e.cats });
+  }
+  // 2026-12-02 (owner "UYGULA"): "Tarihte Bugün" card directly after Esma (folder "islam"); picture via functions/media from /assets/tarih/
+  const t = globalThis.mkTarih ? globalThis.mkTarih.tarihStory(now, "") : null;
+  if (t) {
+    const key = "stories/tarih/" + t.image.split("/").pop();
+    out.splice(e ? 1 : 0, 0, { id: t.id, headline: t.headline, subtext: t.subtext, kiez: t.kiez, kind: t.kind, author: t.author, media_key: key, media_type: "image",
+      duration_hours: 24, approved_at: now - (24 * 3600000 - t.endsInMs), link: "", media: [{ key, type: "image", caption: "", overlay: null }], deal: null, cats: t.cats });
   }
   return json({ stories: out });
 }

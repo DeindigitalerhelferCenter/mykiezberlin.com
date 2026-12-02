@@ -5,6 +5,7 @@
 // KEEP IN SYNC: the list below is a copy of public/topic-stories.js – change both together.
 import { json } from "../_lib/util.js";
 import { onRequestGet as eventsGet } from "./events.js";
+import "../../public/tarih-daily.js"; // 2026-12-02 (owner): globalThis.mkTarih – "Tarihte Bugün"
 import "../../public/esma-daily.js"; // 2026-11-30 (owner "UYGULA B"): sets globalThis.mkEsma – daily Esma card
 
 const SITE = "https://mykiezberlin.com/";
@@ -150,6 +151,13 @@ export async function onRequestGet(context) {
   if (esma) {
     const { endsInMs, esma: n, ...story } = esma;
     list.unshift({ ...story, media_type: "image", approved_at: now, duration_hours: 24, topic: true });
+    maxAge = Math.max(60, Math.min(maxAge, Math.floor(endsInMs / 1000)));
+  }
+  // 2026-12-02 (owner "UYGULA"): "Tarihte Bugün" right after Esma
+  const tarih = globalThis.mkTarih ? globalThis.mkTarih.tarihStory(now, SITE) : null;
+  if (tarih) {
+    const { endsInMs, ...story } = tarih;
+    list.splice(esma ? 1 : 0, 0, { ...story, media_type: "image", approved_at: now, duration_hours: 24, topic: true });
     maxAge = Math.max(60, Math.min(maxAge, Math.floor(endsInMs / 1000)));
   }
   return json({ stories: list }, 200, { "cache-control": "public, max-age=" + maxAge });

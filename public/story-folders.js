@@ -22,6 +22,7 @@
     ["essen", "🍽️", "Essen & Trinken", "Yeme & İçme", "Food & drink"], ["wohnen", "🏠", "Wohnen", "Emlak & Kiralık", "Housing"],
     ["jobs", "💼", "Jobs", "İş İlanları", "Jobs"], ["aemter", "🏛️", "Ämter & Info", "Resmî İşler & Bilgi", "Offices & info"],
     ["fundsachen", "🔎", "Verloren & Gefunden", "Kayıp & Bulundu", "Lost & found"],
+    ["islam", "🕌", "Islam", "İslam", "Islam"], // 2026-12-02 (owner): Günün Esması + Tarihte Bugün
   ];
 
   function lang() { return typeof currentLanguage === "string" && currentLanguage.indexOf("tr") === 0 ? "tr" : typeof currentLanguage === "string" && currentLanguage.indexOf("en") === 0 ? "en" : "de"; }
