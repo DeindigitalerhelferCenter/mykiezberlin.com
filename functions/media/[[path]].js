@@ -51,7 +51,8 @@ export async function onRequestGet({ request, params, env, waitUntil }) {
     if (GD.gunKey(gc[1], g, gc[2]) !== key) return Response.redirect(new URL("/media/" + GD.gunKey(gc[1], g, gc[2]), request.url).toString(), 302);
     const asset = async (p, mime) => ({ bytes: new Uint8Array(await (await env.ASSETS.fetch(new URL(p, request.url))).arrayBuffer()), mime });
     const n = (Math.floor(Date.parse(gc[1] + "T12:00:00Z") / 86400000) + 1) % 3 + 1; // other background than "Tarihte Bugün" that day
-    const png = await GD.renderGunCard(gc[1], g, gc[2], { bg: await asset("/assets/tarih/bg/bg" + n + ".jpg", "image/jpeg"), logo: await asset("/assets/images/mykiez_logo.png", "image/png") });
+    const png = await GD.renderGunCard(gc[1], g, gc[2], { bg: await asset("/assets/tarih/bg/bg" + n + ".jpg", "image/jpeg"), logo: await asset("/assets/images/mykiez_logo.png", "image/png"),
+      arabic: gc[2] === "hadis" ? null : (await asset("/assets/fonts/amiri-arabic.ttf", "font/ttf")).bytes });
     await env.BUCKET.put(key, png, { httpMetadata: { contentType: "image/png" } });
     return new Response(png, { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, immutable" } });
   }

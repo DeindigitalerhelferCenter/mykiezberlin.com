@@ -8,7 +8,8 @@ import { Resvg, initWasm } from "./render/resvg.mjs";
 import wasmModule from "./render/resvg.wasm";
 import fontBold from "./render/font-bold.bin";
 import fontRegular from "./render/font-regular.bin";
-import fontArabic from "./render/font-arabic.bin"; // 2026-12-02: Amiri (SIL OFL, render/OFL-Amiri.txt) – Arabic on the Ayet / Dua cards
+// 2026-12-02: Arabic font (Amiri, SIL OFL) is NOT bundled (bigger bundle -> random 503 on all functions); it is read from
+// /assets/fonts/amiri-arabic.ttf only for the Ayet / Dua cards and passed as DRAW.png(svg, [arabicBytes]).
 import { ARABIC_CHARS, ARABIC_W } from "./render/widths-ar.js";
 import { BOLD_CHARS, BOLD_W, REGULAR_CHARS, REGULAR_W } from "./render/widths.js";
 import { BASE, HICRI, MONTHS, DINI } from "./tarih-data.js";
@@ -197,8 +198,8 @@ export async function renderTarihCard(day, assets) {
 export const DRAW = { W, H, GOLD, GOLD2, WHITE, SOFT, MON, DAYN, wrap, textW, txt, esc, toBase64, init, fnv, SHADOW, VEIL, shadowed, wrapAr, textWAr, txtAr,
   png: renderPng };
 // 2026-12-02: free the wasm memory after every picture (before: it stayed used -> later cards in the same worker failed with 503)
-function renderPng(svg) {
-  const r = new Resvg(svg, { fitTo: { mode: "original" }, font: { fontBuffers: [new Uint8Array(fontBold), new Uint8Array(fontRegular), new Uint8Array(fontArabic)], defaultFontFamily: "Noto Sans", loadSystemFonts: false } });
+function renderPng(svg, extraFonts) {
+  const r = new Resvg(svg, { fitTo: { mode: "original" }, font: { fontBuffers: [new Uint8Array(fontBold), new Uint8Array(fontRegular), ...(extraFonts || []).map((f) => new Uint8Array(f))], defaultFontFamily: "Noto Sans", loadSystemFonts: false } });
   const img = r.render();
   try { return img.asPng(); } finally { try { img.free(); } catch (e) {} try { r.free(); } catch (e) {} }
 }

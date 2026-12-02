@@ -107,7 +107,7 @@ export async function renderGunCard(iso, g, kind, assets) {
   for (const [i, l] of wrap(c.src, 28, W - 200, false).entries()) svg += txt(540, H - 165 + i * 36, l, 28, SOFT, false, "middle");
   svg += txt(540, H - 95, "mykiezberlin.com · İslam", 34, GOLD2, true, "middle");
   svg += `</svg>`;
-  return DRAW.png(svg);
+  return DRAW.png(svg, assets.arabic ? [assets.arabic] : []);
 }
 
 /** one story with 3 pictures (ayet, hadis, dua) for /api/stories – null if the data file is missing */
