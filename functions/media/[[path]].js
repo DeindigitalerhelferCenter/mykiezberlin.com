@@ -4,6 +4,7 @@
 const UNIQUE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 import * as T from "../_lib/tarih-card.js"; // 2026-12-02: server-drawn "Tarihte Bugün" card
+import * as MB from "../_lib/mubarek-card.js"; // 2026-12-02: server-drawn religious-day card ("Mübarek gün")
 
 export async function onRequestGet({ request, params, env, waitUntil }) {
   const key = (params.path || []).join("/");
@@ -23,6 +24,20 @@ export async function onRequestGet({ request, params, env, waitUntil }) {
     const asset = async (p, mime) => ({ bytes: new Uint8Array(await (await env.ASSETS.fetch(new URL(p, request.url))).arrayBuffer()), mime });
     const n = Math.floor(Date.parse(tc[1] + "T12:00:00Z") / 86400000) % 3 + 1;
     const png = await T.renderTarihCard(day, { bg: await asset("/assets/tarih/bg/bg" + n + ".jpg", "image/jpeg"), logo: await asset("/assets/images/mykiez_logo.png", "image/png") });
+    await env.BUCKET.put(key, png, { httpMetadata: { contentType: "image/png" } });
+    return new Response(png, { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, immutable" } });
+  }
+  // 2026-12-02 (owner "UYGULA"): religious-day card (Kandil, Bayram day …) – drawn once per content, kept in R2
+  const mc = /^stories\/tarih\/mubarek-(\d{4}-\d{2}-\d{2})-([a-z_0-9]+)-[a-z0-9]+\.png$/.exec(key);
+  if (mc && env.BUCKET) {
+    const have = await env.BUCKET.get(key).catch(() => null);
+    if (have) return new Response(have.body, { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, immutable" } });
+    if (!MB.mubarekKeys(mc[1]).includes(mc[2])) return new Response("Not found", { status: 404 });
+    const card = MB.mubarekDay(mc[1], await MB.loadMubarekEdits(env.DB || null, [mc[2]]).catch(() => ({}))).find((c) => c.key === mc[2]);
+    if (MB.mubarekKey(card) !== key) return Response.redirect(new URL("/media/" + MB.mubarekKey(card), request.url).toString(), 302); // text changed meanwhile
+    const asset = async (p, mime) => ({ bytes: new Uint8Array(await (await env.ASSETS.fetch(new URL(p, request.url))).arrayBuffer()), mime });
+    const n = Math.floor(Date.parse(mc[1] + "T12:00:00Z") / 86400000) % 3 + 1;
+    const png = await MB.renderMubarekCard(card, { bg: await asset("/assets/tarih/bg/bg" + n + ".jpg", "image/jpeg"), logo: await asset("/assets/images/mykiez_logo.png", "image/png") });
     await env.BUCKET.put(key, png, { httpMetadata: { contentType: "image/png" } });
     return new Response(png, { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, immutable" } });
   }

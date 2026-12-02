@@ -11,7 +11,10 @@ import fontRegular from "./render/font-regular.bin";
 import { BOLD_CHARS, BOLD_W, REGULAR_CHARS, REGULAR_W } from "./render/widths.js";
 import { BASE, HICRI, MONTHS, DINI } from "./tarih-data.js";
 
-export const VERSION = "t1"; // change when the drawing changes -> new picture keys
+export const VERSION = "t2"; // change when the drawing changes -> new picture keys (t2 2026-12-02: no gold band)
+// 2026-12-02 (owner "1 kalksın"): religious days get their own card (mubarek-card.js) -> no gold band on this card any more.
+// The data stays (day.dini, admin view); set true to show the band again.
+export const SHOW_DINI_BAND = false;
 const W = 1080, H = 1920;
 const MON = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 const HMON = ["Muharrem", "Safer", "Rebîülevvel", "Rebîülâhir", "Cemâziyelevvel", "Cemâziyelâhir", "Recep", "Şâban", "Ramazan", "Şevval", "Zilkade", "Zilhicce"];
@@ -71,7 +74,7 @@ export function tarihDay(iso, edits) {
 export function cardItems(day) {
   const live = day.items.filter((x) => !x.deleted);
   const rank = (x) => (x.added ? 0 : x.hijri ? 1 : x.topic === "i" ? 2 : 3) * 10 + ({ o: 0, v: 1, d: 2 }[x.type] ?? 3);
-  const max = day.dini.length ? 3 : 4;
+  const max = SHOW_DINI_BAND && day.dini.length ? 3 : 4;
   const sel = live.slice().sort((a, b) => rank(a) - rank(b)).slice(0, max);
   const y = (x) => { const n = parseInt(String(x.year).replace(/^H\.\s*/, ""), 10); return x.hijri ? -100000 + n : isNaN(n) ? 0 : n; };
   const top = sel[0]; // most important (rank order) – used for the story text
@@ -81,9 +84,10 @@ export function cardItems(day) {
 /** Story text for the list (headline + subtext) – null when nothing to show / hidden. */
 export function tarihStoryText(day) {
   const { sel, more, top } = cardItems(day);
-  if (day.hide || (!sel.length && !day.dini.length && !day.img)) return null;
-  const first = day.dini[0] || (top ? top.year + ": " + top.text : "");
-  const total = day.dini.length + sel.length + more;
+  const dini = SHOW_DINI_BAND ? day.dini : [];
+  if (day.hide || (!sel.length && !dini.length && !day.img)) return null;
+  const first = dini[0] || (top ? top.year + ": " + top.text : "");
+  const total = dini.length + sel.length + more;
   return { headline: "Tarihte Bugün – " + day.label.replace(/ \d{4}$/, "") + (day.hijri ? " · " + day.hijri : ""), subtext: first + (total > 1 ? " · +" + (total - 1) + " kayıt daha" : "") };
 }
 
@@ -128,7 +132,7 @@ export async function renderTarihCard(day, assets) {
   svg += txt(540, 512, day.weekday + (day.hijri ? " · " + day.hijri : ""), 38, SOFT, false, "middle");
   svg += `<line x1="260" y1="552" x2="500" y2="552" stroke="${GOLD}" stroke-width="2"/><line x1="580" y1="552" x2="820" y2="552" stroke="${GOLD}" stroke-width="2"/><circle cx="540" cy="552" r="12" fill="none" stroke="${GOLD}" stroke-width="3"/>`;
   let top = 600;
-  for (const d of day.dini) { // gold band per religious day
+  for (const d of SHOW_DINI_BAND ? day.dini : []) { // gold band per religious day
     const lines = wrap(d, 44, W - 260, true);
     const hh = 40 + lines.length * 56;
     svg += `<rect x="100" y="${top}" width="${W - 200}" height="${hh}" rx="28" fill="${GOLD}"/>`;
@@ -165,6 +169,10 @@ export async function renderTarihCard(day, assets) {
   const r = new Resvg(svg, { fitTo: { mode: "original" }, font: { fontBuffers: [new Uint8Array(fontBold), new Uint8Array(fontRegular)], defaultFontFamily: "Noto Sans", loadSystemFonts: false } });
   return r.render().asPng();
 }
+
+// 2026-12-02: drawing helpers shared with mubarek-card.js (religious-day cards)
+export const DRAW = { W, H, GOLD, GOLD2, WHITE, SOFT, MON, DAYN, wrap, textW, txt, esc, toBase64, init, fnv,
+  png: (svg) => new Resvg(svg, { fitTo: { mode: "original" }, font: { fontBuffers: [new Uint8Array(fontBold), new Uint8Array(fontRegular)], defaultFontFamily: "Noto Sans", loadSystemFonts: false } }).render().asPng() };
 
 // ---------- admin changes (D1) ----------
 let tableReady = false;

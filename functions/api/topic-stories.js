@@ -5,6 +5,7 @@
 // KEEP IN SYNC: the list below is a copy of public/topic-stories.js – change both together.
 import { json } from "../_lib/util.js";
 import { onRequestGet as eventsGet } from "./events.js";
+import { mubarekStories } from "../_lib/mubarek-card.js"; // 2026-12-02 (owner "UYGULA"): own card per religious day
 import { tarihStory } from "../_lib/tarih-card.js"; // 2026-12-02 (owner "UYGULA 1 2"): server-drawn "Tarihte Bugün"
 import "../../public/esma-daily.js"; // 2026-11-30 (owner "UYGULA B"): sets globalThis.mkEsma – daily Esma card
 
@@ -159,6 +160,12 @@ export async function onRequestGet(context) {
     const { endsInMs, media_key, ...story } = tarih;
     list.splice(esma ? 1 : 0, 0, { ...story, media_type: "image", approved_at: now, duration_hours: 24, topic: true });
     maxAge = Math.max(60, Math.min(maxAge, Math.floor(endsInMs / 1000)));
+  }
+  // 2026-12-02 (owner "UYGULA"): religious-day card(s) right after Esma, before "Tarihte Bugün"
+  const mb = await mubarekStories(context.env, now, SITE).catch(() => []);
+  if (mb.length) {
+    list.splice(esma ? 1 : 0, 0, ...mb.map(({ endsInMs, media_key, ...story }) => ({ ...story, media_type: "image", approved_at: now, duration_hours: 24, topic: true })));
+    maxAge = Math.max(60, Math.min(maxAge, Math.floor(mb[0].endsInMs / 1000)));
   }
   return json({ stories: list }, 200, { "cache-control": "public, max-age=" + maxAge });
 }

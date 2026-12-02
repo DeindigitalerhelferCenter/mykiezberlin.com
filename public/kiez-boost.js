@@ -111,6 +111,8 @@
       // 2026-12-02 (owner): "Tarihte Bugün" card also stays before the sponsor circles
       var nx2 = first && first.nextElementSibling;
       if (nx2 && nx2.querySelector('img[src*="/tarih/"]')) first = nx2; // 2026-12-02: server card /media/stories/tarih/card-…
+      // 2026-12-02 (owner "UYGULA"): religious-day cards (/tarih/mubarek-…) also stay in front
+      for (var g = 0; g < 4; g++) { var nx3 = first && first.nextElementSibling; if (nx3 && nx3.querySelector('img[src*="/tarih/"]')) first = nx3; else break; }
       if (first) first.insertAdjacentHTML("afterend", html); else box.insertAdjacentHTML("afterbegin", html);
     }
     // story-folders.js may paint the folder row after us -> add our chips a moment later

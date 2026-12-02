@@ -168,7 +168,8 @@
     var server = list.filter(function (s) { return !(s && OLD_IDS[s.id]); });
     var esma = server.filter(isEsma); // from /api/stories (2026-11-30) – if missing, the one made here
     if (!esma.length) esma = topics.filter(isEsma);
-    return esma.slice(0, 2).concat(server.filter(function (s) { return !isEsma(s); }), topics.filter(function (s) { return !isEsma(s); }));
+    return esma.slice(0, 5).concat( // 2026-12-02: Esma + religious-day card(s) + Tarihte Bugün (was 2)
+      server.filter(function (s) { return !isEsma(s); }), topics.filter(function (s) { return !isEsma(s); }));
   };
 
   try {

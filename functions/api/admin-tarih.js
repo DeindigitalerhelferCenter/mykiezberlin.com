@@ -5,6 +5,10 @@
 // POST /api/admin-tarih  multipart {d, file}  -> own picture (R2 stories/tarih/own-<MM-DD>-<time>.<ext>)
 import { cardItems, cardKey, loadEdits, saveEdits, tarihDay, tarihIsoNow, tarihStoryText } from "../_lib/tarih-card.js";
 import { cleanText, db, isAdmin, json, noDb } from "../_lib/util.js";
+// 2026-12-02 (owner "UYGULA"): religious-day cards – admin may change the texts (valid every year) or hide the card
+//   POST JSON {d, action: "m_edit", key, nedir?, manevi?, tebrik?} | {d, action: "m_unedit"|"m_hide"|"m_unhide", key}
+import { DINI, MUBAREK } from "../_lib/tarih-data.js";
+import { loadMubarekEdits, mubarekDay, mubarekKey, mubarekKeys, mubarekStoryText } from "../_lib/mubarek-card.js";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -15,6 +19,8 @@ async function view(database, iso) {
   return {
     day: { ...day, items: day.items.map((x) => ({ ...x, onCard: shown.has(x.id) })) },
     edits, story: tarihStoryText(day), card: day.img ? "/media/" + day.img : "/media/" + cardKey(day),
+    upcoming: DINI.filter((r) => r[0] >= tarihIsoNow(Date.now()).iso).slice(0, 10).map((r) => [r[0], r.slice(1).join(" + ")]),
+    mubarek: mubarekDay(iso, await loadMubarekEdits(database, mubarekKeys(iso))).map((c) => ({ ...c, card: "/media/" + mubarekKey(c), story: mubarekStoryText(c) })),
   };
 }
 
@@ -35,6 +41,18 @@ export async function onRequestPost({ request, env }) {
   const body = multipart ? Object.fromEntries((await request.formData()).entries()) : await request.json().catch(() => ({}));
   const iso = ISO.test(String(body.d || "")) ? body.d : null;
   if (!iso) return json({ error: "bad_date" }, 400);
+  if (/^m_/.test(String(body.action || ""))) { // religious-day card texts
+    const key = String(body.key || "");
+    if (!mubarekKeys(iso).includes(key)) return json({ error: "bad_key" }, 400);
+    const me = await loadEdits(database, "m:" + key);
+    if (body.action === "m_edit") { for (const f of ["nedir", "manevi", "tebrik"]) { const t = cleanText(body[f], f === "tebrik" ? 80 : 700); if (t && t !== MUBAREK[key][f]) me[f] = t; else delete me[f]; } }
+    else if (body.action === "m_unedit") { delete me.nedir; delete me.manevi; delete me.tebrik; }
+    else if (body.action === "m_hide") me.hide = true;
+    else if (body.action === "m_unhide") me.hide = false;
+    else return json({ error: "bad_action" }, 400);
+    await saveEdits(database, "m:" + key, me);
+    return json({ ok: true, ...(await view(database, iso)) });
+  }
   const md = iso.slice(5);
   const e = await loadEdits(database, md);
   e.del = e.del || []; e.edit = e.edit || {}; e.add = e.add || [];
