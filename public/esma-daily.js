@@ -40,7 +40,7 @@
       headline: "Günün Esması " + e.n + "/100: " + e.name,
       subtext: "99 Esmaül Hüsna – Die 99 schönsten Namen Allahs",
       image: (site || "") + e.img,
-      link: "",
+      link: "https://mykiezberlin.com/islam/#esma", // 2026-12-02 (owner "UYGULA" 2): button in the story opens the İslam page
       cats: ["islam"], // 2026-12-02 (owner "UYGULA"): own folder "🕌 İslam" (was "berlin")
       esma: e.n,
       endsInMs: e.endsInMs,

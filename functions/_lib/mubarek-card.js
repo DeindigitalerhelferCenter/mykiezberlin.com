@@ -125,6 +125,6 @@ export async function mubarekStories(env, now, site) {
   return cards.filter((c) => !c.hide).map((c) => {
     const t = mubarekStoryText(c), key = mubarekKey(c);
     return { id: "tarih_m_" + c.key + "_" + iso, author: "My Kiez Berlin", kiez: "Mübarek Gün", kind: "info", headline: t.headline, subtext: t.subtext,
-      media_key: key, image: (site || "") + "media/" + key, link: "", cats: ["islam"], endsInMs };
+      media_key: key, image: (site || "") + "media/" + key, link: "https://mykiezberlin.com/islam/#mubarek", cats: ["islam"], endsInMs };
   });
 }

@@ -1,4 +1,5 @@
 // Shared Kiez stories: public list and moderated submissions.
+import { gunStory } from "../_lib/islam-daily.js"; // 2026-12-02 (owner "UYGULA" 2): Günün Ayeti · Hadisi · Duası
 import { mubarekStories } from "../_lib/mubarek-card.js"; // 2026-12-02 (owner "UYGULA"): own card per religious day
 import { tarihStory } from "../_lib/tarih-card.js"; // 2026-12-02 (owner "UYGULA 1 2"): server-drawn "Tarihte Bugün" (Hijri + Diyanet + admin changes)
 import "../../public/esma-daily.js"; // 2026-11-30 (owner): globalThis.mkEsma – "Günün Esması" first in the list (web + app)
@@ -98,19 +99,23 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (e) {
     const key = "stories/esma/" + e.image.split("/").pop();
     out.unshift({ id: e.id, headline: e.headline, subtext: e.subtext, kiez: e.kiez, kind: e.kind, author: e.author, media_key: key, media_type: "image",
-      duration_hours: 24, approved_at: now - (24 * 3600000 - e.endsInMs), link: "", media: [{ key, type: "image", caption: "", overlay: null }], deal: null, cats: e.cats });
+      duration_hours: 24, approved_at: now - (24 * 3600000 - e.endsInMs), link: e.link || "", media: [{ key, type: "image", caption: "", overlay: null }], deal: null, cats: e.cats });
   }
   // 2026-12-02 (owner "UYGULA"): "Tarihte Bugün" card directly after Esma (folder "islam"); picture via functions/media from /assets/tarih/
   const t = await tarihStory(env, now, "").catch(() => null);
   if (t) {
     const key = t.media_key;
     out.splice(e ? 1 : 0, 0, { id: t.id, headline: t.headline, subtext: t.subtext, kiez: t.kiez, kind: t.kind, author: t.author, media_key: key, media_type: "image",
-      duration_hours: 24, approved_at: now - (24 * 3600000 - t.endsInMs), link: "", media: [{ key, type: "image", caption: "", overlay: null }], deal: null, cats: t.cats });
+      duration_hours: 24, approved_at: now - (24 * 3600000 - t.endsInMs), link: t.link || "", media: [{ key, type: "image", caption: "", overlay: null }], deal: null, cats: t.cats });
   }
   // 2026-12-02 (owner "UYGULA"): religious-day card(s) right after Esma, before "Tarihte Bugün"
   const mb = await mubarekStories(env, now, "").catch(() => []);
   out.splice(e ? 1 : 0, 0, ...mb.map((m) => ({ id: m.id, headline: m.headline, subtext: m.subtext, kiez: m.kiez, kind: m.kind, author: m.author, media_key: m.media_key, media_type: "image",
-    duration_hours: 24, approved_at: now - (24 * 3600000 - m.endsInMs), link: "", media: [{ key: m.media_key, type: "image", caption: "", overlay: null }], deal: null, cats: m.cats })));
+    duration_hours: 24, approved_at: now - (24 * 3600000 - m.endsInMs), link: m.link || "", media: [{ key: m.media_key, type: "image", caption: "", overlay: null }], deal: null, cats: m.cats })));
+  // 2026-12-02 (owner "UYGULA" step 2): "Günün Ayeti · Hadisi · Duası" – one story, 3 pictures, after the religious-day card
+  const g = await gunStory(env, now, request.url).catch(() => null);
+  if (g) out.splice((e ? 1 : 0) + mb.length, 0, { id: g.id, headline: g.headline, subtext: g.subtext, kiez: g.kiez, kind: g.kind, author: g.author, media_key: g.media_key, media_type: "image",
+    duration_hours: 24, approved_at: now - (24 * 3600000 - g.endsInMs), link: g.link, media: g.keys.map((key) => ({ key, type: "image", caption: "", overlay: null })), deal: null, cats: g.cats });
   return json({ stories: out });
 }
 

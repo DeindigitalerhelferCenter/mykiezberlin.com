@@ -210,5 +210,5 @@ export async function tarihStory(env, now, site) {
   if (!t) return null;
   const key = day.img || cardKey(day);
   return { id: "tarih_" + iso, author: "My Kiez Berlin", kiez: "Tarihte Bugün", kind: "info", headline: t.headline, subtext: t.subtext,
-    media_key: key, image: (site || "") + "media/" + key, link: "", cats: ["islam"], endsInMs };
+    media_key: key, image: (site || "") + "media/" + key, link: "https://mykiezberlin.com/islam/#tarih", cats: ["islam"], endsInMs }; // 2026-12-02: link -> İslam page
 }

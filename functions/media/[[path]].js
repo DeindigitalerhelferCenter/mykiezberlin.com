@@ -4,6 +4,7 @@
 const UNIQUE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 import * as T from "../_lib/tarih-card.js"; // 2026-12-02: server-drawn "Tarihte Bugün" card
+import * as GD from "../_lib/islam-daily.js"; // 2026-12-02: "Günün Ayeti · Hadisi · Duası" cards
 import * as MB from "../_lib/mubarek-card.js"; // 2026-12-02: server-drawn religious-day card ("Mübarek gün")
 
 export async function onRequestGet({ request, params, env, waitUntil }) {
@@ -38,6 +39,19 @@ export async function onRequestGet({ request, params, env, waitUntil }) {
     const asset = async (p, mime) => ({ bytes: new Uint8Array(await (await env.ASSETS.fetch(new URL(p, request.url))).arrayBuffer()), mime });
     const n = Math.floor(Date.parse(mc[1] + "T12:00:00Z") / 86400000) % 3 + 1;
     const png = await MB.renderMubarekCard(card, { bg: await asset("/assets/tarih/bg/bg" + n + ".jpg", "image/jpeg"), logo: await asset("/assets/images/mykiez_logo.png", "image/png") });
+    await env.BUCKET.put(key, png, { httpMetadata: { contentType: "image/png" } });
+    return new Response(png, { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, immutable" } });
+  }
+  // 2026-12-02 (owner "UYGULA" 2): daily Ayet / Hadis / Dua card – drawn once per content, kept in R2
+  const gc = /^stories\/tarih\/gun-(\d{4}-\d{2}-\d{2})-(ayet|hadis|dua)-[a-z0-9]+\.png$/.exec(key);
+  if (gc && env.BUCKET && env.ASSETS) {
+    const have = await env.BUCKET.get(key).catch(() => null);
+    if (have) return new Response(have.body, { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, immutable" } });
+    const g = await GD.loadGun(env, request.url, gc[1]);
+    if (GD.gunKey(gc[1], g, gc[2]) !== key) return Response.redirect(new URL("/media/" + GD.gunKey(gc[1], g, gc[2]), request.url).toString(), 302);
+    const asset = async (p, mime) => ({ bytes: new Uint8Array(await (await env.ASSETS.fetch(new URL(p, request.url))).arrayBuffer()), mime });
+    const n = (Math.floor(Date.parse(gc[1] + "T12:00:00Z") / 86400000) + 1) % 3 + 1; // other background than "Tarihte Bugün" that day
+    const png = await GD.renderGunCard(gc[1], g, gc[2], { bg: await asset("/assets/tarih/bg/bg" + n + ".jpg", "image/jpeg"), logo: await asset("/assets/images/mykiez_logo.png", "image/png") });
     await env.BUCKET.put(key, png, { httpMetadata: { contentType: "image/png" } });
     return new Response(png, { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, immutable" } });
   }
