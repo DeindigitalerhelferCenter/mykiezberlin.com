@@ -190,13 +190,18 @@ export async function renderTarihCard(day, assets) {
   svg += txt(540, H - 190, "Kaynak: Vikipedi · Diyanet (Hicrî takvim)", 30, SOFT, false, "middle");
   svg += txt(540, H - 140, "mykiezberlin.com · İslam", 34, GOLD2, true, "middle");
   svg += `</svg>`;
-  const r = new Resvg(svg, { fitTo: { mode: "original" }, font: { fontBuffers: [new Uint8Array(fontBold), new Uint8Array(fontRegular)], defaultFontFamily: "Noto Sans", loadSystemFonts: false } });
-  return r.render().asPng();
+  return renderPng(svg); // 2026-12-02: same renderer as the other cards (frees memory)
 }
 
 // 2026-12-02: drawing helpers shared with mubarek-card.js (religious-day cards)
 export const DRAW = { W, H, GOLD, GOLD2, WHITE, SOFT, MON, DAYN, wrap, textW, txt, esc, toBase64, init, fnv, SHADOW, VEIL, shadowed, wrapAr, textWAr, txtAr,
-  png: (svg) => new Resvg(svg, { fitTo: { mode: "original" }, font: { fontBuffers: [new Uint8Array(fontBold), new Uint8Array(fontRegular), new Uint8Array(fontArabic)], defaultFontFamily: "Noto Sans", loadSystemFonts: false } }).render().asPng() };
+  png: renderPng };
+// 2026-12-02: free the wasm memory after every picture (before: it stayed used -> later cards in the same worker failed with 503)
+function renderPng(svg) {
+  const r = new Resvg(svg, { fitTo: { mode: "original" }, font: { fontBuffers: [new Uint8Array(fontBold), new Uint8Array(fontRegular), new Uint8Array(fontArabic)], defaultFontFamily: "Noto Sans", loadSystemFonts: false } });
+  const img = r.render();
+  try { return img.asPng(); } finally { try { img.free(); } catch (e) {} try { r.free(); } catch (e) {} }
+}
 
 // ---------- admin changes (D1) ----------
 let tableReady = false;
