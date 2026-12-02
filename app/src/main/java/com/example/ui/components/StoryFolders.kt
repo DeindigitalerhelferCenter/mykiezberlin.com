@@ -55,6 +55,7 @@ val STORY_FOLDERS = listOf(
     StoryFolder("jobs", "💼", "Jobs", "İş İlanları", "Jobs"),
     StoryFolder("aemter", "🏛️", "Ämter & Info", "Resmî İşler & Bilgi", "Offices & info"),
     StoryFolder("fundsachen", "🔎", "Verloren & Gefunden", "Kayıp & Bulundu", "Lost & found"),
+    StoryFolder("islam", "🕌", "Islam", "İslam", "Islam"), // 2026-12-02 (owner): Günün Esması + Tarihte Bugün
 )
 
 /** "cats" of /api/stories -> list of known folder keys. */

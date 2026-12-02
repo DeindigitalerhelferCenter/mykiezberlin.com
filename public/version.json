@@ -9,9 +9,9 @@
     "en": "New: story videos up to 3 minutes, classifieds as a running strip, pull to refresh, sponsor pictures run by themselves, updates inside the app."
   },
   "beta": {
-    "versionCode": 71,
-    "versionName": "1.70",
-    "apkUrl": "https://pub-2416186352064f76ad404097041588ba.r2.dev/MyKiezBerlin-test.apk?v=71",
+    "versionCode": 72,
+    "versionName": "1.71",
+    "apkUrl": "https://pub-2416186352064f76ad404097041588ba.r2.dev/MyKiezBerlin-test.apk?v=72",
     "notes": {
       "de": "Testversion – nur für das Admin-Handy.",
       "tr": "Test sürümü – sadece admin telefonu için.",

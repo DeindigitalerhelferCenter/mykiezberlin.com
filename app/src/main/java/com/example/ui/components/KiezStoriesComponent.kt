@@ -145,8 +145,9 @@ fun KiezStoriesBar(
                 }
             }
             // 2026-11-30 (owner): "Günün Esması" (id esma_…) right after "+", before the sponsor circles
-            val esmaFirst = shownStories.withIndex().filter { it.value.id.startsWith("esma_") }
-            val restStories = shownStories.withIndex().filterNot { it.value.id.startsWith("esma_") }
+            // 2026-12-02 (owner): "Tarihte Bugün" (tarih_) also before the sponsor circles, right after Esma
+            val esmaFirst = shownStories.withIndex().filter { it.value.id.startsWith("esma_") || it.value.id.startsWith("tarih_") }
+            val restStories = shownStories.withIndex().filterNot { it.value.id.startsWith("esma_") || it.value.id.startsWith("tarih_") }
             items(esmaFirst.size) { n ->
                 val (index, story) = esmaFirst[n]
                 StoryAvatarItem(
