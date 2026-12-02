@@ -264,13 +264,13 @@ export const SPONSOR_SEED = [
   },
   // ---- Türkei-Sponsoren (extra.region = "tr", own page "Türkiye Sponsorları") ----
   {
-    id: "yusuf-car-rental", plan: "m", name: "Yusuf Car Rental", kieze: "",
+    id: "yusuf-car-rental", plan: "m", name: "Just Rent a Car", kieze: "", // 2026-12-03 (owner): was "Yusuf Car Rental"
     headline_de: "Autovermietung in Antalya: Tages-, Wochen- & Monatsmiete – vom Kleinwagen bis zum Premium-SUV",
     headline_tr: "Antalya'da araç kiralama: günlük, haftalık ve aylık – ekonomik araçtan premium SUV'a",
     headline_en: "Car rental in Antalya: daily, weekly & monthly – from economy cars to premium SUVs",
     cta_de: "WhatsApp schreiben", cta_tr: "WhatsApp yaz", cta_en: "Message on WhatsApp",
     // 2026-11-21 (owner): new number +90 532 617 05 64, the old ones removed
-    link_web: "https://yusufcarrental.com", link_wa: "+905326170564", link_tel: "+90 532 617 05 64", link_ig: "",
+    link_web: "https://justrentacar-com.s-bakici88.workers.dev", link_wa: "+905326170564", link_tel: "+90 532 617 05 64", link_ig: "",
     extra: { category: { de: "Autovermietung", tr: "Araç kiralama", en: "Car rental" }, address: "Antalya, Türkiye", hours: "", contact: "Yusuf Sepetci", primary: "wa", region: "tr",
       description: "Autovermietung in Antalya. Tages-, Wochen- und Monatsmiete mit transparenten TL-Preisen. Klassen: City, Executive, Premium SUV.\nTelefon / WhatsApp: +90 532 617 05 64" },
   },
@@ -444,6 +444,7 @@ export async function seedSponsors(database) {
   await applyTamEtVideoFix(database); // 2026-11-27 night
   await applyTekHandelsLogoFix(database); // 2026-11-28 owner
   await applyAllianzMail2Fix(database); // 2026-11-30 owner
+  await applyJustRentFix(database); // 2026-12-03 owner
 }
 
 // 2026-11-30 (owner "UYGULA"): Allianz gets a 2nd e-mail (employee Irem Ayaz). Every kind of mail (welcome, panel,
@@ -1110,4 +1111,16 @@ async function applyRestoreOptimizedFix(database) {
   ops.push(database.prepare(`UPDATE media_optimized SET new_key = new_key || ' (restored)' WHERE new_key NOT LIKE '% (restored)'`));
   ops.push(database.prepare(`INSERT OR IGNORE INTO seeds (id, created_at) VALUES (?, ?)`).bind(id, now));
   await database.batch(ops);
+}
+
+// 2026-12-03 (owner "TMM UYGULA"): "Yusuf Car Rental" is now "Just Rent a Car"; website = the new site (owner: "sonra düzeltiriz").
+// The id stays "yusuf-car-rental", so /s/yusuf-car-rental and shared links keep working. Runs once.
+async function applyJustRentFix(database) {
+  const id = "fix:2026-12-03-justrent";
+  if (await database.prepare(`SELECT id FROM seeds WHERE id = ?`).bind(id).first()) return;
+  const now = Date.now();
+  await database.batch([
+    database.prepare(`UPDATE ads SET name = ?, link_web = ?, updated_at = ? WHERE id = ?`).bind("Just Rent a Car", "https://justrentacar-com.s-bakici88.workers.dev", now, "yusuf-car-rental"),
+    database.prepare(`INSERT OR IGNORE INTO seeds (id, created_at) VALUES (?, ?)`).bind(id, now),
+  ]);
 }

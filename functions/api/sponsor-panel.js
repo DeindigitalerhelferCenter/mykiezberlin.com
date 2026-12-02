@@ -260,7 +260,17 @@ export async function onRequestPost({ request, env }) {
     if (action === "adminUpdate") {
       const ad = await database.prepare(`SELECT * FROM ads WHERE id = ?`).bind(cleanText(body.adId, 40)).first();
       if (!ad) return json({ error: "not_found" }, 404);
+      // 2026-12-03 (owner): only the admin may change the sponsor's NAME (title); the sponsor panel cannot
+      const nm = body.fields && body.fields.name !== undefined ? cleanText(body.fields.name, 80) : "";
+      if (nm && nm !== ad.name) await database.prepare(`UPDATE ads SET name = ?, updated_at = ? WHERE id = ?`).bind(nm, Date.now(), ad.id).run();
       return applyUpdate(database, ad, body.fields);
+    }
+    // 2026-12-03 (owner): one new panel link for EVERY active sponsor at once -> list "name – link" (to send on WhatsApp)
+    if (action === "adminAllLinks") {
+      const { results } = await database.prepare(`SELECT id, name, plan FROM ads WHERE active = 1 ORDER BY CASE plan WHEN 'l' THEN 0 WHEN 'm' THEN 1 ELSE 2 END, name`).all();
+      const items = [];
+      for (const a of results || []) items.push({ id: a.id, name: a.name, plan: a.plan, link: panelUrl(await createSponsorToken(database, a.id, "")) });
+      return json({ ok: true, days: TOKEN_DAYS, items });
     }
     // ---------- 2026-11-17 (owner): sponsor media grouped per sponsor, paged (the list grows a lot) ----------
     if (action === "adminMediaGroups") {

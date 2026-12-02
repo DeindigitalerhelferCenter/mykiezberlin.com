@@ -80,6 +80,28 @@
     }).catch(function () { body.textContent = "Keine Verbindung · Bağlantı yok"; });
   }
 
+  // 2026-12-03 (owner): one click -> a NEW panel link for every active sponsor, as a list "name – link" (copy / WhatsApp)
+  function bindAllLinks() {
+    var btn = document.getElementById("mk-all-links"), out = document.getElementById("mk-all-links-out");
+    if (!btn) return;
+    btn.onclick = function () {
+      btn.disabled = true; btn.textContent = "… linkler oluşturuluyor";
+      panel("adminAllLinks").then(function (j) {
+        btn.disabled = false; btn.textContent = "📋 Tüm sponsorların panel linkleri · Alle Panel-Links";
+        if (!j || !j.ok) { out.textContent = "Hata: " + ((j && j.error) || "?"); return; }
+        var P = { l: "Premium", m: "Plus", s: "Basic" };
+        var NL = String.fromCharCode(10);
+        var txt = "My Kiez Berlin – Sponsor panelleri (" + j.days + " gün geçerli) · Sponsor-Panels (" + j.days + " Tage gültig)" + NL + NL +
+          j.items.map(function (x, i) { return (i + 1) + ". " + x.name + " (" + (P[x.plan] || x.plan) + ")" + NL + x.link; }).join(NL + NL);
+        out.innerHTML = '<textarea readonly rows="12" style="' + INPUT + ';margin-top:8px;font-size:12px"></textarea>' +
+          '<button type="button" data-c style="' + BTN + '">📋 Kopyala · Kopieren</button> <a target="_blank" rel="noopener" data-w style="' + BTN + ';text-decoration:none;display:inline-block">💬 WhatsApp</a> <small style="color:#8b949e">' + j.items.length + " sponsor</small>";
+        var ta = out.querySelector("textarea"); ta.value = txt;
+        out.querySelector("[data-w]").href = "https://wa.me/?text=" + encodeURIComponent(txt);
+        out.querySelector("[data-c]").onclick = function () { ta.select(); try { navigator.clipboard.writeText(txt); } catch (x) { document.execCommand("copy"); } };
+      }).catch(function () { btn.disabled = false; out.textContent = "Bağlantı hatası"; });
+    };
+  }
+
   // ---------- 2. sponsor panel links + emergency edit ----------
   function sponsors() {
     var body = section("admin-sponsor-panel", "🤝 Sponsor-Panel · Sponsor paneli");
@@ -90,7 +112,8 @@
       // 2026-11-17 (owner): ended / paused sponsors are shown in their own window below (admin-sponsors-plus.js)
       if (typeof window.mkAdminActiveOnly === "function") ads = window.mkAdminActiveOnly(ads);
       body.style.color = "#e6edf3";
-      body.innerHTML = '<p style="color:#8b949e;margin:0 0 10px">Link erstellen → per WhatsApp/E-Mail an den Sponsor schicken (30 Tage gültig). Sponsor ändert Texte, Adresse, Bilder & Videos selbst. · Link oluştur → sponsora WhatsApp/e-posta ile gönder (30 gün geçerli).</p>' +
+      body.innerHTML = '<div style="margin:0 0 10px"><button type="button" id="mk-all-links" style="' + BTN + ';background:#238636;border-color:#238636;color:#fff">📋 Tüm sponsorların panel linkleri · Alle Panel-Links</button><div id="mk-all-links-out"></div></div>' + // 2026-12-03 (owner)
+        '<p style="color:#8b949e;margin:0 0 10px">Link erstellen → per WhatsApp/E-Mail an den Sponsor schicken (30 Tage gültig). Sponsor ändert Texte, Adresse, Bilder & Videos selbst. · Link oluştur → sponsora WhatsApp/e-posta ile gönder (30 gün geçerli).</p>' +
         ads.map(function (a) {
           return '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #30363d" data-id="' + e(a.id) + '">' +
             '<b style="flex:1;min-width:160px">' + e(a.name) + (a.active === 0 ? ' <small style="background:#6e7681;color:#fff;border-radius:6px;padding:1px 6px">pasif · pausiert</small>' : "") + "</b>" +
@@ -103,6 +126,7 @@
             '<div class="out" style="flex-basis:100%"></div></div>';
         }).join("");
       welcomeOverview(ads, body); // 2026-11-27
+      bindAllLinks(); // 2026-12-03
       body.querySelectorAll("select[data-plan]").forEach(function (s) {
         s.onchange = function () {
           var row = s.closest("[data-id]");
@@ -131,14 +155,17 @@
               });
             };
           } else {
-            var f = [["headline_de", "Kurztext DE"], ["headline_tr", "Kurztext TR"], ["headline_en", "Kurztext EN"], ["description", "Beschreibung · Açıklama"], ["address", "Adresse · Adres"], ["hours", "Öffnungszeiten · Saatler"], ["link_tel", "Telefon"], ["link_wa", "WhatsApp"], ["link_web", "Webseite"], ["link_ig", "Instagram"]];
+            var f = [["name", "İsim · Name (başlık – sadece admin)"], ["headline_de", "Kurztext DE"], ["headline_tr", "Kurztext TR"], ["headline_en", "Kurztext EN"], ["description", "Beschreibung · Açıklama"], ["address", "Adresse · Adres"], ["hours", "Öffnungszeiten · Saatler"], ["link_tel", "Telefon"], ["link_wa", "WhatsApp"], ["link_web", "Webseite"], ["link_ig", "Instagram"]];
             out.innerHTML = f.map(function (x) {
               var v = ad[x[0]] || "";
               return '<label style="font-size:12px;color:#8b949e">' + x[1] + "</label>" + (x[0] === "description" ? '<textarea data-k="' + x[0] + '" rows="4" style="' + INPUT + '">' + e(v) + "</textarea>" : '<input data-k="' + x[0] + '" style="' + INPUT + '" value="' + e(v) + '">');
             }).join("") + '<button type="button" style="' + BTN + ';background:#E30613;border-color:#E30613">Speichern · Kaydet</button> <span class="r"></span>';
             out.querySelector("button").onclick = function () {
               var fields = {}; out.querySelectorAll("[data-k]").forEach(function (i) { fields[i.dataset.k] = i.value; });
-              panel("adminUpdate", { adId: id, fields: fields }).then(function (j) { out.querySelector(".r").textContent = j.ok ? "✓ gespeichert · kaydedildi" : "Fehler · Hata: " + (j.error || "?"); });
+              panel("adminUpdate", { adId: id, fields: fields }).then(function (j) {
+                out.querySelector(".r").textContent = j.ok ? "✓ gespeichert · kaydedildi" : "Fehler · Hata: " + (j.error || "?");
+                if (j.ok && fields.name) { ad.name = fields.name; var b = row.querySelector("b"); if (b && b.firstChild) b.firstChild.nodeValue = fields.name; } // 2026-12-03: new name shown at once
+              });
             };
           }
         };
