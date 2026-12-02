@@ -1,0 +1,1225 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-02T19:45:16Z",
+    "timestamp_areas_base": "2026-12-02T14:55:19Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 29040731,
+  "lat": 52.5347753,
+  "lon": 13.3587758,
+  "tags": {
+    "amenity": "place_of_worship",
+    "check_date": "2026-08-17",
+    "name": "Sultan Ahmed Camii",
+    "religion": "muslim",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 535628093,
+  "lat": 52.4981271,
+  "lon": 13.4012798,
+  "tags": {
+    "amenity": "place_of_worship",
+    "check_date": "2022-11-16",
+    "level": "0",
+    "name": "Inssan-Moschee",
+    "name:fa": "مسجد انسان",
+    "religion": "muslim",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 1976696605,
+  "lat": 52.4718577,
+  "lon": 13.4456660,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "11",
+    "addr:postcode": "12055",
+    "addr:street": "Schöneweider Straße",
+    "addr:suburb": "Neukölln",
+    "amenity": "place_of_worship",
+    "check_date": "2024-04-02",
+    "name": "Gazi Osman Pasa Moschee eV",
+    "religion": "muslim",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 2303114808,
+  "lat": 52.5485961,
+  "lon": 13.3656723,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:housenumber": "19",
+    "addr:street": "Adolfstraße",
+    "amenity": "place_of_worship",
+    "check_date": "2026-11-06",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 2478866162,
+  "lat": 52.5265817,
+  "lon": 13.1838279,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "65",
+    "addr:postcode": "13581",
+    "addr:street": "Seeburger Straße",
+    "addr:suburb": "Wilhelmstadt",
+    "amenity": "place_of_worship",
+    "denomination": "shia",
+    "email": "jenali1@hotmail.de",
+    "name": "Markaz Rasulallah e.V.",
+    "name:ar": "مسجد مركز رسول الله",
+    "operator": "Islamische Gemeinschaft der schiitischen Gemeinden Deutschlands e.V. (IGS)",
+    "religion": "muslim",
+    "source": "Geoportal Berlin / Hauskoordinaten;http://www.igs-deutschland.org/die-igs/moscheekarte"
+  }
+},
+{
+  "type": "node",
+  "id": 2529484537,
+  "lat": 52.5329001,
+  "lon": 13.3519377,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housename": "IWKZ e.V.",
+    "addr:housenumber": "1",
+    "addr:postcode": "10557",
+    "addr:street": "Feldzeugmeisterstraße",
+    "addr:suburb": "Moabit",
+    "alt_name": "Masjid Al-Falah",
+    "amenity": "place_of_worship",
+    "check_date": "2025-07-26",
+    "denomination": "sunni",
+    "name": "Indonesisches Weisheits- & Kulturzentrum",
+    "note": "Indonesian",
+    "religion": "muslim",
+    "website": "https://iwkz.de/"
+  }
+},
+{
+  "type": "node",
+  "id": 2759261083,
+  "lat": 52.4860503,
+  "lon": 13.4273767,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "18",
+    "addr:postcode": "12047",
+    "addr:street": "Sonnenallee",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Hamidiye Camii",
+    "name:en": "Hamidiye Mosque",
+    "name:ku": "Mizgefta Hemîdiye",
+    "religion": "muslim",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 2822957669,
+  "lat": 52.4784894,
+  "lon": 13.4388682,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "110",
+    "addr:postcode": "12043",
+    "addr:street": "Richardstraße",
+    "addr:suburb": "Neukölln",
+    "amenity": "place_of_worship",
+    "denomination": "shia",
+    "email": "info@oniki-imam-yolu.com",
+    "name": "Oniki Imam Yolu/Weg der Zwölf Imame",
+    "name:ar": "مسجد طريقة الأئمة الاثني عشر (أليفيتشر كولترفيرين برلين أونيكي إمام يولو)",
+    "operator": "Alevitischer Kulturverein Berlin e.V.",
+    "phone": "+49 30 36463881",
+    "religion": "muslim",
+    "source": "Geoportal Berlin / Hauskoordinaten;http://www.igs-deutschland.org/die-igs/moscheekarte",
+    "website": "http://www.oniki-imam-yolu.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 2848134843,
+  "lat": 52.4247877,
+  "lon": 13.4025532,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "24",
+    "addr:postcode": "12107",
+    "addr:street": "Im Lesachtal",
+    "addr:suburb": "Mariendorf",
+    "amenity": "place_of_worship",
+    "denomination": "shia",
+    "name": "Islamisches Imam Hassan Werk e.V.",
+    "name:ar": "مسجد عمل الإسلامي الإمام الحسن",
+    "operator": "Islamische Gemeinschaft der schiitischen Gemeinden Deutschlands e.V. (IGS)",
+    "religion": "muslim",
+    "source": "Geoportal Berlin / Hauskoordinaten;http://www.igs-deutschland.org/die-igs/moscheekarte"
+  }
+},
+{
+  "type": "node",
+  "id": 3145126656,
+  "lat": 52.4716001,
+  "lon": 13.3368317,
+  "tags": {
+    "amenity": "place_of_worship",
+    "check_date": "2023-09-17",
+    "name": "Valide Sultan Camii",
+    "operator": "Friedenauer Kulturverein zur Integration & Bildung e. V. in Berlin",
+    "religion": "muslim",
+    "source": "survey",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 3332061408,
+  "lat": 52.5587606,
+  "lon": 13.3746465,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "32A",
+    "addr:postcode": "13359",
+    "addr:street": "Drontheimer Straße",
+    "addr:suburb": "Gesundbrunnen",
+    "amenity": "place_of_worship",
+    "contact:phone": "+49 30 49500803",
+    "denomination": "sunni",
+    "level": "4",
+    "name": "Interkulturelles Zentrum für Dialog und Bildung e.V.",
+    "name:ar": "المركز الثقافي للحوار والتاهيل",
+    "opening_hours": "sunrise-sunset",
+    "religion": "muslim",
+    "service_times": "sunrise-sunset",
+    "source": "Geoportal Berlin / Hauskoordinaten",
+    "website": "https://izdb-berlin.de/",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 3737533306,
+  "lat": 52.5594755,
+  "lon": 13.3772248,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "16",
+    "addr:postcode": "13359",
+    "addr:street": "Drontheimer Straße",
+    "addr:suburb": "Gesundbrunnen",
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Bilal Moschee",
+    "operator": "Masjid-E-Bilal DMK e.V.",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 3834064759,
+  "lat": 52.5160494,
+  "lon": 13.2942714,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "27",
+    "addr:postcode": "14059",
+    "addr:street": "Nehringstraße",
+    "addr:suburb": "Charlottenburg",
+    "amenity": "place_of_worship",
+    "check_date": "2026-09-12",
+    "denomination": "sunni",
+    "name": "Osman Gazi Camii",
+    "operator:wikidata": "Q881198",
+    "religion": "muslim",
+    "source": "Geoportal Berlin / Hauskoordinaten"
+  }
+},
+{
+  "type": "node",
+  "id": 4009581509,
+  "lat": 52.5519250,
+  "lon": 13.3828026,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "21",
+    "addr:postcode": "13357",
+    "addr:street": "Badstraße",
+    "addr:suburb": "Gesundbrunnen",
+    "amenity": "place_of_worship",
+    "name": "Al-Iman-Moschee",
+    "religion": "muslim",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4040784008,
+  "lat": 52.5008178,
+  "lon": 13.4183984,
+  "tags": {
+    "amenity": "place_of_worship",
+    "contact:website": "http://www.ikc-berlin.de",
+    "name": "Islamisches Kulturzentrum der Bosniaken in Berlin",
+    "name:bs": "Islamski Kulturni Centar Bosnjaka u Berlinu",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 4061948098,
+  "lat": 52.5590748,
+  "lon": 13.3786406,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "129",
+    "addr:postcode": "13359",
+    "addr:street": "Koloniestraße",
+    "addr:suburb": "Gesundbrunnen",
+    "amenity": "place_of_worship",
+    "check_date": "2025-02-12",
+    "name": "Haci Bayram Moschee e.V.",
+    "religion": "muslim",
+    "website": "http://haci-bayram-moschee.de"
+  }
+},
+{
+  "type": "node",
+  "id": 4139472262,
+  "lat": 52.5541190,
+  "lon": 13.3855593,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "90",
+    "addr:postcode": "13357",
+    "addr:street": "Bellermannstraße",
+    "addr:suburb": "Gesundbrunnen",
+    "amenity": "place_of_worship",
+    "check_date": "2023-07-16",
+    "name": "Akşemseddin Camii",
+    "operator:wikidata": "Q881198",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 4381394730,
+  "lat": 52.5436199,
+  "lon": 13.3663176,
+  "tags": {
+    "amenity": "place_of_worship",
+    "check_date": "2024-02-25",
+    "name": "Eyüp Sultan Moschee",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 4879970440,
+  "lat": 52.4983623,
+  "lon": 13.4283306,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:housenumber": "12",
+    "addr:postcode": "10999",
+    "addr:street": "Wiener Straße",
+    "amenity": "place_of_worship",
+    "check_date": "2026-07-24",
+    "name": "Zentralmoschee",
+    "name:tr": "Merkez Camii",
+    "operator": "Türkisch-Islamische Union der Anstalt für Religion",
+    "operator:wikidata": "Q881198",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5102322080,
+  "lat": 52.4829894,
+  "lon": 13.4523990,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "51-52",
+    "addr:postcode": "12059",
+    "addr:street": "Harzer Straße",
+    "addr:suburb": "Neukölln",
+    "amenity": "place_of_worship",
+    "check_date": "2024-07-07",
+    "denomination": "shia",
+    "email": "m.amer@web.de",
+    "name": "Al-Torath e.V.",
+    "name:ar": "مسجد التوراث",
+    "operator": "Islamische Gemeinschaft der schiitischen Gemeinden Deutschlands e.V. (IGS)",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5102337476,
+  "lat": 52.5000169,
+  "lon": 13.4434141,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:housenumber": "4",
+    "addr:postcode": "10997",
+    "addr:street": "Falckensteinstraße",
+    "amenity": "place_of_worship",
+    "contact:email": "bajouk@t-online.de",
+    "denomination": "shia",
+    "name": "Deutsch-libanesische Al-Balagh e.V.",
+    "name:ar": "مسجد البلاغ الألمانية لبناني",
+    "name:de": "Deutsch-libanesische Al-Balagh e.V.",
+    "operator": "Islamische Gemeinschaft der schiitischen Gemeinden Deutschlands e.V. (IGS)",
+    "religion": "muslim",
+    "source": "http://www.igs-deutschland.org/die-igs/moscheekarte"
+  }
+},
+{
+  "type": "node",
+  "id": 5760441944,
+  "lat": 52.4879805,
+  "lon": 13.3587829,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Emir Sultan",
+    "operator": "Emir Sultan Kulturhaus e.V",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5969944136,
+  "lat": 52.4742836,
+  "lon": 13.4405261,
+  "tags": {
+    "addr:housenumber": "179",
+    "addr:street": "Karl-Marx-Straße",
+    "amenity": "place_of_worship",
+    "name": "Tekke-i Kadiriyye Mescidi",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5969958074,
+  "lat": 52.5489283,
+  "lon": 13.3601581,
+  "tags": {
+    "addr:housenumber": "6",
+    "addr:street": "Turiner Straße",
+    "amenity": "place_of_worship",
+    "check_date": "2026-01-03",
+    "name": "Mehmed Zahid Kotku Tekkesi",
+    "religion": "muslim",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 5969997512,
+  "lat": 52.5154304,
+  "lon": 13.2873143,
+  "tags": {
+    "addr:housenumber": "31",
+    "addr:street": "Sophie-Charlotten-Straße",
+    "amenity": "place_of_worship",
+    "name": "Seituna Moschee",
+    "religion": "muslim",
+    "website": "https://seituna-berlin.de/"
+  }
+},
+{
+  "type": "node",
+  "id": 5970017362,
+  "lat": 52.4917345,
+  "lon": 13.3691149,
+  "tags": {
+    "addr:housenumber": "15",
+    "addr:street": "Katzlerstraße",
+    "amenity": "place_of_worship",
+    "name": "Ditib Anadolu Camii",
+    "phone": "+49 30 21756157",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5970060886,
+  "lat": 52.5391431,
+  "lon": 13.3887078,
+  "tags": {
+    "addr:housenumber": "3",
+    "addr:street": "Jasmunder Straße",
+    "amenity": "place_of_worship",
+    "check_date": "2026-05-17",
+    "name": "Ashab-i Kehf Camii",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5970082401,
+  "lat": 52.4787946,
+  "lon": 13.4211838,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:housenumber": "12",
+    "addr:postcode": "12049",
+    "addr:street": "Selchower Straße",
+    "amenity": "place_of_worship",
+    "check_date": "2024-08-24",
+    "name": "Baitul Mukarram Masjid e.V.",
+    "religion": "muslim",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 5976073569,
+  "lat": 52.4827352,
+  "lon": 13.4317356,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:housenumber": "58",
+    "addr:postcode": "12043",
+    "addr:street": "Karl-Marx-Straße",
+    "amenity": "place_of_worship",
+    "name": "Xhamia Isa Beuy Moschee",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5976087510,
+  "lat": 52.5487201,
+  "lon": 13.2023837,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "17",
+    "addr:postcode": "13585",
+    "addr:street": "Lynarstraße",
+    "amenity": "place_of_worship",
+    "check_date": "2026-11-03",
+    "name": "Spandau Yeni Camii",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5976092238,
+  "lat": 52.5004818,
+  "lon": 13.3608288,
+  "tags": {
+    "addr:housenumber": "37",
+    "addr:street": "Kurfürstenstraße",
+    "amenity": "place_of_worship",
+    "name": "Semerkant Moschee",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5976101318,
+  "lat": 52.4965099,
+  "lon": 13.3850921,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:housenumber": "35",
+    "addr:postcode": "10963",
+    "addr:street": "Obentrautstraße",
+    "amenity": "place_of_worship",
+    "name": "Orhan Gazi Camii",
+    "operator:wikidata": "Q881198",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5976130396,
+  "lat": 52.4715918,
+  "lon": 13.4293871,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:housenumber": "177",
+    "addr:postcode": "12051",
+    "addr:street": "Hermannstraße",
+    "amenity": "place_of_worship",
+    "check_date": "2025-09-11",
+    "name": "Neukölln Camii",
+    "religion": "muslim",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 5980150601,
+  "lat": 52.4905131,
+  "lon": 13.4240271,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:housenumber": "75",
+    "addr:postcode": "10967",
+    "addr:street": "Kottbusser Damm",
+    "amenity": "place_of_worship",
+    "check_date": "2025-06-18",
+    "name": "Muradiye Camii - Türkisch-Islamischer Kulturverein e.V.",
+    "operator:wikidata": "Q881198",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5980162241,
+  "lat": 52.5247106,
+  "lon": 13.3132266,
+  "tags": {
+    "addr:housenumber": "5",
+    "addr:street": "Goslarer Platz",
+    "amenity": "place_of_worship",
+    "name": "Moschee Al-Salam",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 5980184803,
+  "lat": 52.4656222,
+  "lon": 13.4321418,
+  "tags": {
+    "addr:housenumber": "120",
+    "addr:street": "Hermannstraße",
+    "amenity": "place_of_worship",
+    "check_date": "2025-09-03",
+    "name": "Mimar Sinan Camii",
+    "religion": "muslim",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "node",
+  "id": 5988221849,
+  "lat": 52.4575259,
+  "lon": 13.3950503,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "sunni",
+    "name": "Ibrahim-al-Khalil-Moschee",
+    "religion": "muslim",
+    "wheelchair": "no",
+    "wikidata": "Q23785369",
+    "wikipedia": "de:Ibrahim-al-Khalil-Moschee"
+  }
+},
+{
+  "type": "node",
+  "id": 6168035493,
+  "lat": 52.5623258,
+  "lon": 13.3636495,
+  "tags": {
+    "addr:housenumber": "128",
+    "addr:street": "Holländerstraße",
+    "amenity": "place_of_worship",
+    "check_date": "2024-07-04",
+    "name": "Ditib Koca Sinan Camii",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 6288821537,
+  "lat": 52.5465277,
+  "lon": 13.3494794,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:housenumber": "39",
+    "addr:postcode": "13353",
+    "addr:street": "Brüsseler Straße",
+    "amenity": "place_of_worship",
+    "check_date": "2026-08-26",
+    "name": "Al Firdaus Moschee",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 6666493460,
+  "lat": 52.4817242,
+  "lon": 13.4290588,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "93",
+    "addr:postcode": "12053",
+    "addr:street": "Reuterstraße",
+    "addr:suburb": "Neukölln",
+    "amenity": "place_of_worship",
+    "name": "Imam Riza Moschee",
+    "name:fa": "مسجد امام رضا",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 7305754087,
+  "lat": 52.5596656,
+  "lon": 13.3821255,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:housenumber": "72",
+    "addr:postcode": "13359",
+    "addr:street": "Soldiner Straße",
+    "amenity": "place_of_worship",
+    "check_date": "2025-02-12",
+    "name": "Mescidi Aksa Camii",
+    "operator:wikidata": "Q881198",
+    "religion": "muslim",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7548667986,
+  "lat": 52.5620819,
+  "lon": 13.3813897,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "106",
+    "addr:postcode": "13359",
+    "addr:street": "Koloniestraße",
+    "addr:suburb": "Gesundbrunnen",
+    "amenity": "place_of_worship",
+    "name": "İmam Cafer Sadık Camii",
+    "name:ar": "مسجد امام جعفر صادق",
+    "name:tr": "İmam Cafer Sadık Camii",
+    "operator": "Imam Djafar Sadegh Moschee und Solidarität e.V.",
+    "religion": "muslim",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7548668191,
+  "lat": 52.5643593,
+  "lon": 13.3702349,
+  "tags": {
+    "amenity": "place_of_worship",
+    "check_date": "2024-03-11",
+    "name": "Turgut Alp Camii",
+    "religion": "muslim",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 7601365299,
+  "lat": 52.5544640,
+  "lon": 13.3444459,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "119",
+    "addr:postcode": "13349",
+    "addr:street": "Müllerstraße",
+    "addr:suburb": "Wedding",
+    "amenity": "place_of_worship",
+    "check_date": "2025-05-12",
+    "name": "Sülemaniye Camii",
+    "operator": "Kulturverein zur Integration und Bildung in Wedding e.V.",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 8458615128,
+  "lat": 52.4789941,
+  "lon": 13.4394410,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "112",
+    "addr:postcode": "12043",
+    "addr:street": "Richardstraße",
+    "addr:suburb": "Neukölln",
+    "amenity": "place_of_worship",
+    "contact:facebook": "https://www.facebook.com/Ditib-Yeni-Camii-in-Berlin-736726623077778/",
+    "name": "Ditib Berlin Yeni Cami",
+    "operator:wikidata": "Q881198",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 8570055807,
+  "lat": 52.5985999,
+  "lon": 13.3433569,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:housenumber": "25",
+    "addr:postcode": "13435",
+    "addr:street": "Eichhorster Weg",
+    "addr:suburb": "Märkisches Viertel",
+    "amenity": "place_of_worship",
+    "check_date": "2026-09-10",
+    "level": "0",
+    "name": "Al-Khayr Moschee",
+    "operator": "Tschetschenisches Kulturzentrum e. V.",
+    "religion": "muslim",
+    "start_date": "2015",
+    "website": "https://www.masjid-al-khayr.de/"
+  }
+},
+{
+  "type": "node",
+  "id": 8739849517,
+  "lat": 52.5869801,
+  "lon": 13.2934894,
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "7",
+    "addr:postcode": "13509",
+    "addr:street": "Trettachzeile",
+    "addr:suburb": "Borsigwalde",
+    "amenity": "place_of_worship",
+    "contact:website": "https://www.ditib-tegel-selimiye.de/",
+    "name": "Tegel Selimiye Camii",
+    "operator": "DİTİB - Tegel Selimiye Türkisch Islamische Gemeinde zu Tegel e.V.",
+    "operator:wikidata": "Q881198",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 10599872965,
+  "lat": 52.5192755,
+  "lon": 13.2907681,
+  "tags": {
+    "amenity": "place_of_worship",
+    "check_date": "2025-08-08",
+    "contact:facebook": "https://de-de.facebook.com/ensarcamiiberlin/",
+    "name": "Ensar Camii",
+    "operator": "Ensar Camii e.V.",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 11642389897,
+  "lat": 52.5298739,
+  "lon": 13.3338135,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Pak Muhammad Jama Moschee Berlin",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 11879120263,
+  "lat": 52.4299409,
+  "lon": 13.4648855,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 12369577318,
+  "lat": 52.5240378,
+  "lon": 13.3518772,
+  "tags": {
+    "addr:housenumber": "112",
+    "addr:street": "Alt-Moabit",
+    "amenity": "place_of_worship",
+    "name": "Mabet Camii - Moschee",
+    "religion": "muslim",
+    "website": "https://berlinmabedcamii.webador.de"
+  }
+},
+{
+  "type": "node",
+  "id": 13241106232,
+  "lat": 52.5509133,
+  "lon": 13.3680207,
+  "tags": {
+    "addr:floor": "0",
+    "addr:housenumber": "50a",
+    "addr:street": "Reinickendorfer Straße",
+    "amenity": "place_of_worship",
+    "check_date": "2025-10-17",
+    "level": "0",
+    "name": "Ikra Bashkimi",
+    "operator": "Albanisch Moschee e.V.",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "node",
+  "id": 13868651453,
+  "lat": 52.5415775,
+  "lon": 13.3450536,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Mescid-Gebetsraum",
+    "religion": "muslim",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 27102241,
+  "center": {
+    "lat": 52.4642269,
+    "lon": 13.4654203
+  },
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "3",
+    "addr:postcode": "12057",
+    "addr:street": "Haberstraße",
+    "addr:suburb": "Neukölln",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "al-Nur Moschee",
+    "religion": "muslim",
+    "website": "http://www.al-nur-moschee.de/",
+    "wikidata": "Q15616559"
+  }
+},
+{
+  "type": "way",
+  "id": 30098331,
+  "center": {
+    "lat": 52.4875082,
+    "lon": 13.3115374
+  },
+  "tags": {
+    "alt_name": "Ahmadiyya-Moschee",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:colour": "white",
+    "building:levels": "3",
+    "building:material": "plaster",
+    "capacity": "400",
+    "check_date": "2025-02-15",
+    "denomination": "ahmadiyya",
+    "name": "Wilmersdorfer Moschee",
+    "old_name": "Berliner Moschee",
+    "organisation": "AAIIL Deutschland",
+    "religion": "muslim",
+    "start_date": "1928-03-23",
+    "wikidata": "Q238528",
+    "wikipedia": "de:Wilmersdorfer Moschee",
+    "year_of_construction": "1924..1928"
+  }
+},
+{
+  "type": "way",
+  "id": 30900412,
+  "center": {
+    "lat": 52.4814734,
+    "lon": 13.4095827
+  },
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "128",
+    "addr:postcode": "10965",
+    "addr:street": "Columbiadamm",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:levels": "3",
+    "check_date": "2025-09-20",
+    "contact:phone": "+49 30 6921118",
+    "contact:website": "http://www.sehitlik-camii.de/",
+    "denomination": "sunni",
+    "height": "37.1",
+    "name": "Şehitlik-Moschee",
+    "name:de": "Şehitlik-Moschee",
+    "name:tr": "Berlin Türk Şehitlik Camii",
+    "operator:wikidata": "Q881198",
+    "religion": "muslim",
+    "start_date": "2005",
+    "wheelchair": "no",
+    "wikidata": "Q388677",
+    "wikimedia_commons": "Category:Şehitlik-Moschee (Berlin)",
+    "wikipedia": "de:Şehitlik-Moschee"
+  }
+},
+{
+  "type": "way",
+  "id": 37739173,
+  "center": {
+    "lat": 52.4994619,
+    "lon": 13.4201909
+  },
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "131-132",
+    "addr:postcode": "10999",
+    "addr:street": "Skalitzer Straße",
+    "addr:suburb": "Kreuzberg",
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "building:levels": "3",
+    "name": "Mevlana-Moschee",
+    "name:de": "Mevlana-Moschee",
+    "name:fa": "مسجد مولانا",
+    "name:ku": "Mizgefta Mewlana",
+    "name:tr": "Mevlana Camii",
+    "operator": "Mevlana Moschee e.V.",
+    "organisation": "Islamische Föderation Berlin",
+    "religion": "muslim",
+    "wikidata": "Q1563269",
+    "wikipedia": "de:Mevlana-Moschee (Berlin)"
+  }
+},
+{
+  "type": "way",
+  "id": 42162143,
+  "center": {
+    "lat": 52.5314865,
+    "lon": 13.3424881
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "residential",
+    "check_date": "2023-07-24",
+    "name": "Ayasofya Moschee",
+    "religion": "muslim",
+    "wheelchair": "limited"
+  }
+},
+{
+  "type": "way",
+  "id": 42878084,
+  "center": {
+    "lat": 52.5376172,
+    "lon": 13.2670540
+  },
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:housenumber": "17",
+    "addr:postcode": "13629",
+    "addr:street": "Grammestraße",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "name": "Kocatepe Moschee",
+    "operator:wikidata": "Q881198",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 43316457,
+  "center": {
+    "lat": 52.4805903,
+    "lon": 13.4269952
+  },
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "43",
+    "addr:postcode": "12053",
+    "addr:street": "Flughafenstraße",
+    "addr:suburb": "Neukölln",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:levels": "3",
+    "check_date": "2026-04-07",
+    "name": "Dar-al-Salam-Moschee - Haus des Friedens",
+    "name:fa": "مسجد دارالسلام",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 59876748,
+  "center": {
+    "lat": 52.4988071,
+    "lon": 13.4268271
+  },
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "1-6",
+    "addr:postcode": "10999",
+    "addr:street": "Wiener Straße",
+    "addr:suburb": "Kreuzberg",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "check_date": "2025-11-01",
+    "construction_date": "2004-06..2010",
+    "contact:website": "http://www.ivwp.de",
+    "denomination": "sunni",
+    "name": "Omar-Ibn-Al-Khattab-Moschee",
+    "name:ar": "مسجد عمر بن الخطاب",
+    "name:de": "Omar-Ibn-Al-Khattab-Moschee",
+    "name:fa": "مسجد عمر بن الخطاب",
+    "name:ku": "Mizgefta Omer Îbnul Xettab",
+    "name:tr": "Ömer İbnu’l Hattâb Camii",
+    "operator": "AICP",
+    "religion": "muslim",
+    "start_date": "2010",
+    "subdenomination": "ahbash",
+    "wheelchair": "yes",
+    "wikidata": "Q1430748",
+    "wikimedia_commons": "Category:Umar-Ibn-Al-Khattab-Moschee (Berlin)",
+    "wikipedia": "de:Omar-Ibn-Al-Khattab-Moschee"
+  }
+},
+{
+  "type": "way",
+  "id": 78224053,
+  "center": {
+    "lat": 52.5964792,
+    "lon": 13.3395614
+  },
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "4",
+    "addr:postcode": "13435",
+    "addr:street": "Finsterwalder Straße",
+    "addr:suburb": "Märkisches Viertel",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:levels": "1",
+    "email": "info@medine.berlin-igmg.de",
+    "name": "IGMG Medine Moschee Berlin",
+    "operator": "IGMG – Islamische Gemeinschaft Milli Görüs Ortsverein Wittenau – Medine Moschee e.V.",
+    "religion": "muslim",
+    "source": "Geoportal Berlin / ALKIS Berlin - Gebäude",
+    "website": "https://medine.berlin-igmg.de/"
+  }
+},
+{
+  "type": "way",
+  "id": 135402574,
+  "center": {
+    "lat": 52.4653416,
+    "lon": 13.3771973
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "church",
+    "building:levels": "1",
+    "check_date": "2026-02-08",
+    "denomination": "shia",
+    "name": "Al Torath e.V. Moschee und Islamisches Kulturzentrum",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 195012016,
+  "center": {
+    "lat": 52.5723885,
+    "lon": 13.4304125
+  },
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "7",
+    "addr:postcode": "13089",
+    "addr:street": "Tiniusstraße",
+    "addr:suburb": "Heinersdorf",
+    "alt_name": "Chadidscha Moschee",
+    "alt_name:ur": "خدیجہ مسجد",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "check_date": "2025-09-19",
+    "contact:email": "kontakt@khadija-moschee.de",
+    "contact:fax": "+49 30 41746617",
+    "contact:phone": "+49 30 4138546",
+    "denomination": "ahmadiyya",
+    "name": "Khadija Moschee",
+    "name:en": "Khadija Mosque",
+    "name:ur": "مسجد خدیجہ",
+    "religion": "muslim",
+    "website": "https://khadija-moschee.de/",
+    "wheelchair": "limited",
+    "wikidata": "Q328829",
+    "wikimedia_commons": "Category:Khadija-Moschee (Berlin)",
+    "wikipedia": "en:Khadija Mosque"
+  }
+},
+{
+  "type": "way",
+  "id": 265323207,
+  "center": {
+    "lat": 52.4982602,
+    "lon": 13.4417187
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "building:levels": "5",
+    "check_date": "2025-08-31",
+    "name": "Fatih Moschee",
+    "name:fa": "مسجد فاتح",
+    "religion": "muslim",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 539781482,
+  "center": {
+    "lat": 52.5284603,
+    "lon": 13.1939369
+  },
+  "tags": {
+    "addr:city": "Berlin",
+    "addr:country": "DE",
+    "addr:housenumber": "90",
+    "addr:postcode": "13581",
+    "addr:street": "Seeburger Straße",
+    "addr:suburb": "Wilhelmstadt",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "check_date": "2025-04-07",
+    "name": "Büyük Camii",
+    "name:de": "Große Moschee",
+    "network": "Verband der Islamischen Kulturzentren e.V.",
+    "operator": "Spandauer Kulturverein zur Integration und Bildung e.V.",
+    "religion": "muslim"
+  }
+}
+
+  ]
+}

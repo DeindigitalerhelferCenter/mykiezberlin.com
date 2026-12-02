@@ -55,6 +55,14 @@
   table.cal td { border-top:1px solid rgba(212,175,55,.2); padding:8px 4px; vertical-align:top }
   table.cal tr.now td { color:var(--gold2) }
   table.cal small { color:var(--soft) }
+  /* 2026-12-02 (owner "UYGULA" 5): prayer times, qibla, mosques */
+  .vakit { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:8px 0 }
+  .vk { background:#03140e; border:1px solid rgba(212,175,55,.3); border-radius:12px; padding:8px; text-align:center }
+  .vk small { display:block; color:var(--soft); font-size:12px } .vk b { font-size:22px }
+  .vk.next { border-color:var(--gold2); background:rgba(212,175,55,.18) } .vk.next b { color:var(--gold2) }
+  .left { color:var(--gold2); font-weight:700; text-align:center; margin:6px 0 }
+  input.q { width:100%; padding:10px; border-radius:10px; border:1px solid rgba(212,175,55,.4); background:#03140e; color:var(--txt); font:inherit; margin-bottom:6px }
+  .r a.go { flex:none; background:var(--gold); color:#1b2a1f; border-radius:999px; padding:8px 12px; font-size:13px; font-weight:700; text-decoration:none; white-space:nowrap }
   /* 2026-12-02 (owner "UYGULA" 4): death notices – black frame */
   .box.vefat { background:#0b0b0b; border:3px solid #e6e6e6; outline:2px solid #555; outline-offset:-9px }
   .taziye { border-top:1px solid #555; margin-top:10px; padding-top:10px; text-align:center; color:#e6e6e6 }
@@ -71,10 +79,12 @@
   <p>My Kiez Berlin · İslam penceresi</p>
   <div id="today">…</div>
 </header>
-<nav class="chips"><a href="#esma-h">✨ Esma</a><a href="#gunun-h">📖 Ayet · Hadis · Dua</a><a href="#tarih-h">📜 Tarihte Bugün</a><a href="#takvim-h">🗓 Dini takvim</a><a href="#vefat">🕊 Vefat ilanları</a><a href="#radyo">🎧 Radyolar</a></nav>
+<nav class="chips"><a href="#namaz-h">🕰 Namaz vakitleri</a><a href="#kible-h">🧭 Kıble</a><a href="#camiler-h">🕌 Camiler</a><a href="#esma-h">✨ Esma</a><a href="#gunun-h">📖 Ayet · Hadis · Dua</a><a href="#tarih-h">📜 Tarihte Bugün</a><a href="#takvim-h">🗓 Dini takvim</a><a href="#vefat">🕊 Vefat ilanları</a><a href="#radyo">🎧 Radyolar</a></nav>
 <main>
   <h2 id="mubarek-h" hidden>🌙 Mübarek gün</h2>
   <div id="mubarek" hidden></div>
+  <h2 id="namaz-h">🕰 Namaz vakitleri (Berlin)</h2>
+  <div id="namaz"><p class="st">yükleniyor…</p></div>
   <h2 id="esma-h">✨ Günün Esması</h2>
   <div id="esma"></div>
   <h2 id="gunun-h">📖 Günün Ayeti · Hadisi · Duası</h2>
@@ -83,6 +93,10 @@
   <div id="tarih"></div>
   <h2 id="takvim-h">🗓 Dini takvim (Diyanet)</h2>
   <div id="takvim"></div>
+  <h2 id="kible-h">🧭 Kıble</h2>
+  <div id="kible"></div>
+  <h2 id="camiler-h">🕌 Berlin camileri</h2>
+  <div id="camiler"></div>
   <h2 id="vefat-h">🕊 Vefat ilanları</h2>
   <div id="vefat"></div>
   <h2 id="radyo">🎧 Dinle – Dini radyolar (canlı)</h2>
@@ -95,6 +109,7 @@
 <script src="/esma-daily.js?v=5"></script>
 <script src="islam-page.js?v=2"></script>
 <script src="vefat.js?v=1"></script>
+<script src="namaz.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <script>
 (function () {
