@@ -1,0 +1,69 @@
+/* 2026-12-02 (owner "UYGULA" 1 + 7): İslam page – wide like the home page, livelier (gold ornaments, colour per window),
+   every window opens/closes (islam-plus.js). Only overrides – the old rules in index.html stay. */
+body {
+  background:
+    radial-gradient(1200px 600px at 50% -200px, rgba(240,214,130,.16), transparent 70%),
+    radial-gradient(900px 500px at 100% 30%, rgba(34,176,125,.12), transparent 70%),
+    radial-gradient(900px 500px at 0% 70%, rgba(43,155,224,.08), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='.09' stroke-width='1.2'%3E%3Cpath d='M40 8l9 23 23 9-23 9-9 23-9-23-23-9 23-9z'/%3E%3Crect x='24' y='24' width='32' height='32' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='6'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, #062a1d 0%, #041a12 100%);
+  background-attachment: fixed, fixed, fixed, scroll, fixed;
+}
+header { position:relative; padding:28px 16px 14px; background:linear-gradient(180deg, rgba(212,175,55,.14), transparent); }
+header::after { content:""; display:block; width:min(420px,80%); height:14px; margin:12px auto 0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='14' viewBox='0 0 420 14'%3E%3Cg fill='%23d4af37'%3E%3Crect x='0' y='6' width='170' height='2' rx='1'/%3E%3Crect x='250' y='6' width='170' height='2' rx='1'/%3E%3Cpath d='M210 0l7 7-7 7-7-7z'/%3E%3Ccircle cx='186' cy='7' r='3'/%3E%3Ccircle cx='234' cy='7' r='3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat; }
+header img { box-shadow:0 0 0 6px rgba(212,175,55,.15), 0 0 40px rgba(240,214,130,.35) }
+h1 { font-size:32px; background:linear-gradient(90deg,#f0d682,#fff3c4,#d4af37); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none }
+#today { display:inline-block; background:rgba(0,0,0,.25); border:1px solid rgba(212,175,55,.35); border-radius:999px; padding:4px 14px; margin-top:10px }
+nav.chips { max-width:1280px; margin:0 auto }
+nav.chips a { background:linear-gradient(180deg,#0f4a37,#0a3627); box-shadow:0 2px 0 #031c13; transition:transform .15s, box-shadow .15s }
+nav.chips a:hover, nav.chips a:focus { transform:translateY(-2px); box-shadow:0 4px 0 #031c13, 0 0 0 1px #f0d682 }
+.allbtn { display:flex; gap:8px; justify-content:center; padding:10px 16px 0 }
+.allbtn button { background:transparent; color:var(--soft); border:1px dashed rgba(212,175,55,.45); border-radius:999px; padding:4px 12px; font:inherit; font-size:12px; cursor:pointer }
+
+/* wide grid like the home page */
+main { max-width:1280px; padding:14px 16px 40px; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap:14px; align-items:start; grid-auto-flow:row dense }
+main > p.st { grid-column:1 / -1 }
+.sec { min-width:0; border-radius:16px; background:linear-gradient(180deg, color-mix(in srgb, var(--acc) 10%, #0b3d2e) 0%, rgba(11,61,46,.55) 100%);
+  border:1px solid color-mix(in srgb, var(--acc) 45%, transparent); box-shadow:0 6px 18px rgba(0,0,0,.28) }
+.sec.wide { grid-column:1 / -1 }
+.sec:has(> h2[hidden]) { display:none }
+h2.sec-head { margin:0; padding:14px 16px; border:0; border-radius:15px; cursor:pointer; user-select:none; display:flex; align-items:center; gap:10px;
+  color:#fff; font-size:18px; background:linear-gradient(90deg, color-mix(in srgb, var(--acc) 55%, #0b3d2e), color-mix(in srgb, var(--acc) 18%, #0b3d2e));
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.22), inset 4px 0 0 var(--acc); text-shadow:0 1px 2px rgba(0,0,0,.45); transition:filter .15s, transform .1s }
+h2.sec-head:hover { filter:brightness(1.12) }
+h2.sec-head:active { transform:translateY(2px); box-shadow:inset 0 -1px 0 rgba(0,0,0,.22), inset 4px 0 0 var(--acc) }
+h2.sec-head .chev { margin-left:auto; font-size:16px; transition:transform .25s; opacity:.9 }
+.sec.open > h2.sec-head { border-radius:15px 15px 0 0 }
+.sec.open > h2.sec-head .chev { transform:rotate(180deg) }
+.sec > .sec-body { display:none; padding:12px }
+.sec.open > .sec-body { display:block; animation:secIn .35s ease }
+@keyframes secIn { from { opacity:0; transform:translateY(-6px) } to { opacity:1; transform:none } }
+@media (prefers-reduced-motion: reduce) { .sec.open > .sec-body { animation:none } }
+.sec-body .box { background:rgba(3,20,14,.55); border-color:color-mix(in srgb, var(--acc) 35%, transparent) }
+.sec-body .box.vefat { background:#0b0b0b; border-color:#e6e6e6 }
+.sec-body .r { background:rgba(3,20,14,.55) }
+.sec-body .kick { color:var(--acc) }
+/* calendar: next day blinks gold, past days faded */
+table.cal tr.past td { opacity:.42 }
+table.cal tr.past td b { text-decoration:line-through; text-decoration-color:rgba(240,214,130,.35) }
+table.cal tr.nextday td { color:#fff3c4; border-top:2px solid #f0d682; border-bottom:2px solid #f0d682; animation:goldBlink 1.6s ease-in-out infinite }
+table.cal tr.nextday td:first-child { border-left:2px solid #f0d682 }
+table.cal tr.nextday td:last-child { border-right:2px solid #f0d682 }
+table.cal tr.nextday td:last-child::after { content:" ← sıradaki"; color:#f0d682; font-weight:700; font-size:12px; white-space:nowrap }
+@keyframes goldBlink { 0%,100% { background:rgba(240,214,130,.06); border-color:#d4af37 } 50% { background:rgba(240,214,130,.30); border-color:#fff3c4 } }
+@media (prefers-reduced-motion: reduce) { table.cal tr.nextday td { animation:none; background:rgba(240,214,130,.18) } }
+/* mosque buttons */
+.r .gos { display:flex; flex-direction:column; gap:6px; flex:none }
+.r a.go.sv { background:#2b9be0; color:#fff }
+@media (max-width:420px) { .r .gos a.go { font-size:12px; padding:7px 10px } }
+footer { max-width:1280px; margin:0 auto }
+/* religious radios as cards in a grid (logo / brand badge from /radyo-marka.js) */
+#list { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap:10px }
+#list > .st { grid-column:1 / -1; color:#f0d682; font-weight:700; font-size:14px; margin:8px 0 0 !important }
+#list .r { margin-bottom:0 }
+#list .r.on { box-shadow:0 0 0 2px #f0d682, 0 0 22px rgba(240,214,130,.45) }
+#cami-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap:10px }
+#cami-list .r { margin-bottom:0 }
+html { background:#041a12 }
+.sec-body .cards { max-width:760px; margin:0 auto }

@@ -42,6 +42,11 @@ export async function onRequestGet({ request, env }) {
     const x = new Date(r[0] + "T12:00:00Z");
     return { iso: r[0], label: x.getUTCDate() + " " + MON[x.getUTCMonth()] + " " + x.getUTCFullYear(), weekday: DAYN[x.getUTCDay()], hijri: (hijriOf(r[0]) || {}).label || "", names: r.slice(1).map(NICE) };
   });
+  // 2026-12-02 (owner "UYGULA" 2): the last 6 past days too (page shows them faded; next one blinks gold). Checked 02.12.2026: all 206 days = Diyanet.
+  out.takvimGecmis = DINI.filter((r) => r[0] < iso).slice(-6).map((r) => {
+    const x = new Date(r[0] + "T12:00:00Z");
+    return { iso: r[0], label: x.getUTCDate() + " " + MON[x.getUTCMonth()] + " " + x.getUTCFullYear(), weekday: DAYN[x.getUTCDay()], hijri: (hijriOf(r[0]) || {}).label || "", names: r.slice(1).map(NICE), past: true };
+  });
   out.kaynak = { takvim: "https://vakithesaplama.diyanet.gov.tr/dinigunler.php", ayet: "Diyanet meali (alquran.cloud)", hadis: "Sahih / Hasan hadis kaynakları" };
   return json(out, 200, { "cache-control": "public, max-age=" + Math.max(60, Math.min(1800, Math.floor(cur.endsInMs / 1000))) });
 }

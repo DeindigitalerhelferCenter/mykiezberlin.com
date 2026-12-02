@@ -59,8 +59,10 @@
         j.tarih.items.map(function (x) { return "<li><b>" + esc(x.year) + "</b> " + esc(x.text) + (x.url ? ' <a href="' + esc(x.url) + '" target="_blank" rel="noopener">kaynak</a>' : "") + "</li>"; }).join("") + "</ul></div></div></div>");
     }
     // religious calendar
-    show("takvim", '<div class="box"><table class="cal">' + (j.takvim || []).map(function (r) {
-      return '<tr class="' + (r.iso === j.iso ? "now" : "") + '"><td><b>' + esc(r.label) + "</b><br><small>" + esc(r.weekday) + (r.hijri ? " · " + esc(r.hijri) : "") + "</small></td><td>" + r.names.map(esc).join("<br>") + "</td></tr>";
+    // 2026-12-02 (owner "UYGULA" 2): past days faded, the next (or today's) day blinks gold, future stays normal
+    show("takvim", '<div class="box"><table class="cal">' + (j.takvimGecmis || []).concat(j.takvim || []).map(function (r) {
+      var isNext = !r.past && j.takvim && j.takvim[0] && r.iso === j.takvim[0].iso;
+      return '<tr class="' + (r.iso === j.iso ? "now " : "") + (r.past ? "past" : isNext ? "nextday" : "") + '"><td><b>' + esc(r.label) + "</b><br><small>" + esc(r.weekday) + (r.hijri ? " · " + esc(r.hijri) : "") + "</small></td><td>" + r.names.map(esc).join("<br>") + "</td></tr>";
     }).join("") + '</table><div class="src">Tarihler: <a href="https://vakithesaplama.diyanet.gov.tr/dinigunler.php" target="_blank" rel="noopener">Diyanet – Dini Günler Listesi</a>. Kandil gecesi, yazılı tarihin akşamıdır.</div></div>');
     if (location.hash) { var t = document.querySelector(location.hash); if (t) setTimeout(function () { t.scrollIntoView(); }, 50); }
   }

@@ -99,17 +99,80 @@
     $("kible-btn").onclick = startCompass;
     $("kible-gps").onclick = function () { if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { qibla = bearing([p.coords.latitude, p.coords.longitude], KAABA); paintQ(); }); };
   }
+  // 2026-12-02 (owner "UYGULA" 3): compass made safe for Android + iPhone:
+  // - iPhone: webkitCompassHeading (+ webkitCompassAccuracy for the calibration hint); Android: only ABSOLUTE alpha
+  //   (deviceorientationabsolute, or deviceorientation with absolute=true) – a relative alpha is never used (it would show a wrong way)
+  // - phone sensors give MAGNETIC north -> + declination Berlin (+5.0° east, NOAA WMM 2025 for 2026) = true north, which the Kaaba bearing uses
+  // - screen turned (landscape) -> + screen angle; values smoothed (circular mean); phone not flat (|beta| > 60°) -> "hold flat", arrow frozen
+  // - no sensor values after 3 s (laptop, desktop, blocked) -> clear message, the fixed degree stays
+  var DECL = 5.0, absSeen = false, gotAny = false, sx = null, sy = null, acc = null, tilt = false, aligned = false;
+  function scrAngle() { return (screen.orientation && typeof screen.orientation.angle === "number") ? screen.orientation.angle : (typeof window.orientation === "number" ? window.orientation : 0); }
+  function setMsg(t, warn) { var m = $("kible-msg"); if (m) { m.textContent = t; m.style.color = warn ? "#ffb4a2" : ""; } }
   function onOri(e) {
-    var h = e.webkitCompassHeading != null ? e.webkitCompassHeading : e.absolute && e.alpha != null ? 360 - e.alpha : null;
+    var h = null;
+    if (e.webkitCompassHeading != null && e.webkitCompassHeading >= 0) { h = e.webkitCompassHeading; acc = e.webkitCompassAccuracy; }
+    else if (e.alpha != null && (e.type === "deviceorientationabsolute" || e.absolute === true)) {
+      if (e.type === "deviceorientationabsolute") absSeen = true; else if (absSeen) return;
+      h = 360 - e.alpha;
+    }
     if (h == null) return;
-    heading = h;
-    var g = document.querySelector("#kible svg g"); if (g) g.setAttribute("transform", "rotate(" + (qibla - heading).toFixed(1) + " 100 100)"); else paintQ();
+    gotAny = true;
+    tilt = e.beta != null && Math.abs(e.beta) > 60;
+    if (tilt) { setMsg("Telefonu yere paralel, düz tutun – ok o zaman doğru gösterir.", true); return; }
+    h = (h + DECL + scrAngle() + 720) % 360;
+    var r = h * Math.PI / 180, k = sx == null ? 1 : 0.2; // smoothing
+    sx = sx == null ? Math.cos(r) : sx + k * (Math.cos(r) - sx); sy = sy == null ? Math.sin(r) : sy + k * (Math.sin(r) - sy);
+    heading = (Math.atan2(sy, sx) * 180 / Math.PI + 360) % 360;
+    var g = document.querySelector("#kible svg g.arrow"), rose = document.querySelector("#kible svg g.rose");
+    if (!g) { paintQ(); return; }
+    var rot = ((qibla - heading) % 360 + 540) % 360 - 180;
+    g.setAttribute("transform", "rotate(" + rot.toFixed(1) + " 100 100)");
+    if (rose) rose.setAttribute("transform", "rotate(" + (-heading).toFixed(1) + " 100 100)");
+    var now = Math.abs(rot) <= 4;
+    if (now !== aligned) { aligned = now; var c = $("kible-ok"); if (c) c.hidden = !now; if (now && navigator.vibrate) navigator.vibrate(60); }
+    if (acc != null && (acc < 0 || acc > 20)) setMsg("Pusula kalibre değil: telefonu havada birkaç kez 8 çizerek çevirin.", true);
+    else setMsg("Telefonu düz tutun ve kendinizi altın ok yukarıyı gösterene kadar çevirin. Metal ve mıknatıslı kılıftan uzak tutun.", false);
   }
   function startCompass() {
-    var go = function () { window.addEventListener("deviceorientationabsolute", onOri); window.addEventListener("deviceorientation", onOri); paintQ(); };
-    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") DeviceOrientationEvent.requestPermission().then(function (s) { if (s === "granted") go(); }).catch(function () {});
+    var go = function () {
+      window.addEventListener("deviceorientationabsolute", onOri); window.addEventListener("deviceorientation", onOri);
+      paintQ(); setMsg("Pusula başlatılıyor…", false);
+      setTimeout(function () { if (!gotAny) setMsg("Bu cihaz pusula bilgisi vermiyor (bilgisayar / tablet sensörsüz ya da tarayıcı izin vermedi). Yukarıdaki derece ile yön bulun: Kuzey'den saat yönünde " + Math.round(qibla) + "°.", true); }, 3000);
+    };
+    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function")
+      DeviceOrientationEvent.requestPermission().then(function (s) { if (s === "granted") go(); else setMsg("iPhone pusula iznini vermedi. Ayarlar › Safari › Hareket ve Yönelim erişimini açın.", true); })
+        .catch(function () { setMsg("iPhone pusula iznini soramadı. Sayfayı yenileyip tekrar 'Pusulayı aç'a basın.", true); });
+    else if (!window.DeviceOrientationEvent) setMsg("Bu tarayıcı pusula desteklemiyor.", true);
     else go();
   }
+  // new drawing (only additions to the old one): rotating rose with N/E/S/W, arrow group, message line, "aligned" badge
+  var paintOld = paintQ;
+  paintQ = function () {
+    paintOld();
+    var box = document.querySelector("#kible .box"); if (!box) return;
+    var on = heading != null;
+    var rot = on ? ((qibla - heading) % 360 + 540) % 360 - 180 : qibla;
+    box.querySelector("svg").outerHTML = '<svg viewBox="0 0 200 200" width="230" height="230" aria-label="Kıble pusulası" style="max-width:100%">' +
+      '<defs><radialGradient id="kg" cx="50%" cy="45%"><stop offset="0" stop-color="#0f5a40"/><stop offset="1" stop-color="#03140e"/></radialGradient></defs>' +
+      '<circle cx="100" cy="100" r="94" fill="url(#kg)" stroke="#d4af37" stroke-width="3"/>' +
+      '<g class="rose" transform="rotate(' + (on ? -heading : 0).toFixed(1) + ' 100 100)">' +
+      [0, 45, 90, 135, 180, 225, 270, 315].map(function (a) { return '<line x1="100" y1="10" x2="100" y2="' + (a % 90 ? 16 : 20) + '" stroke="#d4af37" stroke-width="2" transform="rotate(' + a + ' 100 100)"/>'; }).join("") +
+      '<text x="100" y="34" fill="#ff6b6b" font-size="15" font-weight="700" text-anchor="middle">K</text><text x="172" y="105" fill="#f0d682" font-size="13" text-anchor="middle">D</text>' +
+      '<text x="100" y="178" fill="#f0d682" font-size="13" text-anchor="middle">G</text><text x="28" y="105" fill="#f0d682" font-size="13" text-anchor="middle">B</text></g>' +
+      '<g class="arrow" transform="rotate(' + rot.toFixed(1) + ' 100 100)"><path d="M100 26 L113 100 L100 91 L87 100 Z" fill="#d4af37"/><path d="M100 174 L113 100 L100 109 L87 100 Z" fill="#41584c"/><text x="100" y="54" font-size="20" text-anchor="middle">🕋</text></g>' +
+      '<circle cx="100" cy="100" r="5" fill="#f0d682"/>' + (on ? '<path d="M100 2 L106 12 L94 12 Z" fill="#ffffff"/>' : "") + "</svg>" +
+      '<div id="kible-ok" class="greet" style="font-size:18px" hidden>✅ Kıble yönündesiniz</div><p id="kible-msg" class="st"></p>';
+    if (on && aligned) $("kible-ok").hidden = false;
+    var gps = $("kible-gps");
+    if (gps) gps.onclick = function () {
+      if (!navigator.geolocation) return setMsg("Konum desteklenmiyor.", true);
+      setMsg("Konum alınıyor…", false);
+      navigator.geolocation.getCurrentPosition(function (p) { qibla = bearing([p.coords.latitude, p.coords.longitude], KAABA); paintQ(); setMsg("Konumunuza göre hesaplandı: " + Math.round(qibla) + "°.", false); },
+        function () { setMsg("Konum izni verilmedi – Berlin için " + Math.round(bearing(BERLIN, KAABA)) + "° kullanılıyor.", true); }, { enableHighAccuracy: true, timeout: 10000 });
+    };
+  };
+  if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", function () { sx = sy = null; });
+  window.addEventListener("orientationchange", function () { sx = sy = null; });
   paintQ();
 
   // ---------- mosques ----------
@@ -123,7 +186,9 @@
       return '<div class="r"><b>' + esc(c.ad) + (c.km != null ? ' <span class="st">· ' + c.km.toFixed(1) + " km</span>" : "") +
         '<span class="st" style="display:block">' + esc(c.adres || "adres OSM'de yok") + (c.dernek ? " · " + esc(c.dernek) : "") + "</span>" +
         (c.web ? '<a href="' + esc(c.web) + '" target="_blank" rel="noopener">' + esc(c.web.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")) + "</a>" : "") + "</b>" +
-        '<a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + "," + c.lon + '" target="_blank" rel="noopener">Yol tarifi</a></div>';
+        // 2026-12-02 (owner "UYGULA" 4 → 1a): "Sokak görünümü" opens Google Street View in front of the mosque (free official Maps URL, no picture copied)
+        '<span class="gos"><a class="go sv" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + c.lat + "," + c.lon + '" target="_blank" rel="noopener">📷 Sokak görünümü</a>' +
+        '<a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + c.lat + "," + c.lon + '" target="_blank" rel="noopener">Yol tarifi</a></span></div>';
     }).join("") || '<p class="st">Bulunamadı.</p>';
   }
   fetch("/assets/islam/camiler-berlin.json").then(function (r) { return r.json(); }).then(function (j) {
