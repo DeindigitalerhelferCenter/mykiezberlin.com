@@ -7,7 +7,7 @@
 import { DINI, MUBAREK } from "./tarih-data.js";
 import { DRAW, hijriOf, loadEdits, tarihIsoNow } from "./tarih-card.js";
 
-export const MVERSION = "m1"; // change when the drawing changes -> new picture keys
+export const MVERSION = "m2"; // m2 2026-12-02 (owner "UYGULA 2 hepsi"): no black windows, text on the background // change when the drawing changes -> new picture keys
 const DINI_MAP = new Map(DINI.map((r) => [r[0], r.slice(1)]));
 const nextIso = (iso) => new Date(Date.parse(iso + "T12:00:00Z") + 86400000).toISOString().slice(0, 10);
 
@@ -76,7 +76,7 @@ export async function renderMubarekCard(card, assets) {
   const { W, H, GOLD, GOLD2, WHITE, SOFT, wrap, txt, toBase64 } = DRAW;
   let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
   svg += `<image href="data:${assets.bg.mime};base64,${toBase64(assets.bg.bytes)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>`;
-  svg += `<rect x="0" y="0" width="${W}" height="${H}" fill="#03130D" fill-opacity="0.35"/>`;
+  svg += `<rect x="0" y="0" width="${W}" height="${H}" fill="#03130D" fill-opacity="0.4"/>`;
   svg += `<circle cx="540" cy="175" r="82" fill="#FAF6E8" stroke="${GOLD}" stroke-width="5"/>`;
   if (assets.logo) svg += `<image href="data:${assets.logo.mime};base64,${toBase64(assets.logo.bytes)}" x="472" y="107" width="136" height="136" preserveAspectRatio="xMidYMid meet"/>`;
   svg += txt(540, 315, card.gece ? "BU GECE" : "BUGÜN", 36, GOLD, true, "middle");
@@ -95,18 +95,19 @@ export async function renderMubarekCard(card, assets) {
   let size = 40, parts = [], need = 0;
   for (size of [44, 42, 40, 38, 36, 34, 32, 30, 28, 26]) {
     parts = [["NE OLDU?", card.nedir], ["MANEVİYATI", card.manevi]].map(([h, t]) => ({ h, lines: wrap(t, size, maxW, false) }));
-    need = parts.reduce((a, p) => a + 60 + Math.round(size * 1.32) * p.lines.length + 40, 0) + 26;
+    need = parts.reduce((a, p) => a + 50 + Math.round(size * 1.38) * p.lines.length, 0) + 70;
     if (need <= bot - top) break;
   }
   let by = top + Math.max(0, Math.round((bot - top - need) / 2));
-  for (const p of parts) {
-    const hh = 60 + Math.round(size * 1.32) * p.lines.length + 20;
-    svg += `<rect x="80" y="${by}" width="${W - 160}" height="${hh}" rx="30" fill="#000000" fill-opacity="0.55" stroke="${GOLD}" stroke-opacity="0.45" stroke-width="2"/>`;
-    svg += txt(125, by + 50, p.h, 30, GOLD2, true);
-    let ly = by + 52;
-    for (const l of p.lines) { ly += Math.round(size * 1.32); svg += txt(125, ly - Math.round(size * 0.25), l, size, WHITE, false); }
-    by += hh + 26;
-  }
+  svg += DRAW.SHADOW + `<g filter="url(#sh)">`; // was: two black windows – removed 2026-12-02 (owner)
+  parts.forEach((p, i) => {
+    svg += txt(540, by + 34, p.h, 32, GOLD2, true, "middle");
+    let ly = by + 50;
+    for (const l of p.lines) { ly += Math.round(size * 1.38); svg += txt(540, ly - Math.round(size * 0.3), l, size, WHITE, false, "middle"); }
+    by = ly;
+    if (i < parts.length - 1) { by += 34; svg += `<line x1="400" y1="${by}" x2="680" y2="${by}" stroke="${GOLD}" stroke-width="2"/><circle cx="540" cy="${by}" r="6" fill="${GOLD}"/>`; by += 36; }
+  });
+  svg += `</g>`;
   const g = wrap(card.tebrik, 54, W - 200, true);
   g.forEach((l, i) => { svg += txt(540, H - 250 + i * 62 - (g.length - 1) * 31, l, 54, GOLD2, true, "middle"); });
   svg += txt(540, H - 160, "Kaynak: Diyanet (takvim) · Kur'an-ı Kerim · Vikipedi", 28, SOFT, false, "middle");

@@ -8,10 +8,13 @@ import { Resvg, initWasm } from "./render/resvg.mjs";
 import wasmModule from "./render/resvg.wasm";
 import fontBold from "./render/font-bold.bin";
 import fontRegular from "./render/font-regular.bin";
+import fontArabic from "./render/font-arabic.bin"; // 2026-12-02: Amiri (SIL OFL, render/OFL-Amiri.txt) – Arabic on the Ayet / Dua cards
+import { ARABIC_CHARS, ARABIC_W } from "./render/widths-ar.js";
 import { BOLD_CHARS, BOLD_W, REGULAR_CHARS, REGULAR_W } from "./render/widths.js";
 import { BASE, HICRI, MONTHS, DINI } from "./tarih-data.js";
 
-export const VERSION = "t2"; // change when the drawing changes -> new picture keys (t2 2026-12-02: no gold band)
+export const VERSION = "t3"; // t3 2026-12-02 (owner "UYGULA 2 hepsi"): no black window, text directly on the background
+const _V2 = "t2"; // change when the drawing changes -> new picture keys (t2 2026-12-02: no gold band)
 // 2026-12-02 (owner "1 kalksın"): religious days get their own card (mubarek-card.js) -> no gold band on this card any more.
 // The data stays (day.dini, admin view); set true to show the band again.
 export const SHOW_DINI_BAND = false;
@@ -117,6 +120,19 @@ function toBase64(buffer) {
 let ready = null;
 function init() { if (!ready) ready = initWasm(wasmModule).catch((e) => { ready = null; throw e; }); return ready; }
 const GOLD = "#D4AF37", GOLD2 = "#F0D682", WHITE = "#FAF7EE", SOFT = "#D6E2DA";
+// 2026-12-02 (owner): no black window any more – text straight on the background, readable through a soft shadow
+const SHADOW = `<defs><filter id="sh" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000000" flood-opacity="0.95"/></filter></defs>`;
+const VEIL = `<rect x="0" y="0" width="1080" height="1920" fill="#000000" fill-opacity="0.22"/>`;
+const WA = new Map([...ARABIC_CHARS].map((c, i) => [c, ARABIC_W[i]]));
+function textWAr(s, size) { let t = 0; for (const c of String(s)) t += WA.has(c) ? WA.get(c) : 500; return (t / 1000) * size; }
+function wrapAr(text, size, maxW) {
+  const words = String(text || "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  const lines = []; let cur = "";
+  for (const w of words) { const n = cur ? cur + " " + w : w; if (cur && textWAr(n, size) > maxW) { lines.push(cur); cur = w; } else cur = n; }
+  if (cur) lines.push(cur);
+  return lines;
+}
+const txtAr = (x, y, s, size, fill) => `<text x="${x}" y="${y}" font-family="Amiri" font-size="${size}" fill="${fill}" direction="rtl" text-anchor="middle">${esc(s)}</text>`;
 const txt = (x, y, s, size, fill, bold, anchor) => `<text x="${x}" y="${y}" font-family="Noto Sans" font-weight="${bold ? 700 : 400}" font-size="${size}" fill="${fill}"${anchor ? ` text-anchor="${anchor}"` : ""}>${esc(s)}</text>`;
 
 /** day = tarihDay(); assets = {bg: {bytes,mime}, logo: {bytes,mime}} -> PNG bytes */
@@ -125,6 +141,7 @@ export async function renderTarihCard(day, assets) {
   const { sel, more } = cardItems(day);
   let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
   svg += `<image href="data:${assets.bg.mime};base64,${toBase64(assets.bg.bytes)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>`;
+  svg += VEIL;
   svg += `<circle cx="540" cy="180" r="92" fill="#FAF6E8" stroke="${GOLD}" stroke-width="5"/>`;
   if (assets.logo) svg += `<image href="data:${assets.logo.mime};base64,${toBase64(assets.logo.bytes)}" x="465" y="105" width="150" height="150" preserveAspectRatio="xMidYMid meet"/>`;
   svg += txt(540, 360, "TARİHTE BUGÜN", 72, GOLD2, true, "middle");
@@ -148,7 +165,7 @@ export async function renderTarihCard(day, assets) {
   }
   if (blocks.length) {
     let y = areaTop + Math.max(0, Math.round((areaBot - areaTop - need) / 2));
-    svg += `<rect x="86" y="${y - 50}" width="${W - 172}" height="${need + 100}" rx="36" fill="#000000" fill-opacity="0.5" stroke="${GOLD}" stroke-opacity="0.35" stroke-width="2"/>`;
+    svg += SHADOW + `<g filter="url(#sh)">`; // was: black window (rect fill-opacity 0.5) – removed 2026-12-02
     const ys = Math.round(size * 1.35);
     blocks.forEach((b, i) => {
       const yr = b.x.year.startsWith("-") ? "MÖ " + b.x.year.slice(1) : b.x.year;
@@ -159,8 +176,9 @@ export async function renderTarihCard(day, assets) {
       svg += txt(lx + 13, y + Math.round(size * 0.35) + ts + 3, tag, ts, GOLD2, true);
       y += ys + 14;
       for (const l of b.lines) { y += Math.round(size * 1.3); svg += txt(130, y - Math.round(size * 0.3), l, size, WHITE, false); }
-      if (i < blocks.length - 1) { y += 20; svg += `<line x1="450" y1="${y}" x2="630" y2="${y}" stroke="${GOLD}" stroke-width="1"/>`; y += 28; }
+      if (i < blocks.length - 1) { y += 24; svg += `<line x1="400" y1="${y}" x2="680" y2="${y}" stroke="${GOLD}" stroke-width="2"/><circle cx="540" cy="${y}" r="6" fill="${GOLD}"/>`; y += 32; }
     });
+    svg += `</g>`;
   }
   if (more) svg += txt(540, H - 262, "+" + more + " kayıt daha", 30, SOFT, false, "middle");
   svg += txt(540, H - 190, "Kaynak: Vikipedi · Diyanet (Hicrî takvim)", 30, SOFT, false, "middle");
@@ -171,8 +189,8 @@ export async function renderTarihCard(day, assets) {
 }
 
 // 2026-12-02: drawing helpers shared with mubarek-card.js (religious-day cards)
-export const DRAW = { W, H, GOLD, GOLD2, WHITE, SOFT, MON, DAYN, wrap, textW, txt, esc, toBase64, init, fnv,
-  png: (svg) => new Resvg(svg, { fitTo: { mode: "original" }, font: { fontBuffers: [new Uint8Array(fontBold), new Uint8Array(fontRegular)], defaultFontFamily: "Noto Sans", loadSystemFonts: false } }).render().asPng() };
+export const DRAW = { W, H, GOLD, GOLD2, WHITE, SOFT, MON, DAYN, wrap, textW, txt, esc, toBase64, init, fnv, SHADOW, VEIL, wrapAr, textWAr, txtAr,
+  png: (svg) => new Resvg(svg, { fitTo: { mode: "original" }, font: { fontBuffers: [new Uint8Array(fontBold), new Uint8Array(fontRegular), new Uint8Array(fontArabic)], defaultFontFamily: "Noto Sans", loadSystemFonts: false } }).render().asPng() };
 
 // ---------- admin changes (D1) ----------
 let tableReady = false;

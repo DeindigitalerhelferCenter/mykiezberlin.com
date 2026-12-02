@@ -5,7 +5,7 @@
 // Cards are drawn on the server (resvg, Turkish text; Arabic is only on the page – the card font has no Arabic letters).
 import { DRAW, hijriOf, tarihIsoNow } from "./tarih-card.js";
 
-export const GVERSION = "g1"; // change when the drawing changes -> new picture keys
+export const GVERSION = "g2"; // g2 2026-12-02: Arabic, paragraphs, no black window // change when the drawing changes -> new picture keys
 export const KINDS = ["ayet", "hadis", "dua"];
 const HEAD = { ayet: "GÜNÜN AYETİ", hadis: "GÜNÜN HADİSİ", dua: "GÜNÜN DUASI" };
 
@@ -22,51 +22,90 @@ export async function loadGun(env, origin, iso) {
 
 /** text + source line shown on the card of one kind */
 export function cardText(g, kind) {
-  if (kind === "ayet") return { title: g.ayet.sure + " sûresi, " + g.ayet.ref.split(":")[1] + ". âyet", body: g.ayet.tr, src: "Kur'ân-ı Kerîm " + g.ayet.ref + " · Diyanet meali" };
+  if (kind === "ayet") return { title: g.ayet.sure + " Sûresi · " + g.ayet.ref.split(":")[1] + ". Âyet", body: g.ayet.tr, src: "Kur'ân-ı Kerîm " + g.ayet.ref + " · Diyanet meali" };
   if (kind === "hadis") return { title: g.hadis.baslik, body: g.hadis.tr, extra: g.hadis.sunnet, src: g.hadis.kaynak + (g.hadis.no ? " " + g.hadis.no : "") + " · " + g.hadis.derece };
   return { title: g.dua.tur === "kuran" ? "Kur'ân'dan bir dua" : "Peygamberimiz'in duası", body: g.dua.tr + (g.dua.eksik ? " (duanın Arapça aslı İslam sayfasında)" : ""), src: g.dua.kaynak + (g.dua.no ? " " + g.dua.no : "") + (g.dua.derece && g.dua.derece !== "Kur'ân" ? " · " + g.dua.derece : "") };
 }
 export function gunKey(iso, g, kind) {
-  return `stories/tarih/gun-${iso}-${kind}-${DRAW.fnv(GVERSION + JSON.stringify(cardText(g, kind)))}.png`;
+  return `stories/tarih/gun-${iso}-${kind}-${DRAW.fnv(GVERSION + JSON.stringify(cardText(g, kind)) + (kind === "ayet" ? g.ayet.ar : kind === "dua" ? g.dua.ar : ""))}.png`;
 }
 
-/** PNG of one card. assets = {bg, logo} like the other cards */
+/** split a long hadith / prayer into paragraphs: narrator part, then the words, then groups of sentences (≈ 240 letters) */
+export function paragraphs(text) {
+  let t = String(text || "").replace(/\s+/g, " ").trim();
+  const out = [];
+  const m = /^(.{15,260}?(?:şöyle|dedi|buyurdu|demiştir|anlatıyor|rivayet)[^:]{0,60}:)\s*(.+)$/i.exec(t);
+  if (m) { out.push(m[1]); t = m[2]; }
+  const sent = t.split(/(?<=[.!?…]["”»’']?)\s+(?=["“«(]?[A-ZÇĞİÖŞÜÂÎÛ])/);
+  let cur = "";
+  for (const x of sent) { if (cur && (cur + " " + x).length > 240) { out.push(cur); cur = x; } else cur = cur ? cur + " " + x : x; }
+  if (cur) out.push(cur);
+  return out;
+}
+
+/** PNG of one card – 2026-12-02 (owner): no black window, Arabic on the Ayet card, paragraphs on the Hadis card */
 export async function renderGunCard(iso, g, kind, assets) {
   await DRAW.init();
-  const { W, H, GOLD, GOLD2, WHITE, SOFT, MON, DAYN, wrap, txt, toBase64 } = DRAW;
+  const { W, H, GOLD, GOLD2, WHITE, SOFT, MON, DAYN, wrap, wrapAr, txt, txtAr, toBase64 } = DRAW;
   const c = cardText(g, kind), d = new Date(iso + "T12:00:00Z"), h = hijriOf(iso);
   let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
   svg += `<image href="data:${assets.bg.mime};base64,${toBase64(assets.bg.bytes)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>`;
-  svg += `<circle cx="540" cy="175" r="82" fill="#FAF6E8" stroke="${GOLD}" stroke-width="5"/>`;
-  if (assets.logo) svg += `<image href="data:${assets.logo.mime};base64,${toBase64(assets.logo.bytes)}" x="472" y="107" width="136" height="136" preserveAspectRatio="xMidYMid meet"/>`;
-  svg += txt(540, 345, HEAD[kind], 70, GOLD2, true, "middle");
-  svg += txt(540, 405, d.getUTCDate() + " " + MON[d.getUTCMonth()] + " · " + DAYN[d.getUTCDay()] + (h ? " · " + h.label : ""), 34, SOFT, false, "middle");
-  svg += `<line x1="260" y1="445" x2="500" y2="445" stroke="${GOLD}" stroke-width="2"/><line x1="580" y1="445" x2="820" y2="445" stroke="${GOLD}" stroke-width="2"/><circle cx="540" cy="445" r="12" fill="none" stroke="${GOLD}" stroke-width="3"/>`;
-  const top = 500, bot = H - 250, maxW = W - 250;
-  let size = 44, tl = [], bl = [], xl = [], need = 0, cut = false;
-  const measure = (s) => {
-    tl = wrap(c.title, Math.round(s * 0.9), maxW, true);
-    bl = wrap((kind === "ayet" ? "“" : "") + c.body + (kind === "ayet" ? "”" : ""), s, maxW, false);
-    xl = c.extra ? wrap("Sünnet: " + c.extra, Math.round(s * 0.8), maxW, false) : [];
-    return 45 + tl.length * Math.round(s * 1.15) + 24 + bl.length * Math.round(s * 1.35) + (xl.length ? 30 + xl.length * Math.round(s * 1.1) : 0) + 30;
+  svg += DRAW.VEIL;
+  svg += `<circle cx="540" cy="165" r="78" fill="#FAF6E8" stroke="${GOLD}" stroke-width="5"/>`;
+  if (assets.logo) svg += `<image href="data:${assets.logo.mime};base64,${toBase64(assets.logo.bytes)}" x="475" y="100" width="130" height="130" preserveAspectRatio="xMidYMid meet"/>`;
+  svg += DRAW.SHADOW + `<g filter="url(#sh)">`;
+  svg += txt(540, 318, HEAD[kind], 62, GOLD2, true, "middle");
+  svg += txt(540, 372, d.getUTCDate() + " " + MON[d.getUTCMonth()] + " · " + DAYN[d.getUTCDay()] + (h ? " · " + h.label : ""), 32, SOFT, false, "middle");
+  svg += `<line x1="260" y1="408" x2="500" y2="408" stroke="${GOLD}" stroke-width="2"/><line x1="580" y1="408" x2="820" y2="408" stroke="${GOLD}" stroke-width="2"/><circle cx="540" cy="408" r="11" fill="none" stroke="${GOLD}" stroke-width="3"/>`;
+  const top = 450, bot = H - 215, maxW = W - 200, left = kind === "hadis";
+  const ar = kind === "ayet" ? g.ayet.ar : kind === "dua" && g.dua.tur === "kuran" ? g.dua.ar : ""; // hadith prayers: Arabic = whole narration -> only on the page
+  const body = kind === "ayet" ? ["“" + c.body + "”"] : paragraphs(c.body);
+  // build the lines for one font size s
+  const build = (s, cutTo) => {
+    const L = []; // {t, size, lh, fill, bold, ar, gap}
+    const ref = kind === "ayet" ? c.title.toLocaleUpperCase("tr") : c.title;
+    for (const l of wrap(ref, Math.round(s * 1.05), maxW, true)) L.push({ t: l, size: Math.round(s * 1.05), lh: Math.round(s * 1.3), fill: GOLD2, bold: true, center: true });
+    L.push({ gap: Math.round(s * (ar ? 1.1 : 0.6)) }); // more room above Arabic: its high marks must not touch the title
+    if (ar) {
+      const as = Math.round(s * 1.45);
+      // Qur'an pause marks (ۖ ۗ ۚ …) stand alone between spaces -> glue them to the word before, so a line never starts with one
+      const arT = ar.replace(/\s+([ۖ-ۭ]+)(?=\s|$)/g, "$1");
+      for (const l of wrapAr(arT, as, maxW * 1.12)) L.push({ t: l, size: as, lh: Math.round(as * 1.75), fill: WHITE, ar: true });
+      L.push({ gap: Math.round(s * 0.4) }, { rule: true, lh: 40 }, { gap: Math.round(s * 0.3) });
+    }
+    body.forEach((p, i) => {
+      for (const l of wrap(p, s, left ? maxW : maxW - 20, false)) L.push({ t: l, size: s, lh: Math.round(s * 1.42), fill: WHITE, center: !left, body: true });
+      if (i < body.length - 1) L.push({ gap: Math.round(s * 0.7) });
+    });
+    if (c.extra) { L.push({ gap: Math.round(s * 0.8) }); for (const l of wrap("Sünnet: " + c.extra, Math.round(s * 0.85), maxW, false)) L.push({ t: l, size: Math.round(s * 0.85), lh: Math.round(s * 1.2), fill: GOLD2, center: !left }); }
+    return L;
   };
-  for (size of [52, 48, 44, 41, 38, 35, 32, 30]) { need = measure(size); if (need <= bot - top) break; }
-  if (need > bot - top) { // very long text: cut whole lines, the full text is on the İslam page
-    const lh = Math.round(size * 1.35);
-    while (need > bot - top - lh && bl.length > 3) { bl.pop(); need -= lh; }
-    bl[bl.length - 1] = bl[bl.length - 1].replace(/[\s,.;:]*$/, "") + " …";
-    bl.push("(devamı: mykiezberlin.com/islam)"); cut = true;
+  const height = (L) => L.reduce((a, x) => a + (x.gap || x.lh || 0), 0);
+  let size = 46, L = [];
+  for (size of [50, 47, 44, 41, 38, 36, 34]) { L = build(size); if (height(L) <= bot - top) break; }
+  if (height(L) > bot - top) { // still too long: drop lines from the end of the text (Arabic too if needed), full text is on the İslam page
+    const more = { t: "(devamı: mykiezberlin.com/islam)", size: Math.round(size * 0.72), lh: Math.round(size * 1.2), fill: SOFT, center: !left };
+    // Turkish meal stays whole as long as possible: first shorten the Arabic (keep ≥ 2 lines), then the Turkish text
+    const nAr = () => L.filter((x) => x.ar).length;
+    const lastCut = () => { const want = nAr() > 2 ? "ar" : null; for (let k = L.length - 1; k >= 0; k--) if (want ? L[k].ar : L[k].body || L[k].ar) return k; return -1; };
+    while (height(L) + more.lh > bot - top && lastCut() > 0) {
+      const k = lastCut(); L.splice(k, 1);
+      while (k - 1 >= 0 && (L[k - 1].gap || L[k - 1].rule) && !(L[k] && (L[k].body || L[k].ar))) L.splice(k - 1, 1), k > 0 && 0; // no loose gap/rule before the cut
+    }
+    const k = lastCut();
+    if (k >= 0) { L[k] = { ...L[k], t: L[k].ar ? L[k].t + " …" : L[k].t.replace(/[\s,.;:]*$/, "") + " …" }; L.splice(k + 1, 0, more); }
   }
-  let y = top + Math.max(0, Math.round((bot - top - need) / 2));
-  svg += `<rect x="80" y="${y}" width="${W - 160}" height="${need}" rx="34" fill="#000000" fill-opacity="0.55" stroke="${GOLD}" stroke-opacity="0.45" stroke-width="2"/>`;
-  let cur = y + 45; // top of the next line; text baseline ≈ top + 0.95 × size
-  const line = (l, s, lh, fill, bold) => { svg += txt(125, cur + Math.round(s * 0.95), l, s, fill, bold); cur += lh; };
-  for (const l of tl) line(l, Math.round(size * 0.9), Math.round(size * 1.15), GOLD2, true);
-  cur += 24;
-  bl.forEach((l, i) => { const last = cut && i === bl.length - 1; line(l, last ? Math.round(size * 0.7) : size, Math.round(size * 1.35), last ? SOFT : WHITE, false); });
-  if (xl.length) { cur += 30; for (const l of xl) line(l, Math.round(size * 0.8), Math.round(size * 1.1), GOLD2, false); }
-  for (const [i, l] of wrap(c.src, 28, W - 200, false).entries()) svg += txt(540, H - 190 + i * 36, l, 28, SOFT, false, "middle");
-  svg += txt(540, H - 110, "mykiezberlin.com · İslam", 34, GOLD2, true, "middle");
+  let y = top + Math.max(0, Math.round((bot - top - height(L)) / 2));
+  for (const x of L) {
+    if (x.gap) { y += x.gap; continue; }
+    if (x.rule) { const m = y + 20; svg += `<line x1="400" y1="${m}" x2="680" y2="${m}" stroke="${GOLD}" stroke-width="2"/><circle cx="540" cy="${m}" r="6" fill="${GOLD}"/>`; y += x.lh; continue; }
+    const base = y + Math.round(x.lh * 0.5 + x.size * 0.36);
+    svg += x.ar ? txtAr(540, base, x.t, x.size, x.fill) : x.center ? txt(540, base, x.t, x.size, x.fill, x.bold, "middle") : txt(100, base, x.t, x.size, x.fill, x.bold);
+    y += x.lh;
+  }
+  svg += `</g>`;
+  for (const [i, l] of wrap(c.src, 28, W - 200, false).entries()) svg += txt(540, H - 165 + i * 36, l, 28, SOFT, false, "middle");
+  svg += txt(540, H - 95, "mykiezberlin.com · İslam", 34, GOLD2, true, "middle");
   svg += `</svg>`;
   return DRAW.png(svg);
 }
