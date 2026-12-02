@@ -149,7 +149,9 @@
       isVideo: false, status: "approved", link: "", cats: esma.cats, mkTopic: true }] : [];
     // 2026-12-02 (owner "UYGULA"): "Tarihte Bugün" (tarih-daily.js) right after Esma
     var tarih = window.mkTarih ? window.mkTarih.tarihStory(Date.now(), "") : null;
-    if (tarih) esmaList.push({ id: tarih.id, author: tarih.author, kiez: tarih.kiez, headline: tarih.headline, subtext: tarih.subtext, image: tarih.image,
+    // 2026-12-02 (owner "UYGULA 2"): the server card (/api/stories) is the only one – it knows Hijri days and the admin's changes/hide.
+    // The local copy below is NOT used any more (kept for reference).
+    if (tarih && false) esmaList.push({ id: tarih.id, author: tarih.author, kiez: tarih.kiez, headline: tarih.headline, subtext: tarih.subtext, image: tarih.image,
       isVideo: false, status: "approved", link: "", cats: tarih.cats, mkTopic: true });
     TOPICS.filter(function (t) { return inWindow(md, t.from, t.to); }).forEach(function (t) { if (list.length < MAX) list.push(toStory(t, "season")); });
     ALWAYS.forEach(function (t) { if (list.length < MAX) list.push(toStory(t, "always")); });

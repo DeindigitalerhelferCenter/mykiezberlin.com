@@ -110,7 +110,7 @@
       if (nx && nx.querySelector('img[src*="/esma/esma-"]')) first = nx;
       // 2026-12-02 (owner): "Tarihte Bugün" card also stays before the sponsor circles
       var nx2 = first && first.nextElementSibling;
-      if (nx2 && nx2.querySelector('img[src*="/tarih/tarih-"]')) first = nx2;
+      if (nx2 && nx2.querySelector('img[src*="/tarih/"]')) first = nx2; // 2026-12-02: server card /media/stories/tarih/card-…
       if (first) first.insertAdjacentHTML("afterend", html); else box.insertAdjacentHTML("afterbegin", html);
     }
     // story-folders.js may paint the folder row after us -> add our chips a moment later

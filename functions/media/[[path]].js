@@ -3,6 +3,8 @@
 // kept 30 days in the browser and in the Cloudflare edge cache (before: 1 hour, every request read R2).
 const UNIQUE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
+import * as T from "../_lib/tarih-card.js"; // 2026-12-02: server-drawn "Tarihte Bugün" card
+
 export async function onRequestGet({ request, params, env, waitUntil }) {
   const key = (params.path || []).join("/");
   // 2026-11-30 (owner): "Günün Esması" cards live in /assets/esma/ (static), the story list points here
@@ -11,6 +13,19 @@ export async function onRequestGet({ request, params, env, waitUntil }) {
   // 2026-12-02 (owner): "Tarihte Bugün" cards live in /assets/tarih/ (static)
   const tarih = /^stories\/tarih\/(tarih-\d\d-\d\d\.webp)$/.exec(key);
   if (tarih && env.ASSETS) return env.ASSETS.fetch(new URL("/assets/tarih/" + tarih[1], request.url));
+  // 2026-12-02 (owner "UYGULA 1 2"): server-drawn "Tarihte Bugün" card – drawn once per content, kept in R2
+  const tc = /^stories\/tarih\/card-(\d{4}-\d{2}-\d{2})-[a-z0-9]+\.png$/.exec(key);
+  if (tc && env.BUCKET) {
+    const have = await env.BUCKET.get(key).catch(() => null);
+    if (have) return new Response(have.body, { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, immutable" } });
+    const day = T.tarihDay(tc[1], await T.loadEdits(env.DB || null, tc[1].slice(5)).catch(() => ({})));
+    if (T.cardKey(day) !== key) return Response.redirect(new URL("/media/" + T.cardKey(day), request.url).toString(), 302); // content changed meanwhile
+    const asset = async (p, mime) => ({ bytes: new Uint8Array(await (await env.ASSETS.fetch(new URL(p, request.url))).arrayBuffer()), mime });
+    const n = Math.floor(Date.parse(tc[1] + "T12:00:00Z") / 86400000) % 3 + 1;
+    const png = await T.renderTarihCard(day, { bg: await asset("/assets/tarih/bg/bg" + n + ".jpg", "image/jpeg"), logo: await asset("/assets/images/mykiez_logo.png", "image/png") });
+    await env.BUCKET.put(key, png, { httpMetadata: { contentType: "image/png" } });
+    return new Response(png, { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000, immutable" } });
+  }
   if (!env.BUCKET) return new Response("Not found", { status: 404 });
   // 2026-11-27: classified pictures (R2 classifieds/<id>-<n>.<ext>) were not served (404) – allowed now
   if (!key.startsWith("stories/") && !key.startsWith("posts/") && !key.startsWith("ads/") && !key.startsWith("classifieds/")) return new Response("Not found", { status: 404 });

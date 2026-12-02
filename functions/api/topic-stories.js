@@ -5,7 +5,7 @@
 // KEEP IN SYNC: the list below is a copy of public/topic-stories.js – change both together.
 import { json } from "../_lib/util.js";
 import { onRequestGet as eventsGet } from "./events.js";
-import "../../public/tarih-daily.js"; // 2026-12-02 (owner): globalThis.mkTarih – "Tarihte Bugün"
+import { tarihStory } from "../_lib/tarih-card.js"; // 2026-12-02 (owner "UYGULA 1 2"): server-drawn "Tarihte Bugün"
 import "../../public/esma-daily.js"; // 2026-11-30 (owner "UYGULA B"): sets globalThis.mkEsma – daily Esma card
 
 const SITE = "https://mykiezberlin.com/";
@@ -154,9 +154,9 @@ export async function onRequestGet(context) {
     maxAge = Math.max(60, Math.min(maxAge, Math.floor(endsInMs / 1000)));
   }
   // 2026-12-02 (owner "UYGULA"): "Tarihte Bugün" right after Esma
-  const tarih = globalThis.mkTarih ? globalThis.mkTarih.tarihStory(now, SITE) : null;
+  const tarih = await tarihStory(context.env, now, SITE).catch(() => null);
   if (tarih) {
-    const { endsInMs, ...story } = tarih;
+    const { endsInMs, media_key, ...story } = tarih;
     list.splice(esma ? 1 : 0, 0, { ...story, media_type: "image", approved_at: now, duration_hours: 24, topic: true });
     maxAge = Math.max(60, Math.min(maxAge, Math.floor(endsInMs / 1000)));
   }
