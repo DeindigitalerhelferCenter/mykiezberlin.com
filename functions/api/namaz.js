@@ -13,6 +13,11 @@ export async function onRequestGet({ request, env }) {
   const key = `data/namaz/berlin-${y}.json`;
   const have = env.BUCKET ? await env.BUCKET.get(key).catch(() => null) : null;
   if (have) return new Response(have.body, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=21600" } });
+  // a not yet complete year (e.g. early January) is kept 6 hours in the edge cache -> Diyanet is read at most 4× a day, not on every visit
+  const edge = typeof caches !== "undefined" ? caches.default : null;
+  const ck = new Request("https://mykiezberlin.com/api/namaz?y=" + y);
+  const hit = edge ? await edge.match(ck).catch(() => null) : null;
+  if (hit) return hit;
   const r = await fetch(SRC, { headers: { "user-agent": "Mozilla/5.0 (MyKiezBerlin prayer times)" } }).catch(() => null);
   if (!r || !r.ok) return json({ error: "source_down" }, 502);
   const t = await r.text();
@@ -24,8 +29,10 @@ export async function onRequestGet({ request, env }) {
     if (!m || m[3] !== y || !MI[m[2]] || !c.slice(2, 8).every((x) => /^\d{2}:\d{2}$/.test(x))) continue;
     gunler[`${m[3]}-${String(MI[m[2]]).padStart(2, "0")}-${m[1]}`] = [...c.slice(2, 8), c[1]];
   }
-  if (Object.keys(gunler).length < 7) return json({ error: "no_data_yet" }, 404);
+  if (Object.keys(gunler).length < 7) { const miss = json({ error: "no_data_yet" }, 404, { "cache-control": "public, max-age=21600" }); if (edge) await edge.put(ck, miss.clone()).catch(() => {}); return miss; }
   const out = JSON.stringify({ kaynak: "Diyanet İşleri Başkanlığı – namazvakitleri.diyanet.gov.tr (Berlin)", sehir: "Berlin", gunler });
   if (env.BUCKET && Object.keys(gunler).length > 300) await env.BUCKET.put(key, out, { httpMetadata: { contentType: "application/json" } }); // only a full year is kept
-  return new Response(out, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=21600" } });
+  const res = new Response(out, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=21600" } });
+  if (edge) await edge.put(ck, res.clone()).catch(() => {});
+  return res;
 }
