@@ -114,11 +114,29 @@ class MainActivity : ComponentActivity() {
             }
 
             // Text / picture shared from WhatsApp or another app opens "Story teilen" prefilled
-            LaunchedEffect(sharedPayload) {
-                sharedPayload?.let { share ->
-                    viewModel.startSharedStory(share.text, share.mediaUri, share.isVideo)
-                    sharedPayload = null
-                }
+            // 2026-12-02 (owner "UYGULA" 5): first ask – story or death notice ("Vefat ilanı" fills the İslam page form)
+            sharedPayload?.let { share ->
+                val tr = uiState.language == com.example.data.model.AppLanguage.TURKISH
+                AlertDialog(
+                    onDismissRequest = { sharedPayload = null },
+                    title = { Text(if (tr) "Ne olarak paylaşılsın?" else "Wie teilen?", fontWeight = FontWeight.Bold) },
+                    text = { Text(if (tr) "Story olarak mı, yoksa İslam sayfasında vefat ilanı olarak mı?" else "Als Story oder als Traueranzeige (Vefat ilanı) auf der İslam-Seite?") },
+                    confirmButton = {
+                        Button(onClick = {
+                            viewModel.startSharedStory(share.text, share.mediaUri, share.isVideo)
+                            sharedPayload = null
+                        }) { Text(if (tr) "📸 Story" else "📸 Story") }
+                    },
+                    dismissButton = {
+                        Button(onClick = {
+                            VefatPending.text = share.text
+                            VefatPending.image = if (share.isVideo) null else share.mediaUri
+                            com.example.ui.components.WebPageTarget.url = "https://mykiezberlin.com/islam/?app=1#vefat"
+                            sharedPayload = null
+                            viewModel.navigateTo(AppScreen.WEB_PAGE)
+                        }) { Text(if (tr) "🕊 Vefat ilanı" else "🕊 Vefat ilanı") }
+                    }
+                )
             }
 
             BatteryHintDialog(language = uiState.language)
@@ -667,6 +685,21 @@ fun MyKiezMainApp(viewModel: MyKiezViewModel) {
                     onBack = { viewModel.navigateTo(AppScreen.HOME) },
                     onTriggerAlert = { viewModel.triggerTestNotification() }
                 )
+
+                // 2026-12-02 (owner "UYGULA"): /radyo/, /islam/ … inside the app; a shared WhatsApp death notice fills the İslam page form
+                AppScreen.WEB_PAGE -> {
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    val pageUrl = remember { com.example.ui.components.WebPageTarget.url }
+                    var script by remember { mutableStateOf("") }
+                    LaunchedEffect(Unit) {
+                        val text = VefatPending.text; val img = VefatPending.image
+                        VefatPending.text = null; VefatPending.image = null
+                        if (text != null || img != null) script = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            com.example.ui.components.vefatFillScript(text, img?.let { com.example.ui.components.sharedImageBase64(ctx, it) })
+                        }
+                    }
+                    com.example.ui.screens.KiezWebScreen(url = pageUrl, onBack = { viewModel.navigateTo(AppScreen.HOME) }, pageScript = script)
+                }
 
                 AppScreen.TELEFONBUCH -> com.example.ui.components.TelefonbuchScreen(
                     language = uiState.language,
@@ -1302,4 +1335,10 @@ fun SheetGridItem(
             Text(text = label, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
         }
     }
+}
+
+/** 2026-12-02 (owner "UYGULA" 5): WhatsApp share waiting for the İslam page death-notice form (read once). */
+object VefatPending {
+    var text: String? = null
+    var image: String? = null
 }

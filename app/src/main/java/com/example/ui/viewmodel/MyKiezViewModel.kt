@@ -44,7 +44,8 @@ enum class AppScreen {
     // 2026-11-17 (owner): the web admin panel inside the app (sponsor media, statistics, ended sponsors …)
     WEB_ADMIN,
     KIEZ_BETRIEBE,
-    TELEFONBUCH // 2026-11-14: own page for the Berlin phone book (before only at the end of "Notruf")
+    TELEFONBUCH, // 2026-11-14: own page for the Berlin phone book (before only at the end of "Notruf")
+    WEB_PAGE // 2026-12-02 (owner "UYGULA"): any mykiezberlin.com page inside the app (/radyo/, /islam/ …) – url in WebPageTarget
 }
 
 data class UiState(

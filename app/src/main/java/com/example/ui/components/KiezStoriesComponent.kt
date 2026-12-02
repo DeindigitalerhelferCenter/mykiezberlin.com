@@ -797,6 +797,12 @@ fun StoryViewerDialog(
                                 Text(
                                     text = if (hasExternalSource && story.link.contains("instagram.com/")) {
                                         if (language == AppLanguage.TURKISH) "INSTAGRAM'DA İZLE" else "AUF INSTAGRAM ANSEHEN"
+                                    } else if (hasExternalSource && story.link.contains("mykiezberlin.com/islam")) { // 2026-12-02 (owner "UYGULA")
+                                        if (language == AppLanguage.TURKISH) "İSLAM SAYFASINI AÇ" else "ISLAM-SEITE ÖFFNEN"
+                                    } else if (hasExternalSource && story.link.contains("mykiezberlin.com/radyo")) {
+                                        if (language == AppLanguage.TURKISH) "RADYOYU AÇ" else "RADIO ÖFFNEN"
+                                    } else if (hasExternalSource && story.link.contains("mykiezberlin.com")) {
+                                        if (language == AppLanguage.TURKISH) "SAYFAYI AÇ" else "SEITE ÖFFNEN"
                                     } else if (hasExternalSource) {
                                         if (language == AppLanguage.TURKISH) "KAYNAĞA GİT" else "QUELLE ÖFFNEN"
                                     } else {

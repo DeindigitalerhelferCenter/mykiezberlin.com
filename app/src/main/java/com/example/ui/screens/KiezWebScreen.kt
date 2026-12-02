@@ -20,8 +20,15 @@ import androidx.compose.ui.viewinterop.AndroidView
 
 // Shows a page of the website, so the website and the app always stay identical.
 @Composable
-fun KiezWebScreen(url: String, onBack: () -> Unit, adminToken: String = "") {
+fun KiezWebScreen(url: String, onBack: () -> Unit, adminToken: String = "", pageScript: String = "") {
     var webView by remember { mutableStateOf<WebView?>(null) }
+    // 2026-12-02 (owner "UYGULA" 5): JavaScript run once after the page loaded (WhatsApp death notice -> İslam page form)
+    var loaded by remember { mutableStateOf(false) }
+    var scriptDone by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(pageScript, loaded) {
+        val v = webView
+        if (pageScript.isNotBlank() && loaded && !scriptDone && v != null) { scriptDone = true; v.evaluateJavascript(pageScript, null) }
+    }
     var pendingUpload by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
 
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -55,6 +62,7 @@ fun KiezWebScreen(url: String, onBack: () -> Unit, adminToken: String = "") {
                     override fun onPageFinished(view: WebView, pageUrl: String?) {
                         super.onPageFinished(view, pageUrl)
                         swipeRef[0]?.isRefreshing = false // 2026-11-27: end of "pull to refresh"
+                        loaded = true
                         if (adminToken.isBlank() || pageUrl?.contains("mykiezberlin.com/admin") != true) return
                         val t = org.json.JSONObject.quote(adminToken)
                         view.evaluateJavascript(
