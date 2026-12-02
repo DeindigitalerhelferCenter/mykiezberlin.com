@@ -72,3 +72,5 @@ html { background:#041a12 }
 #vefat-form .wa textarea { display:block; width:100%; margin-top:4px; padding:8px; border-radius:8px; border:1px solid rgba(212,175,55,.4); background:#03140e; color:var(--txt); font:inherit }
 #vefat-form fieldset.days { border:1px solid rgba(212,175,55,.4); border-radius:10px; padding:6px 10px; margin:8px 0; color:var(--soft); font-size:13px }
 #vefat-form fieldset.days .chk { display:inline-flex; margin:4px 12px 4px 0; color:var(--txt) }
+/* prayer-time place: location / typed city */
+#namaz .yer { margin:4px 0 8px } #namaz #yer-form { margin-top:8px } #namaz #yer-list .more { margin:3px 3px 0 0 }

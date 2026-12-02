@@ -8,10 +8,18 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function $(id) { return document.getElementById(id); }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-  // Berlin date/time parts (the times are Berlin local time)
+  // 2026-12-02 (owner "UYGULA"): the place of the prayer times – Berlin (Diyanet table) or the user's location / a typed city
+  // (computed, see calc()). Saved on this device: localStorage mk_namaz_yer = {name, lat, lon, tz}.
+  var PLACE = null;
+  try { PLACE = JSON.parse(store("mk_namaz_yer") || "null"); } catch (e) { PLACE = null; }
+  function distKm(a, b) { var r = Math.PI / 180, x = Math.sin((b[0] - a[0]) * r / 2), y = Math.sin((b[1] - a[1]) * r / 2); return 12742 * Math.asin(Math.sqrt(x * x + Math.cos(a[0] * r) * Math.cos(b[0] * r) * y * y)); }
+  function isBerlin() { return !PLACE || distKm([PLACE.lat, PLACE.lon], [52.52, 13.405]) < 30; }
+  function TZ() { return PLACE && PLACE.tz ? PLACE.tz : "Europe/Berlin"; }
+  function placeName() { return PLACE && !isBerlin() ? PLACE.name : "Berlin"; }
+  // local date/time parts at the place (still named "berlin" – it follows the chosen place)
   function berlin(ms) {
     var p = {};
-    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" })
+    new Intl.DateTimeFormat("en-GB", { timeZone: TZ(), year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" })
       .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
     return { iso: p.year + "-" + p.month + "-" + p.day, sec: Number(p.hour) * 3600 + Number(p.minute) * 60 + Number(p.second) };
   }
@@ -24,7 +32,40 @@
       .catch(function () { return { gunler: {} }; });
     return years[y];
   }
-  function day(iso) { return year(iso.slice(0, 4)).then(function (j) { return j.gunler[iso] || null; }); }
+  function dayBerlin(iso) { return year(iso.slice(0, 4)).then(function (j) { return j.gunler[iso] || null; }); }
+  function day(iso) {
+    if (isBerlin()) return dayBerlin(iso);
+    // outside Berlin: computed times + the Hijri date of the Berlin table (same date in Europe)
+    return dayBerlin(iso).then(function (b) { var t = calc(iso, PLACE.lat, PLACE.lon, TZ()); t.push(b ? b[6] : ""); return t; },
+      function () { var t = calc(iso, PLACE.lat, PLACE.lon, TZ()); t.push(""); return t; });
+  }
+  // 2026-12-02: Diyanet-like calculation. Checked against the Diyanet Berlin table 2026 (365 days):
+  // Güneş/Öğle/İkindi/Akşam ±2 min, İmsak ±6, Yatsı ±5 (high-latitude summer nights: twilight limited to a part of the night).
+  function calc(iso, lat, lng, tz) {
+    var d2r = Math.PI / 180, r2d = 180 / Math.PI, y = +iso.slice(0, 4), m = +iso.slice(5, 7), d = +iso.slice(8, 10);
+    var off = (function () {
+      var p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hourCycle: "h23", day: "2-digit" }).formatToParts(new Date(Date.UTC(y, m - 1, d, 12))).forEach(function (x) { p[x.type] = x.value; });
+      var h = Number(p.hour) - 12, dd = Number(p.day) - d; return h + (dd > 0 ? 24 : dd < 0 ? -24 : 0);
+    })();
+    var jd = Date.UTC(y, m - 1, d) / 86400000 + 2440587.5 - lng / 360 + 0.5, D = jd - 2451545.0;
+    var g = (357.529 + 0.98560028 * D) % 360, q = (280.459 + 0.98564736 * D) % 360, L = (q + 1.915 * Math.sin(g * d2r) + 0.020 * Math.sin(2 * g * d2r)) % 360, e = 23.439 - 0.00000036 * D;
+    var RA = Math.atan2(Math.cos(e * d2r) * Math.sin(L * d2r), Math.cos(L * d2r)) * r2d / 15, decl = Math.asin(Math.sin(e * d2r) * Math.sin(L * d2r)) * r2d;
+    var EqT = q / 15 - ((RA + 24) % 24); EqT = ((EqT + 12) % 24 + 24) % 24 - 12;
+    var noon = 12 - EqT - lng / 15 + off;
+    function ha(a) { var v = (-Math.sin(a * d2r) - Math.sin(decl * d2r) * Math.sin(lat * d2r)) / (Math.cos(decl * d2r) * Math.cos(lat * d2r)); return v > 1 || v < -1 ? NaN : Math.acos(v) * r2d / 15; }
+    var sr = noon - ha(0.833), ss = noon + ha(0.833), night = 24 - (ss - sr);
+    // Diyanet: Türkiye 18° / 17° (checked: İstanbul), Europe 18° / 16° (checked: Berlin table)
+    var inTR = lat > 35.8 && lat < 42.2 && lng > 25.6 && lng < 44.9;
+    var fajr = noon - ha(18), isha = noon + ha(inTR ? 17 : 16);
+    var high = Math.abs(lat) > 45; // the night-part limit only for high latitudes (Türkiye: pure angles)
+    if (isNaN(fajr) || (high && fajr < sr - 0.2225 * night)) fajr = sr - 0.2225 * night;
+    if (isNaN(isha) || (high && isha > ss + 0.2025 * night)) isha = ss + 0.2025 * night;
+    var asr = noon + ha(-Math.atan(1 / (1 + Math.tan(Math.abs(lat - decl) * d2r))) * r2d);
+    return [fajr, sr - 7 / 60, noon + 5 / 60, asr + 4 / 60, ss + 7 / 60, isha].map(function (h) {
+      var mm = Math.round((((h % 24) + 24) % 24) * 60); return String(Math.floor(mm / 60) % 24).padStart(2, "0") + ":" + String(mm % 60).padStart(2, "0");
+    });
+  }
+  window.mkNamazCalc = calc; // for checking
   var sec = function (hm) { var a = hm.split(":"); return Number(a[0]) * 3600 + Number(a[1]) * 60; };
   var fmt = function (s) { var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return (h ? h + " sa " : "") + m + " dk"; };
 
@@ -44,7 +85,7 @@
     // reminder (page open): when a time comes in
     var cur = next === -1 ? 5 : next - 1;
     var key = t.iso + "-" + cur;
-    if (cur >= 0 && lastNext && lastNext !== key && store("mk_ezan") === "1" && cur !== 1) notify(NAMES[cur] + " vakti girdi", "Berlin · " + t.v[cur]);
+    if (cur >= 0 && lastNext && lastNext !== key && store("mk_ezan") === "1" && cur !== 1) notify(NAMES[cur] + " vakti girdi", placeName() + " · " + t.v[cur]);
     lastNext = key;
   }
   function notify(title, body) {
@@ -58,7 +99,12 @@
       if (!ds[0]) { $("namaz").innerHTML = '<p class="st">Bugünün vakitleri şu an yüklenemedi.</p>'; return; }
       today = { iso: iso, v: ds[0] }; tomorrow = ds[1] ? { v: ds[1] } : null;
       var on = store("mk_ezan") === "1";
-      $("namaz").innerHTML = '<div class="box"><div class="kick">Berlin · ' + esc(ds[0][6]) + '</div><div class="vakit">' +
+      var calcd = !isBerlin();
+      $("namaz").innerHTML = '<div class="box"><div class="kick">' + esc(placeName()) + (ds[0][6] ? " · " + esc(ds[0][6]) : "") + "</div>" +
+        '<div class="yer"><button type="button" class="more" id="yer-gps">📍 Konumuma göre</button> <button type="button" class="more" id="yer-yaz">✏️ Şehir yaz</button>' +
+        (PLACE ? ' <button type="button" class="more" id="yer-berlin">↺ Berlin (Diyanet)</button>' : "") +
+        '<div id="yer-form" hidden><input id="yer-q" class="q" placeholder="Şehir adı (ör. Hamburg, Köln, Konya)" maxlength="60"><div id="yer-list"></div></div><span id="yer-st" class="st"></span></div>' +
+        '<div class="vakit">' +
         NAMES.map(function (n, i) { return '<div class="vk"><small>' + n + "</small><b>" + esc(ds[0][i]) + "</b></div>"; }).join("") +
         '</div><p id="namaz-left" class="left"></p>' +
         '<button type="button" class="more" id="ezan-btn">' + (on ? "🔔 Vakit hatırlatıcı açık" : "🔕 Vakit girince haber ver") + "</button> " +
@@ -66,7 +112,9 @@
         '<table class="cal" id="hafta" hidden>' + ds.map(function (d, k) {
           return d ? "<tr><td><b>" + esc(new Date(list[k] + "T12:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "short", weekday: "short", timeZone: "UTC" })) + "</b></td><td>" + d.slice(0, 6).map(esc).join(" · ") + "</td></tr>" : "";
         }).join("") + '</table><p class="st">Hatırlatıcı sadece bu sayfa açıkken çalışır. Cuma namazı öğle vaktinde kılınır; cemaat saatini camiye sorun.</p>' +
-        '<div class="src">Kaynak: <a href="https://namazvakitleri.diyanet.gov.tr/tr-TR/11002/berlin-icin-namaz-vakti" target="_blank" rel="noopener">Diyanet İşleri Başkanlığı – Berlin namaz vakitleri</a></div></div>';
+        (calcd ? '<div class="src">Vakitler hesaplandı (Diyanet yöntemine yakın, yaklaşık ±5 dk). Kesin vakit için bölgenizdeki camiye veya <a href="https://namazvakitleri.diyanet.gov.tr/" target="_blank" rel="noopener">Diyanet</a> sayfasına bakın.</div></div>'
+          : '<div class="src">Kaynak: <a href="https://namazvakitleri.diyanet.gov.tr/tr-TR/11002/berlin-icin-namaz-vakti" target="_blank" rel="noopener">Diyanet İşleri Başkanlığı – Berlin namaz vakitleri</a></div></div>');
+      bindPlace();
       $("hafta-btn").onclick = function () { $("hafta").hidden = !$("hafta").hidden; };
       $("ezan-btn").onclick = function () {
         var nowOn = store("mk_ezan") !== "1";
@@ -76,6 +124,40 @@
       };
       tick();
     });
+  }
+  // place buttons: location (device time zone) / typed city (Open-Meteo geocoding: only the typed name is sent) / back to Berlin
+  function setPlace(p) {
+    PLACE = p;
+    try { if (p) localStorage.setItem("mk_namaz_yer", JSON.stringify(p)); else localStorage.removeItem("mk_namaz_yer"); } catch (e) {}
+    lastNext = ""; load();
+    if (typeof window.mkQiblaFor === "function") window.mkQiblaFor(p ? [p.lat, p.lon] : BERLIN);
+  }
+  function bindPlace() {
+    var st = $("yer-st");
+    $("yer-gps").onclick = function () {
+      if (!navigator.geolocation) { st.textContent = " Konum desteklenmiyor."; return; }
+      st.textContent = " Konum alınıyor…";
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        var la = pos.coords.latitude, lo = pos.coords.longitude, tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Berlin";
+        setPlace({ name: "Konumum (" + la.toFixed(2) + ", " + lo.toFixed(2) + ")", lat: la, lon: lo, tz: tz });
+      }, function () { st.textContent = " Konum izni verilmedi – şehri elle yazabilirsiniz."; }, { timeout: 15000, maximumAge: 600000 });
+    };
+    $("yer-yaz").onclick = function () { $("yer-form").hidden = !$("yer-form").hidden; if (!$("yer-form").hidden) $("yer-q").focus(); };
+    if ($("yer-berlin")) $("yer-berlin").onclick = function () { setPlace(null); };
+    var tmr = null;
+    $("yer-q").oninput = function () {
+      var q = this.value.trim(); clearTimeout(tmr);
+      if (q.length < 2) { $("yer-list").innerHTML = ""; return; }
+      tmr = setTimeout(function () {
+        fetch("https://geocoding-api.open-meteo.com/v1/search?count=6&language=tr&format=json&name=" + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (j) {
+          var res = (j && j.results) || [];
+          $("yer-list").innerHTML = res.length ? res.map(function (x, i) { return '<button type="button" class="more" data-i="' + i + '">' + esc(x.name + (x.admin1 ? ", " + x.admin1 : "") + (x.country ? " · " + x.country : "")) + "</button>"; }).join(" ") : '<span class="st">Bulunamadı.</span>';
+          Array.prototype.forEach.call($("yer-list").querySelectorAll("button[data-i]"), function (b) {
+            b.onclick = function () { var x = res[Number(b.getAttribute("data-i"))]; setPlace({ name: x.name + (x.country_code ? " (" + x.country_code + ")" : ""), lat: x.latitude, lon: x.longitude, tz: x.timezone || "Europe/Berlin" }); };
+          });
+        }).catch(function () { $("yer-list").innerHTML = '<span class="st">Şehir araması şu an çalışmıyor.</span>'; });
+      }, 350);
+    };
   }
   load();
   setInterval(tick, 20000);
@@ -171,6 +253,9 @@
         function () { setMsg("Konum izni verilmedi – Berlin için " + Math.round(bearing(BERLIN, KAABA)) + "° kullanılıyor.", true); }, { enableHighAccuracy: true, timeout: 10000 });
     };
   };
+  // 2026-12-02: qibla for the chosen prayer-time place (location / typed city)
+  window.mkQiblaFor = function (pt) { qibla = bearing(pt, KAABA); paintQ(); };
+  if (PLACE && !isBerlin()) qibla = bearing([PLACE.lat, PLACE.lon], KAABA);
   if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", function () { sx = sy = null; });
   window.addEventListener("orientationchange", function () { sx = sy = null; });
   paintQ();
