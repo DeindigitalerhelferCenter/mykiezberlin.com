@@ -7,7 +7,7 @@
   var HOUR = 7;
   var MON = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
   // 2026-12-02 (owner): ONE-TIME example on 02.12.2026 (that day has no entry) – shows the 26 Ağustos card, marked "örnek"
-  var PREVIEW = { "2026-12-02": "08-26" };
+  var PREVIEW = {}; // 2026-12-02 (owner): the "26 Ağustos" example was wrong – today is 2 Aralık, real entries now
 
   function berlinParts(ms) {
     var p = {};
