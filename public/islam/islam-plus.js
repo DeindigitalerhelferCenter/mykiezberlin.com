@@ -62,3 +62,22 @@
     });
   }
 })();
+// 2026-12-03 (owner): death notices are NEVER asked in a pop-up. Only when the user scrolls to the "Vefat ilanları" window,
+// a small pill in its title grows ("Vefat ilanı ver"); a tap opens the window and the form.
+(function () {
+  "use strict";
+  var h = document.getElementById("vefat-h"); if (!h) return;
+  var css = document.createElement("style");
+  css.textContent = "#vefat-h .vf-pill{margin-left:8px;font-size:12px;font-weight:700;background:#f0d682;color:#2b2200;border-radius:999px;padding:3px 0;max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .5s ease,padding .5s ease,opacity .4s ease}" +
+    "#vefat-h.vf-grow .vf-pill{max-width:180px;padding:3px 10px;opacity:1}@media (prefers-reduced-motion: reduce){#vefat-h .vf-pill{transition:none}}";
+  document.head.appendChild(css);
+  var pill = document.createElement("span"); pill.className = "vf-pill"; pill.textContent = "🕊 Vefat ilanı ver ▸";
+  var chev = h.querySelector(".chev"); h.insertBefore(pill, chev || null);
+  pill.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var sec = h.closest(".sec"); if (sec && !sec.classList.contains("open")) { sec.classList.add("open"); h.setAttribute("aria-expanded", "true"); }
+    setTimeout(function () { var f = document.getElementById("vefat-form"); if (f) { f.hidden = false; f.scrollIntoView({ behavior: "smooth", block: "start" }); } }, 80);
+  });
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { en.forEach(function (x) { h.classList.toggle("vf-grow", x.intersectionRatio > 0.9); }); }, { threshold: [0, 0.9, 1] }).observe(h);
+  else h.classList.add("vf-grow");
+})();
