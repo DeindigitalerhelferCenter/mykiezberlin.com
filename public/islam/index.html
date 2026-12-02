@@ -55,6 +55,13 @@
   table.cal td { border-top:1px solid rgba(212,175,55,.2); padding:8px 4px; vertical-align:top }
   table.cal tr.now td { color:var(--gold2) }
   table.cal small { color:var(--soft) }
+  /* 2026-12-02 (owner "UYGULA" 4): death notices – black frame */
+  .box.vefat { background:#0b0b0b; border:3px solid #e6e6e6; outline:2px solid #555; outline-offset:-9px }
+  .taziye { border-top:1px solid #555; margin-top:10px; padding-top:10px; text-align:center; color:#e6e6e6 }
+  #vefat-form label { display:block; font-size:13px; color:var(--soft); margin:8px 0 }
+  #vefat-form input:not([type=checkbox]), #vefat-form textarea { display:block; width:100%; margin-top:3px; padding:8px; border-radius:8px; border:1px solid rgba(212,175,55,.4); background:#03140e; color:var(--txt); font:inherit }
+  #vefat-form .chk { display:flex; gap:8px; align-items:flex-start }
+  #vefat-form .send { background:var(--gold); color:#1b2a1f; border:0; border-radius:999px; padding:10px 22px; font-weight:700; cursor:pointer; font:inherit; margin-top:8px }
 </style>
 </head>
 <body>
@@ -64,7 +71,7 @@
   <p>My Kiez Berlin · İslam penceresi</p>
   <div id="today">…</div>
 </header>
-<nav class="chips"><a href="#esma-h">✨ Esma</a><a href="#gunun-h">📖 Ayet · Hadis · Dua</a><a href="#tarih-h">📜 Tarihte Bugün</a><a href="#takvim-h">🗓 Dini takvim</a><a href="#radyo">🎧 Radyolar</a></nav>
+<nav class="chips"><a href="#esma-h">✨ Esma</a><a href="#gunun-h">📖 Ayet · Hadis · Dua</a><a href="#tarih-h">📜 Tarihte Bugün</a><a href="#takvim-h">🗓 Dini takvim</a><a href="#vefat">🕊 Vefat ilanları</a><a href="#radyo">🎧 Radyolar</a></nav>
 <main>
   <h2 id="mubarek-h" hidden>🌙 Mübarek gün</h2>
   <div id="mubarek" hidden></div>
@@ -76,6 +83,8 @@
   <div id="tarih"></div>
   <h2 id="takvim-h">🗓 Dini takvim (Diyanet)</h2>
   <div id="takvim"></div>
+  <h2 id="vefat-h">🕊 Vefat ilanları</h2>
+  <div id="vefat"></div>
   <h2 id="radyo">🎧 Dinle – Dini radyolar (canlı)</h2>
   <div id="list"></div>
   <p class="st">Yayınlar radyoların kendi canlı yayın adreslerinden gelir. Bir radyo çalmazsa, o radyonun yayını o an kapalı olabilir.</p>
@@ -85,6 +94,7 @@
 <script src="radyolar.js?v=1"></script>
 <script src="/esma-daily.js?v=5"></script>
 <script src="islam-page.js?v=2"></script>
+<script src="vefat.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <script>
 (function () {

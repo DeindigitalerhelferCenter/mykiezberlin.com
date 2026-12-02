@@ -1,4 +1,5 @@
 // Shared Kiez stories: public list and moderated submissions.
+import { vefatStories } from "../_lib/vefat.js"; // 2026-12-02 (owner "UYGULA" 4): approved death notices, 3 days
 import { gunStory } from "../_lib/islam-daily.js"; // 2026-12-02 (owner "UYGULA" 2): Günün Ayeti · Hadisi · Duası
 import { mubarekStories } from "../_lib/mubarek-card.js"; // 2026-12-02 (owner "UYGULA"): own card per religious day
 import { tarihStory } from "../_lib/tarih-card.js"; // 2026-12-02 (owner "UYGULA 1 2"): server-drawn "Tarihte Bugün" (Hijri + Diyanet + admin changes)
@@ -112,10 +113,13 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const mb = await mubarekStories(env, now, "").catch(() => []);
   out.splice(e ? 1 : 0, 0, ...mb.map((m) => ({ id: m.id, headline: m.headline, subtext: m.subtext, kiez: m.kiez, kind: m.kind, author: m.author, media_key: m.media_key, media_type: "image",
     duration_hours: 24, approved_at: now - (24 * 3600000 - m.endsInMs), link: m.link || "", media: [{ key: m.media_key, type: "image", caption: "", overlay: null }], deal: null, cats: m.cats })));
+  // 2026-12-02 (owner "UYGULA" step 4): approved death notices (black-framed card) right after the İslam cards
+  const vf = await vefatStories(database, now).catch(() => []);
   // 2026-12-02 (owner "UYGULA" step 2): "Günün Ayeti · Hadisi · Duası" – one story, 3 pictures, after the religious-day card
   const g = await gunStory(env, now, request.url).catch(() => null);
   if (g) out.splice((e ? 1 : 0) + mb.length, 0, { id: g.id, headline: g.headline, subtext: g.subtext, kiez: g.kiez, kind: g.kind, author: g.author, media_key: g.media_key, media_type: "image",
     duration_hours: 24, approved_at: now - (24 * 3600000 - g.endsInMs), link: g.link, media: g.keys.map((key) => ({ key, type: "image", caption: "", overlay: null })), deal: null, cats: g.cats });
+  if (vf.length) { let at = 0; while (at < out.length && /^(esma|tarih)_/.test(String(out[at].id))) at++; out.splice(at, 0, ...vf); }
   return json({ stories: out });
 }
 
