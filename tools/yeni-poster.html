@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- 2026-12-02 (owner "UYGULA" 7): poster maker for "Yeni eklenenler" (1080x1920). Open as file:///…/tools/yeni-poster.html#radyo
+     in Chrome; tools/yeni-posters.mjs screenshots every key from public/yeni-data.js into public/assets/yeni/<key>.webp.
+     Each key has its own colours + drawing (THEMES). New key without theme -> uses "default". -->
+<html lang="tr"><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif}
+  #p{position:relative;width:1080px;height:1920px;color:#fff;overflow:hidden}
+  .bg{position:absolute;inset:0}
+  .top{position:absolute;top:70px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:22px}
+  .top img{width:110px;height:110px;border-radius:50%;background:#faf6e8;padding:8px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  .pill{font-weight:900;font-size:40px;letter-spacing:.08em;padding:14px 30px;border-radius:999px;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.55);backdrop-filter:blur(4px)}
+  .pill b{color:var(--acc)}
+  .art{position:absolute;top:230px;left:0;right:0;height:700px;display:flex;align-items:center;justify-content:center}
+  .art svg{position:absolute;inset:0;width:100%;height:100%}
+  .emo{position:relative;font-size:250px;line-height:1;width:420px;height:420px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.45),rgba(255,255,255,.08) 60%);border:6px solid var(--acc);box-shadow:0 0 0 18px rgba(255,255,255,.08),0 0 90px var(--glow)}
+  .txt{position:absolute;top:960px;left:80px;right:80px;text-align:center}
+  h1{margin:0;font-size:96px;line-height:1.04;font-weight:900;text-shadow:0 6px 24px rgba(0,0,0,.35)}
+  .sub{margin:26px 0 0;font-size:44px;line-height:1.25;color:var(--acc);font-weight:700}
+  ul{list-style:none;margin:54px 0 0;padding:0;display:flex;flex-direction:column;gap:20px;text-align:left}
+  li{font-size:40px;line-height:1.25;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.22);border-radius:26px;padding:22px 28px 22px 92px;position:relative}
+  li::before{content:"✓";position:absolute;left:26px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;background:var(--acc);color:var(--dark);font-weight:900;font-size:32px;display:flex;align-items:center;justify-content:center}
+  .cta{position:absolute;bottom:110px;left:110px;right:110px;text-align:center;font-size:46px;font-weight:900;color:var(--dark);background:var(--acc);border-radius:999px;padding:30px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+  .foot{position:absolute;bottom:50px;left:0;right:0;text-align:center;font-size:30px;opacity:.85}
+</style></head>
+<body><div id="p"></div>
+<script src="../public/yeni-data.js"></script>
+<script>
+var THEMES = {
+  radyo:   { a: "#ff3d6e", b: "#5b12c9", acc: "#ffe14d", dark: "#2a0a3d", art: "waves" },
+  namaz:   { a: "#0f9b6c", b: "#04281c", acc: "#f0d682", dark: "#04281c", art: "crescent" },
+  kible:   { a: "#1e88e5", b: "#0b1f44", acc: "#ffd54f", dark: "#0b1f44", art: "compass" },
+  camiler: { a: "#00a19a", b: "#06363a", acc: "#b9f6ca", dark: "#06363a", art: "skyline" },
+  vefat:   { a: "#3a3f44", b: "#050505", acc: "#e8e8e8", dark: "#111", art: "doves" },
+  takvim:  { a: "#d81b60", b: "#3d0a25", acc: "#ffd1e8", dark: "#3d0a25", art: "calendar" },
+  gunun:   { a: "#f39c12", b: "#5a2a00", acc: "#fff3c4", dark: "#4a2300", art: "rays" },
+  esma:    { a: "#7b2ff7", b: "#170838", acc: "#ffd700", dark: "#170838", art: "sparkle" },
+  tarih:   { a: "#b85c38", b: "#2e170d", acc: "#ffe0b2", dark: "#2e170d", art: "scroll" },
+  "default": { a: "#0f9b6c", b: "#062218", acc: "#f0d682", dark: "#062218", art: "sparkle" }
+};
+function rnd(s) { return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+function art(kind, t) {
+  var r = rnd(kind.length * 977 + 13), s = "", A = t.acc, i;
+  if (kind === "waves") { for (i = 1; i <= 7; i++) s += '<circle cx="540" cy="350" r="' + (210 + i * 52) + '" fill="none" stroke="' + A + '" stroke-opacity="' + (0.5 - i * 0.06) + '" stroke-width="10" stroke-dasharray="' + (i % 2 ? "60 26" : "none") + '"/>';
+    for (i = 0; i < 26; i++) { var h = 40 + r() * 170; s += '<rect x="' + (40 + i * 40) + '" y="' + (690 - h) + '" width="24" height="' + h + '" rx="12" fill="#fff" fill-opacity=".16"/>'; } }
+  if (kind === "crescent") { s += '<circle cx="820" cy="140" r="110" fill="' + A + '"/><circle cx="865" cy="110" r="100" fill="' + t.a + '"/>';
+    for (i = 0; i < 40; i++) s += star(r() * 1080, r() * 680, 4 + r() * 10, A, 0.3 + r() * 0.6); }
+  if (kind === "compass") { for (i = 0; i < 4; i++) s += '<circle cx="540" cy="350" r="' + (240 + i * 70) + '" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="4"/>';
+    for (i = 0; i < 72; i++) { var an = i * 5 * Math.PI / 180, r1 = 480, r2 = i % 9 === 0 ? 430 : 455; s += '<line x1="' + (540 + r1 * Math.sin(an)) + '" y1="' + (350 - r1 * Math.cos(an)) + '" x2="' + (540 + r2 * Math.sin(an)) + '" y2="' + (350 - r2 * Math.cos(an)) + '" stroke="' + A + '" stroke-width="' + (i % 9 === 0 ? 8 : 3) + '"/>'; }
+    s += '<path d="M540 -70 L575 350 L540 320 L505 350 Z" fill="' + A + '" opacity=".55" transform="rotate(137 540 350)"/>'; }
+  if (kind === "skyline") { s += '<g fill="#fff" fill-opacity=".14"><rect x="80" y="420" width="30" height="300"/><path d="M80 420 L95 340 L110 420Z"/><rect x="970" y="420" width="30" height="300"/><path d="M970 420 L985 340 L1000 420Z"/>' +
+      '<path d="M300 720 V560 A240 240 0 0 1 780 560 V720Z"/><path d="M150 720 V610 A110 110 0 0 1 370 610 V720Z"/><path d="M710 720 V610 A110 110 0 0 1 930 610 V720Z"/></g>';
+    for (i = 0; i < 25; i++) s += star(r() * 1080, r() * 300, 3 + r() * 7, A, 0.5); }
+  if (kind === "doves") { for (i = 0; i < 9; i++) s += '<circle cx="' + (r() * 1080) + '" cy="' + (r() * 700) + '" r="' + (40 + r() * 120) + '" fill="#fff" fill-opacity="' + (0.03 + r() * 0.05) + '"/>';
+    s += '<path d="M120 640 Q540 520 960 640" stroke="#fff" stroke-opacity=".25" stroke-width="4" fill="none"/>'; }
+  if (kind === "calendar") { for (i = 0; i < 35; i++) { var x = 110 + (i % 7) * 125, y = 60 + Math.floor(i / 7) * 125; s += '<rect x="' + x + '" y="' + y + '" width="105" height="105" rx="18" fill="' + (i === 23 ? A : "#fff") + '" fill-opacity="' + (i === 23 ? 0.9 : 0.1) + '"/>'; } }
+  if (kind === "rays") { for (i = 0; i < 24; i++) s += '<path d="M540 350 L' + (540 + 900 * Math.cos(i * Math.PI / 12)) + " " + (350 + 900 * Math.sin(i * Math.PI / 12)) + " L" + (540 + 900 * Math.cos(i * Math.PI / 12 + 0.12)) + " " + (350 + 900 * Math.sin(i * Math.PI / 12 + 0.12)) + 'Z" fill="' + A + '" fill-opacity=".14"/>'; }
+  if (kind === "sparkle") { for (i = 0; i < 60; i++) s += star(r() * 1080, r() * 700, 4 + r() * 16, i % 3 ? A : "#fff", 0.35 + r() * 0.6); }
+  if (kind === "scroll") { for (i = 0; i < 12; i++) s += '<line x1="140" y1="' + (90 + i * 50) + '" x2="' + (940 - r() * 260) + '" y2="' + (90 + i * 50) + '" stroke="' + A + '" stroke-opacity=".22" stroke-width="10" stroke-linecap="round"/>'; }
+  return '<svg viewBox="0 0 1080 700" preserveAspectRatio="xMidYMid slice">' + s + "</svg>";
+}
+function star(x, y, r, c, o) { var p = [], i; for (i = 0; i < 8; i++) { var rr = i % 2 ? r * 0.38 : r, a = i * Math.PI / 4; p.push((x + rr * Math.sin(a)).toFixed(1) + "," + (y - rr * Math.cos(a)).toFixed(1)); } return '<polygon points="' + p.join(" ") + '" fill="' + c + '" fill-opacity="' + o.toFixed(2) + '"/>'; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function draw(key) {
+  var it = (window.mkYeni.ITEMS || []).filter(function (x) { return x.key === key; })[0]; if (!it) return "no item";
+  var t = THEMES[key] || THEMES["default"], p = document.getElementById("p");
+  p.style.setProperty("--acc", t.acc); p.style.setProperty("--dark", t.dark); p.style.setProperty("--glow", t.acc + "99");
+  p.innerHTML = '<div class="bg" style="background:radial-gradient(1200px 900px at 20% 10%,' + t.a + ',transparent 70%),radial-gradient(1000px 900px at 90% 90%,' + t.a + '55,transparent 70%),linear-gradient(160deg,' + t.a + ' 0%,' + t.b + ' 75%)"></div>' +
+    '<div class="top"><img src="../public/assets/images/mykiez_logo.png" alt=""><div class="pill"><b>YENİ</b> · My Kiez Berlin</div></div>' +
+    '<div class="art">' + art(t.art, t) + '<div class="emo">' + it.emoji + "</div></div>" +
+    '<div class="txt"><h1>' + esc(it.title) + '</h1><p class="sub">' + esc(it.sub) + "</p><ul>" + it.points.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" +
+    '<div class="cta">👉 ' + esc(it.cta) + '</div><div class="foot">Her gün yeni bir şey keşfedin · mykiezberlin.com</div>';
+  return "ok";
+}
+draw(location.hash.slice(1) || "radyo");
+window.addEventListener("hashchange", function () { draw(location.hash.slice(1)); });
+</script></body></html>

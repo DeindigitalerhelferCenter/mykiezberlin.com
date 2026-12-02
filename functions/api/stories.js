@@ -2,7 +2,8 @@
 import { vefatStories } from "../_lib/vefat.js"; // 2026-12-02 (owner "UYGULA" 4): approved death notices, 3 days
 import { gunStory } from "../_lib/islam-daily.js"; // 2026-12-02 (owner "UYGULA" 2): Günün Ayeti · Hadisi · Duası
 import { mubarekStories } from "../_lib/mubarek-card.js"; // 2026-12-02 (owner "UYGULA"): own card per religious day
-import { tarihStory } from "../_lib/tarih-card.js"; // 2026-12-02 (owner "UYGULA 1 2"): server-drawn "Tarihte Bugün" (Hijri + Diyanet + admin changes)
+import { tarihIsoNow, tarihStory } from "../_lib/tarih-card.js"; // 2026-12-02 (owner "UYGULA 1 2"): server-drawn "Tarihte Bugün" (Hijri + Diyanet + admin changes)
+import "../../public/yeni-data.js"; // 2026-12-02 (owner "UYGULA" 7): globalThis.mkYeni – daily "Yeni eklenenler" poster
 import "../../public/esma-daily.js"; // 2026-11-30 (owner): globalThis.mkEsma – "Günün Esması" first in the list (web + app)
 import { safeLink } from "../_lib/blocklist.js";
 import { telegramSweep } from "../_lib/telegram.js";
@@ -120,6 +121,18 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (g) out.splice((e ? 1 : 0) + mb.length, 0, { id: g.id, headline: g.headline, subtext: g.subtext, kiez: g.kiez, kind: g.kind, author: g.author, media_key: g.media_key, media_type: "image",
     duration_hours: 24, approved_at: now - (24 * 3600000 - g.endsInMs), link: g.link, media: g.keys.map((key) => ({ key, type: "image", caption: "", overlay: null })), deal: null, cats: g.cats });
   if (vf.length) { let at = 0; while (at < out.length && /^(esma|tarih)_/.test(String(out[at].id))) at++; out.splice(at, 0, ...vf); }
+  // 2026-12-02 (owner "UYGULA" 7): one "Yeni eklenenler" poster per day (07:00 Berlin, 24 h), after the daily İslam / death notice cards.
+  // Picture: /media/stories/yeni/<key>.webp -> functions/media serves /assets/yeni/ (static, drawn on the PC – no server CPU).
+  try {
+    const cur = tarihIsoNow(now), y = globalThis.mkYeni && globalThis.mkYeni.posterOf(cur.iso);
+    if (y) {
+      const key = "stories/yeni/" + y.key + ".webp";
+      let at = 0; while (at < out.length && /^(esma|tarih|vefat)_/.test(String(out[at].id))) at++;
+      out.splice(at, 0, { id: "yeni_" + cur.iso, headline: "Yeni: " + y.title, subtext: y.sub + " · " + y.points.join(" · "), kiez: "My Kiez Berlin", kind: "info", author: "My Kiez Berlin",
+        media_key: key, media_type: "image", duration_hours: 24, approved_at: now - (24 * 3600000 - cur.endsInMs), link: "https://mykiezberlin.com" + y.link,
+        media: [{ key, type: "image", caption: "", overlay: null }], deal: null, cats: y.cats || [] });
+    }
+  } catch (x) { /* poster is optional */ }
   return json({ stories: out });
 }
 

@@ -8,11 +8,13 @@
   var me = document.currentScript;
   var SEL = (me && me.getAttribute("data-sel")) || ".box,.r";
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // data-lift="0": no lift of the focused window (home page: a transform would move fixed pop-ups inside a card)
+  var lift = !(me && me.getAttribute("data-lift") === "0");
   var css = document.createElement("style");
   css.textContent =
-    ".pk{transition:transform .5s cubic-bezier(.2,.9,.25,1.15),opacity .45s ease,box-shadow .3s ease,outline-color .3s ease;will-change:transform}" +
+    ".pk{transition:transform .5s cubic-bezier(.2,.9,.25,1.15),opacity .45s ease,box-shadow .3s ease,outline-color .3s ease}" +
     (reduce ? "" : ".pk.pk-out{opacity:0;transform:translateY(34px) scale(.985)}") +
-    ".pk.pk-focus{box-shadow:0 0 0 2px #f0d682,0 0 26px rgba(240,214,130,.55)!important;" + (reduce ? "" : "transform:translateY(-4px);") + "}" +
+    ".pk.pk-focus{box-shadow:0 0 0 2px #f0d682,0 0 26px rgba(240,214,130,.55)!important;" + (reduce || !lift ? "" : "transform:translateY(-4px);") + "}" +
     ".pk.pk-pin{box-shadow:0 0 0 3px #ffd84d,0 0 32px rgba(255,216,77,.75)!important;background-image:linear-gradient(rgba(255,216,77,.13),rgba(255,216,77,.13))!important}";
   document.head.appendChild(css);
   var els = [], seen = new WeakSet(), io = null, batch = 0, batchT = null;
