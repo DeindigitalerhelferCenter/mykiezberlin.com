@@ -136,7 +136,9 @@ async function editStory(id) {
   const headline = prompt("Yeni başlık:");
   if (!headline) return;
   const subtext = prompt("Yeni açıklama:") || "";
-  const res = await adminRequest("POST", { type: "story", id, action: "edit", headline, subtext });
+  // 2026-12-02 (owner "UYGULA"): the picture is drawn again with the corrected text (our background) – Cancel = keep the picture
+  const redraw = confirm("🖼 Resim yeni metinle yeniden çizilsin mi? (Yazılı kartlar için TAMAM – gerçek fotoğrafı korumak için İPTAL.)");
+  const res = await adminRequest("POST", { type: "story", id, action: "edit", headline, subtext, redraw });
   // 2026-11-23 (owner "UYGULA 10"): news picture drawn again with the new text -> say what happened
   try {
     const j = await res.json();

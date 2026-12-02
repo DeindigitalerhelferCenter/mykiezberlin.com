@@ -16,7 +16,8 @@
     var link = s.link && !/^https:\/\/mykiezberlin\.com\/?$/.test(s.link) ? s.link : "https://mykiezberlin.com";
     return "📍 My Kiez Berlin · " + plain(s.kiez) + "\n" + plain(s.headline) + (s.subtext ? "\n" + plain(s.subtext) : "") +
       "\n\n👉 " + link +
-      "\n📢 " + (tr() ? "WhatsApp Kanalımız" : "WhatsApp-Kanal") + ": " + channel() +
+      (window.MK_SOCIAL && window.MK_SOCIAL.oneGroup ? "\n💬 " + (tr() ? "WhatsApp grubumuz" : "WhatsApp-Gruppe") + ": " + window.MK_SOCIAL.oneGroup // 2026-12-02 (owner): one group
+        : "\n📢 " + (tr() ? "WhatsApp Kanalımız" : "WhatsApp-Kanal") + ": " + channel()) +
       "\n📲 " + (tr() ? "Uygulama" : "App") + ": " + APK;
   }
 

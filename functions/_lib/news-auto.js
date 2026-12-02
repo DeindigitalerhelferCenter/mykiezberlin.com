@@ -1016,15 +1016,47 @@ export function newsTopic(it) {
 async function turnTag(database, tag, list) {
   const id = `bgturn:${tag}`;
   const row = await database.prepare(`SELECT value FROM news_state WHERE id = ?`).bind(id).first().catch(() => null);
-  const n = ((row ? Number(row.value) : -1) + 1) % list.length;
+  let n = ((row ? Number(row.value) : -1) + 1) % list.length;
+  // 2026-12-02 (owner "UYGULA"): a background only ONCE a day (Berlin day) – the next one in the turn that was not used today;
+  // all used today -> the one used longest ago (so they still come in order)
+  const used = await bgUsedToday(database).catch(() => null);
+  if (used) {
+    let pick = -1;
+    for (let i = 0; i < list.length; i++) { const j = (n + i) % list.length; if (!used.keys.includes(list[j].key)) { pick = j; break; } }
+    if (pick < 0) { let best = Infinity; list.forEach((b, j) => { const t = used.last[b.key] || 0; if (t < best) { best = t; pick = j; } }); }
+    n = pick;
+  }
   await database.prepare(`INSERT INTO news_state (id, value) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET value = excluded.value`).bind(id, n).run();
+  await markBgUsed(database, list[n].key).catch(() => {});
   return { theme: await nextTheme(database), backgroundKey: list[n].key };
+}
+// 2026-12-02 (owner "UYGULA"): which backgrounds were used today (news_state 'bgused' = {day, keys, last:{key: ms}})
+function berlinDay(ms) { return new Date(ms).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }); }
+async function bgUsedToday(database) {
+  const row = await database.prepare(`SELECT value FROM news_state WHERE id = 'bgused'`).first().catch(() => null);
+  let v = {}; try { v = JSON.parse((row && row.value) || "{}"); } catch (e) { v = {}; }
+  const day = berlinDay(Date.now());
+  return { day, keys: v.day === day && Array.isArray(v.keys) ? v.keys : [], last: v.last && typeof v.last === "object" ? v.last : {} };
+}
+export async function markBgUsed(database, key) {
+  if (!key) return;
+  const u = await bgUsedToday(database);
+  if (!u.keys.includes(key)) u.keys.push(key);
+  u.last[key] = Date.now();
+  const keep = Object.entries(u.last).sort((a, b) => b[1] - a[1]).slice(0, 400); // small row
+  await database.prepare(`INSERT INTO news_state (id, value) VALUES ('bgused', ?) ON CONFLICT(id) DO UPDATE SET value = excluded.value`)
+    .bind(JSON.stringify({ day: u.day, keys: u.keys.slice(-400), last: Object.fromEntries(keep) })).run();
 }
 function bgTagOf(b) { return BG_TAGS.includes(b.tag) ? b.tag : "genel"; }
 async function topicBackground(database, settings, it) {
   const topic = newsTopic(it);
   const usable = (await listBackgrounds(database)).filter((b) => !BG_NO_AUTO.includes(bgTagOf(b)));
   if (!usable.length) return null;
+  // 2026-12-02 (owner "UYGULA"): police news -> police car pictures AND the plain colour pictures together (each once a day)
+  if (topic === "acil-polis") {
+    const pol = usable.filter((b) => ["acil-polis", "duz"].includes(bgTagOf(b)));
+    if (pol.length) return turnTag(database, "acil-polis-duz", pol);
+  }
   for (const t of [topic, ...(BG_FALLBACK[topic] || [])]) {
     if (t === "genel") break;
     // 2026-11-26: urgent but not clear -> plain pictures, no green ones (green = "all clear")
@@ -1117,6 +1149,29 @@ export async function redrawEditedStory(env, database, storyId, origin, from = "
   return out;
 }
 
+
+// ---- 2026-12-02 (owner "UYGULA"): ANY picture story (also uploaded by hand, by anybody) whose text the admin corrected ->
+// a new picture: the corrected text drawn on one of our own backgrounds that fits the topic (same drawing as the news).
+// The old picture file stays in R2 (only the story points to the new one). Videos are never redrawn.
+export async function redrawAnyStory(env, database, storyId, origin) {
+  const out = { redrawn: false, any: true };
+  if (!env.BUCKET || !storyId) return out;
+  const r = await database.prepare(`SELECT id, headline, subtext, link, kind, media_key, media_type FROM stories WHERE id = ?`).bind(storyId).first();
+  if (!r || !r.media_key || (r.media_type && r.media_type !== "image") || /\.(mp4|webm|mov)$/i.test(r.media_key)) return out;
+  const parts = String(r.subtext || "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  const srcLine = parts.find((x) => /^(Kaynak|Quelle|Source)[^:]*: /.test(x)) || "";
+  const texts = parts.filter((x) => x !== srcLine);
+  const p = { title1: r.headline, title2: "", text1: texts[0] || "", text2: texts[1] || "", sourceLabel: srcLine ? "Kaynak / Quelle" : "", source: srcLine.replace(/^[^:]*: /, ""), url: r.link || "", urgent: r.kind === "warn" };
+  const own = await anyOwnBackground(env, database, { urgent: r.kind === "warn", orig: r.headline, title_de: r.headline, text_de: r.subtext, url: r.link || "" }).catch(() => null);
+  const logo = await assetBytes(origin, "/assets/images/mykiez_logo.png", "image/png");
+  const png = await renderNewsImage(p, { theme: await nextTheme(database), logo, background: own ? own.bg : null });
+  const mediaKey = `stories/news-${storyId}-e${Date.now() % 100000000}-v6.png`;
+  await env.BUCKET.put(mediaKey, png, { httpMetadata: { contentType: "image/png" } });
+  await database.prepare(`UPDATE stories SET media_key = ?, overlay = NULL WHERE id = ?`).bind(mediaKey, storyId).run();
+  if (own) await markBgUsed(database, own.key).catch(() => {});
+  out.redrawn = true; out.mediaKey = mediaKey; out.background = own ? own.key : "";
+  return out;
+}
 
 // ---- 2026-11-23 evening (owner "UYGULA 1"): an own background for every news picture (never the colour templates) ----
 /** Topic background first (tags), else the next own background. null only when the folder is empty. */

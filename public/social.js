@@ -17,6 +17,8 @@
     // 2026-11-19 (owner): Telegram channel + WhatsApp channel – the buttons appear as soon as a link is filled in
     telegram: "https://t.me/mykiezberlin",
     waChannel: "https://whatsapp.com/channel/0029VbADtpj5a241JELaiq0O", // 2026-11-21 (owner): channel opened
+    // 2026-12-02 (owner "UYGULA"): ONE WhatsApp group – Kiez groups + channel are hidden by public/one-group.js (not deleted)
+    oneGroup: "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb", // "Ganz Berlin"
     // 2026-11-21 (owner): WhatsApp Kiez groups (join by link, only admins add people / change settings)
     waGroups: [
       ["Neukölln", "https://chat.whatsapp.com/EiCUYfwfQYr9eve4WT5STZ"],

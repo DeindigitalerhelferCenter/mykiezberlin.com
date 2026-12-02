@@ -8,7 +8,7 @@ import { mailReady } from "../_lib/mail.js";
 import { countTrust } from "../_lib/story-guard.js";
 import { telegramDeleteStory } from "../_lib/telegram.js";
 import { metaDeleteStory } from "../_lib/meta-social.js";
-import { redrawEditedStory } from "../_lib/news-auto.js"; // 2026-11-23
+import { redrawAnyStory, redrawEditedStory } from "../_lib/news-auto.js"; // 2026-11-23; 2026-12-02 any story
 import { mailClassifiedOwner } from "../_lib/classified-flow.js"; // 2026-11-27 (owner "UYGULA ilan 4")
 
 const TABLES = { story: "stories", post: "reporter_posts", comment: "reporter_comments", submission: "submissions" };
@@ -215,7 +215,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
     await database.prepare(`UPDATE stories SET headline = ?, subtext = ? WHERE id = ?`).bind(cleanText(body.headline, 300), cleanLongText(body.subtext, 10000), id).run();
     // 2026-11-23 (owner "UYGULA 10"): a news picture has the text inside -> drawn again with the new text,
     // Facebook/Telegram get the corrected story again (Instagram: the admin deletes the old one in the app)
-    const redraw = await redrawEditedStory(env, database, id, new URL(request.url).origin, "story").catch((e) => ({ error: String((e && e.message) || e).slice(0, 120) }));
+    let redraw = await redrawEditedStory(env, database, id, new URL(request.url).origin, "story").catch((e) => ({ error: String((e && e.message) || e).slice(0, 120) }));
+    // 2026-12-02 (owner "UYGULA"): every other picture story too (whoever uploaded it) – unless the admin said no (redraw: false)
+    if (redraw && !redraw.redrawn && !redraw.error && body.redraw !== false)
+      redraw = await redrawAnyStory(env, database, id, new URL(request.url).origin).catch((e) => ({ error: String((e && e.message) || e).slice(0, 120) }));
     if (redraw && (redraw.redrawn || redraw.error)) return json({ ok: true, redraw });
   } else if (action === "storyDeal" && type === "story") {
     // 2026-11-27 (owner): admin changes the offer of a story ("Güncel indirimler") or takes it out (remove -> "none")
