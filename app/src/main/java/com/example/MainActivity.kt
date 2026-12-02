@@ -114,29 +114,12 @@ class MainActivity : ComponentActivity() {
             }
 
             // Text / picture shared from WhatsApp or another app opens "Story teilen" prefilled
-            // 2026-12-02 (owner "UYGULA" 5): first ask – story or death notice ("Vefat ilanı" fills the İslam page form)
-            sharedPayload?.let { share ->
-                val tr = uiState.language == com.example.data.model.AppLanguage.TURKISH
-                AlertDialog(
-                    onDismissRequest = { sharedPayload = null },
-                    title = { Text(if (tr) "Ne olarak paylaşılsın?" else "Wie teilen?", fontWeight = FontWeight.Bold) },
-                    text = { Text(if (tr) "Story olarak mı, yoksa İslam sayfasında vefat ilanı olarak mı?" else "Als Story oder als Traueranzeige (Vefat ilanı) auf der İslam-Seite?") },
-                    confirmButton = {
-                        Button(onClick = {
-                            viewModel.startSharedStory(share.text, share.mediaUri, share.isVideo)
-                            sharedPayload = null
-                        }) { Text(if (tr) "📸 Story" else "📸 Story") }
-                    },
-                    dismissButton = {
-                        Button(onClick = {
-                            VefatPending.text = share.text
-                            VefatPending.image = if (share.isVideo) null else share.mediaUri
-                            com.example.ui.components.WebPageTarget.url = "https://mykiezberlin.com/islam/?app=1#vefat"
-                            sharedPayload = null
-                            viewModel.navigateTo(AppScreen.WEB_PAGE)
-                        }) { Text(if (tr) "🕊 Vefat ilanı" else "🕊 Vefat ilanı") }
-                    }
-                )
+            // 2026-12-03 (owner): a share opens "Story teilen" directly again – no question (death notices only by hand on the İslam page)
+            LaunchedEffect(sharedPayload) {
+                sharedPayload?.let { share ->
+                    viewModel.startSharedStory(share.text, share.mediaUri, share.isVideo)
+                    sharedPayload = null
+                }
             }
 
             BatteryHintDialog(language = uiState.language)

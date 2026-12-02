@@ -32,6 +32,7 @@ object WebPageTarget {
 @Composable
 fun IslamRadioQuickLinks(language: AppLanguage, onOpen: (String) -> Unit) {
     val tr = language == AppLanguage.TURKISH
+    Column {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -44,6 +45,13 @@ fun IslamRadioQuickLinks(language: AppLanguage, onOpen: (String) -> Unit) {
             Modifier.weight(1f), "🕌", if (tr) "İslam" else "Islam", if (tr) "Namaz, Kıble, Esma" else "Gebetszeiten, Qibla",
             Brush.linearGradient(listOf(Color(0xFF0B3D2E), Color(0xFFD4AF37)))
         ) { onOpen("https://mykiezberlin.com/islam/") }
+    }
+    // 2026-12-03 (owner): small, quiet link to the death notices (no pop-up anywhere)
+    Text(
+        if (tr) "🕊 Vefat ilanları" else "🕊 Traueranzeigen (Vefat ilanları)",
+        fontSize = 11.5.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+        modifier = Modifier.padding(start = 20.dp, bottom = 2.dp).clickable { onOpen("https://mykiezberlin.com/islam/#vefat") }
+    )
     }
 }
 
