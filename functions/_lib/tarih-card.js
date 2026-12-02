@@ -13,7 +13,7 @@ import { ARABIC_CHARS, ARABIC_W } from "./render/widths-ar.js";
 import { BOLD_CHARS, BOLD_W, REGULAR_CHARS, REGULAR_W } from "./render/widths.js";
 import { BASE, HICRI, MONTHS, DINI } from "./tarih-data.js";
 
-export const VERSION = "t3"; // t3 2026-12-02 (owner "UYGULA 2 hepsi"): no black window, text directly on the background
+export const VERSION = "t4"; // t3 2026-12-02 (owner "UYGULA 2 hepsi"): no black window, text directly on the background
 const _V2 = "t2"; // change when the drawing changes -> new picture keys (t2 2026-12-02: no gold band)
 // 2026-12-02 (owner "1 kalksın"): religious days get their own card (mubarek-card.js) -> no gold band on this card any more.
 // The data stays (day.dini, admin view); set true to show the band again.
@@ -121,7 +121,13 @@ let ready = null;
 function init() { if (!ready) ready = initWasm(wasmModule).catch((e) => { ready = null; throw e; }); return ready; }
 const GOLD = "#D4AF37", GOLD2 = "#F0D682", WHITE = "#FAF7EE", SOFT = "#D6E2DA";
 // 2026-12-02 (owner): no black window any more – text straight on the background, readable through a soft shadow
-const SHADOW = `<defs><filter id="sh" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000000" flood-opacity="0.95"/></filter></defs>`;
+// 2026-12-02: the blur filter (feDropShadow) made the live renderer fail (503, too much work) -> SHADOW is empty now and
+// shadowed(svgPart) draws a dark copy of the part 3 px lower under it instead (no filter, cheap).
+const SHADOW = "";
+function shadowed(part) {
+  const dark = part.replace(/(fill|stroke)="#[0-9A-Fa-f]{6}"/g, '$1="#000000"').replace(/<image[^>]*>/g, "");
+  return `<g opacity="0.55" transform="translate(0,4)">${dark}</g><g opacity="0.45" transform="translate(2,2)">${dark}</g>` + part;
+}
 const VEIL = `<rect x="0" y="0" width="1080" height="1920" fill="#000000" fill-opacity="0.22"/>`;
 const WA = new Map([...ARABIC_CHARS].map((c, i) => [c, ARABIC_W[i]]));
 function textWAr(s, size) { let t = 0; for (const c of String(s)) t += WA.has(c) ? WA.get(c) : 500; return (t / 1000) * size; }
@@ -165,7 +171,7 @@ export async function renderTarihCard(day, assets) {
   }
   if (blocks.length) {
     let y = areaTop + Math.max(0, Math.round((areaBot - areaTop - need) / 2));
-    svg += SHADOW + `<g filter="url(#sh)">`; // was: black window (rect fill-opacity 0.5) – removed 2026-12-02
+    const before = svg; svg = ""; // was: black window (rect fill-opacity 0.5) – removed 2026-12-02; text part gets a shadow
     const ys = Math.round(size * 1.35);
     blocks.forEach((b, i) => {
       const yr = b.x.year.startsWith("-") ? "MÖ " + b.x.year.slice(1) : b.x.year;
@@ -178,7 +184,7 @@ export async function renderTarihCard(day, assets) {
       for (const l of b.lines) { y += Math.round(size * 1.3); svg += txt(130, y - Math.round(size * 0.3), l, size, WHITE, false); }
       if (i < blocks.length - 1) { y += 24; svg += `<line x1="400" y1="${y}" x2="680" y2="${y}" stroke="${GOLD}" stroke-width="2"/><circle cx="540" cy="${y}" r="6" fill="${GOLD}"/>`; y += 32; }
     });
-    svg += `</g>`;
+    svg = before + shadowed(svg);
   }
   if (more) svg += txt(540, H - 262, "+" + more + " kayıt daha", 30, SOFT, false, "middle");
   svg += txt(540, H - 190, "Kaynak: Vikipedi · Diyanet (Hicrî takvim)", 30, SOFT, false, "middle");
@@ -189,7 +195,7 @@ export async function renderTarihCard(day, assets) {
 }
 
 // 2026-12-02: drawing helpers shared with mubarek-card.js (religious-day cards)
-export const DRAW = { W, H, GOLD, GOLD2, WHITE, SOFT, MON, DAYN, wrap, textW, txt, esc, toBase64, init, fnv, SHADOW, VEIL, wrapAr, textWAr, txtAr,
+export const DRAW = { W, H, GOLD, GOLD2, WHITE, SOFT, MON, DAYN, wrap, textW, txt, esc, toBase64, init, fnv, SHADOW, VEIL, shadowed, wrapAr, textWAr, txtAr,
   png: (svg) => new Resvg(svg, { fitTo: { mode: "original" }, font: { fontBuffers: [new Uint8Array(fontBold), new Uint8Array(fontRegular), new Uint8Array(fontArabic)], defaultFontFamily: "Noto Sans", loadSystemFonts: false } }).render().asPng() };
 
 // ---------- admin changes (D1) ----------

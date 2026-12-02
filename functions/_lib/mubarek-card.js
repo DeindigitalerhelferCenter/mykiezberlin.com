@@ -7,7 +7,7 @@
 import { DINI, MUBAREK } from "./tarih-data.js";
 import { DRAW, hijriOf, loadEdits, tarihIsoNow } from "./tarih-card.js";
 
-export const MVERSION = "m2"; // m2 2026-12-02 (owner "UYGULA 2 hepsi"): no black windows, text on the background // change when the drawing changes -> new picture keys
+export const MVERSION = "m3"; // m2 2026-12-02 (owner "UYGULA 2 hepsi"): no black windows, text on the background // change when the drawing changes -> new picture keys
 const DINI_MAP = new Map(DINI.map((r) => [r[0], r.slice(1)]));
 const nextIso = (iso) => new Date(Date.parse(iso + "T12:00:00Z") + 86400000).toISOString().slice(0, 10);
 
@@ -99,7 +99,7 @@ export async function renderMubarekCard(card, assets) {
     if (need <= bot - top) break;
   }
   let by = top + Math.max(0, Math.round((bot - top - need) / 2));
-  svg += DRAW.SHADOW + `<g filter="url(#sh)">`; // was: two black windows – removed 2026-12-02 (owner)
+  const before = svg; svg = ""; // was: two black windows – removed 2026-12-02 (owner); text part gets a shadow
   parts.forEach((p, i) => {
     svg += txt(540, by + 34, p.h, 32, GOLD2, true, "middle");
     let ly = by + 50;
@@ -107,7 +107,7 @@ export async function renderMubarekCard(card, assets) {
     by = ly;
     if (i < parts.length - 1) { by += 34; svg += `<line x1="400" y1="${by}" x2="680" y2="${by}" stroke="${GOLD}" stroke-width="2"/><circle cx="540" cy="${by}" r="6" fill="${GOLD}"/>`; by += 36; }
   });
-  svg += `</g>`;
+  svg = before + DRAW.shadowed(svg);
   const g = wrap(card.tebrik, 54, W - 200, true);
   g.forEach((l, i) => { svg += txt(540, H - 250 + i * 62 - (g.length - 1) * 31, l, 54, GOLD2, true, "middle"); });
   svg += txt(540, H - 160, "Kaynak: Diyanet (takvim) · Kur'an-ı Kerim · Vikipedi", 28, SOFT, false, "middle");

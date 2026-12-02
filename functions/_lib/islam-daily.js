@@ -5,7 +5,7 @@
 // Cards are drawn on the server (resvg, Turkish text; Arabic is only on the page – the card font has no Arabic letters).
 import { DRAW, hijriOf, tarihIsoNow } from "./tarih-card.js";
 
-export const GVERSION = "g2"; // g2 2026-12-02: Arabic, paragraphs, no black window // change when the drawing changes -> new picture keys
+export const GVERSION = "g3"; // g2 2026-12-02: Arabic, paragraphs, no black window // change when the drawing changes -> new picture keys
 export const KINDS = ["ayet", "hadis", "dua"];
 const HEAD = { ayet: "GÜNÜN AYETİ", hadis: "GÜNÜN HADİSİ", dua: "GÜNÜN DUASI" };
 
@@ -53,7 +53,7 @@ export async function renderGunCard(iso, g, kind, assets) {
   svg += DRAW.VEIL;
   svg += `<circle cx="540" cy="165" r="78" fill="#FAF6E8" stroke="${GOLD}" stroke-width="5"/>`;
   if (assets.logo) svg += `<image href="data:${assets.logo.mime};base64,${toBase64(assets.logo.bytes)}" x="475" y="100" width="130" height="130" preserveAspectRatio="xMidYMid meet"/>`;
-  svg += DRAW.SHADOW + `<g filter="url(#sh)">`;
+  const before = svg; svg = ""; // text part gets a cheap shadow (DRAW.shadowed)
   svg += txt(540, 318, HEAD[kind], 62, GOLD2, true, "middle");
   svg += txt(540, 372, d.getUTCDate() + " " + MON[d.getUTCMonth()] + " · " + DAYN[d.getUTCDay()] + (h ? " · " + h.label : ""), 32, SOFT, false, "middle");
   svg += `<line x1="260" y1="408" x2="500" y2="408" stroke="${GOLD}" stroke-width="2"/><line x1="580" y1="408" x2="820" y2="408" stroke="${GOLD}" stroke-width="2"/><circle cx="540" cy="408" r="11" fill="none" stroke="${GOLD}" stroke-width="3"/>`;
@@ -103,7 +103,7 @@ export async function renderGunCard(iso, g, kind, assets) {
     svg += x.ar ? txtAr(540, base, x.t, x.size, x.fill) : x.center ? txt(540, base, x.t, x.size, x.fill, x.bold, "middle") : txt(100, base, x.t, x.size, x.fill, x.bold);
     y += x.lh;
   }
-  svg += `</g>`;
+  svg = before + DRAW.shadowed(svg);
   for (const [i, l] of wrap(c.src, 28, W - 200, false).entries()) svg += txt(540, H - 165 + i * 36, l, 28, SOFT, false, "middle");
   svg += txt(540, H - 95, "mykiezberlin.com · İslam", 34, GOLD2, true, "middle");
   svg += `</svg>`;
