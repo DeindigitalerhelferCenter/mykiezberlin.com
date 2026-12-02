@@ -4,6 +4,10 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(self)
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' https: data: blob:; media-src 'self' blob:; connect-src 'self' https://api.open-meteo.com https://cdn.jsdelivr.net; frame-src 'self' https://www.instagram.com https://maps.google.com https://www.google.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
 
+# 2026-12-02 (owner "UYGULA" 3): general radio page – streams redirect to changing servers, so any https audio is allowed here.
+/radyo/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src 'self' blob: https:; connect-src 'self' https:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
 # 2026-12-02 (owner "UYGULA 3"): İslam penceresi – dini radyolar. Only this page may play the checked radio streams.
 /islam/*
   ! Content-Security-Policy

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radyo · My Kiez Berlin</title>
+<meta name="description" content="Canlı radyo dinle: Metropol FM, TRT, Power Türk, Kral FM, 104.6 RTL, 98.8 KISS FM, ENERGY Berlin, rbb 88.8, Fritz ve daha fazlası. Live-Radio aus Berlin und der Türkei.">
+<!-- 2026-12-02 (owner "UYGULA" step 3): general radios (Turkish + Berlin), separate from the religious radios (/islam/#radyo) -->
+<style>
+  :root { --bg:#0d1420; --card:#17233a; --gold:#d4af37; --gold2:#f0d682; --txt:#faf7ee; --soft:#b9cdc2; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--txt); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif }
+  header { text-align:center; padding:22px 16px 8px }
+  header img { width:84px; height:84px; border-radius:50%; background:#faf6e8; border:3px solid var(--gold); object-fit:contain; padding:6px }
+  h1 { color:var(--gold2); font-size:26px; margin:10px 0 2px; letter-spacing:.5px }
+  header p { color:var(--soft); margin:0; font-size:14px }
+  main { max-width:640px; margin:0 auto; padding:8px 16px 40px }
+  h2 { color:var(--gold2); font-size:18px; margin:22px 0 10px; border-bottom:1px solid rgba(212,175,55,.35); padding-bottom:6px }
+  .r { display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid rgba(212,175,55,.3); border-radius:14px; padding:12px 14px; margin-bottom:10px }
+  .r b { flex:1; font-size:16px; min-width:0 }
+  .r a { color:var(--soft); font-size:12px; text-decoration:none; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .r button { background:var(--gold); color:#1b2a1f; border:0; border-radius:999px; width:48px; height:48px; font-size:20px; cursor:pointer; flex:none }
+  .r.on { border-color:var(--gold2); box-shadow:0 0 0 2px rgba(240,214,130,.35) }
+  .st { color:var(--soft); font-size:12px }
+  footer { text-align:center; color:var(--soft); font-size:12px; padding:10px 16px 30px }
+  footer a { color:var(--gold2) }
+  /* 2026-12-02 (owner "UYGULA" 2): daily parts */
+  #today { color:var(--gold2); font-size:14px; margin-top:6px }
+  nav.chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:10px 16px 0 }
+  nav.chips a { color:var(--txt); background:var(--card); border:1px solid rgba(212,175,55,.35); border-radius:999px; padding:6px 12px; font-size:13px; text-decoration:none }
+  .box { background:var(--card); border:1px solid rgba(212,175,55,.3); border-radius:14px; padding:14px; margin-bottom:12px }
+  .box.gold { border-color:var(--gold); box-shadow:0 0 0 2px rgba(240,214,130,.25) }
+  .box h3 { margin:2px 0 8px; color:var(--gold2); font-size:18px }
+  .box p { margin:6px 0 }
+  .kick { color:var(--gold); font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase }
+  .cardrow { display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap }
+  .cardrow > div { flex:1; min-width:200px }
+  .thumb { width:120px; border-radius:10px; border:1px solid rgba(212,175,55,.4); display:block }
+  .ar { font-size:26px; line-height:1.9; text-align:right; font-family:"Amiri","Scheherazade New","Noto Naskh Arabic","Traditional Arabic","Times New Roman",serif; margin:8px 0 }
+  .big { font-size:18px }
+  .de { color:var(--soft); font-size:14px; font-style:italic }
+  .sun { color:var(--gold2); font-size:14px }
+  .src { color:var(--soft); font-size:12px; margin-top:8px }
+  .src a, .box a.src, .tb a { color:var(--gold2) }
+  .greet { color:var(--gold2); font-weight:700 }
+  .cards { display:flex; gap:8px }
+  html, body { overflow-x:hidden } main { overflow-wrap:anywhere }
+  .cards a { flex:1; min-width:0 } .cards img { width:100%; border-radius:8px; border:1px solid rgba(212,175,55,.3) }
+  .more { background:transparent; color:var(--gold2); border:1px solid var(--gold); border-radius:999px; padding:6px 12px; cursor:pointer; font:inherit; font-size:13px; margin-top:6px }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px; margin-top:12px }
+  .grid a { color:var(--soft); text-decoration:none; font-size:11px; text-align:center }
+  .grid img { width:100%; border-radius:8px; display:block; margin-bottom:3px }
+  .grid a.now img { outline:3px solid var(--gold2) }
+  .tb { margin:0; padding-left:18px } .tb li { margin-bottom:6px }
+  table.cal { width:100%; border-collapse:collapse; font-size:14px }
+  table.cal td { border-top:1px solid rgba(212,175,55,.2); padding:8px 4px; vertical-align:top }
+  table.cal tr.now td { color:var(--gold2) }
+  table.cal small { color:var(--soft) }
+</style>
+</head>
+<body>
+<header>
+  <img src="/assets/images/mykiez_logo.png" alt="My Kiez Berlin">
+  <h1>📻 Radyo · Radio</h1>
+  <p>Canlı dinle · Live hören – Türkçe ve Berlin radyoları</p>
+</header>
+<nav class="chips"><a href="#g0">🇹🇷 Türkçe</a><a href="#g1">🐻 Berlin</a><a href="#g2">🇩🇪 Deutschland</a><a href="/islam/#radyo">🕌 Dini radyolar</a><a href="/">🏠 Ana sayfa</a></nav>
+<main>
+  <div id="list"></div>
+  <p class="st">Yayınlar radyoların kendi canlı yayın adreslerinden gelir, ücretsizdir. Bir radyo çalmazsa, o anki yayını kapalı olabilir.<br>
+  Die Streams kommen direkt von den Sendern (kostenlos). Alle Rechte bei den jeweiligen Sendern.</p>
+</main>
+<footer>Radyo adresleri: radio-browser.info (açık radyo rehberi), 02.12.2026'da denendi · <a href="/">mykiezberlin.com</a></footer>
+<audio id="player" preload="none"></audio>
+<script src="radyolar.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var list = document.getElementById("list"), audio = document.getElementById("player"), hls = null, cur = -1;
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  var groups = {};
+  (window.MK_RADIOS || []).forEach(function (r, i) { (groups[r.group] = groups[r.group] || []).push([r, i]); });
+  list.innerHTML = Object.keys(groups).map(function (g) {
+    return '<h2 id="g' + Object.keys(groups).indexOf(g) + '">' + esc(g) + "</h2>" + groups[g].map(function (x) {
+      return '<div class="r" id="r' + x[1] + '"><button type="button" data-i="' + x[1] + '" aria-label="Çal">▶</button><b>' + esc(x[0].name) +
+        '<span class="st" id="s' + x[1] + '"></span><a href="' + esc(x[0].web) + '" target="_blank" rel="noopener">' + esc(x[0].web.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")) + "</a></b></div>";
+    }).join("");
+  }).join("");
+  function stop() {
+    if (hls) { hls.destroy(); hls = null; }
+    audio.pause(); audio.removeAttribute("src"); audio.load();
+    if (cur >= 0) { document.getElementById("r" + cur).classList.remove("on"); document.querySelector('[data-i="' + cur + '"]').textContent = "▶"; document.getElementById("s" + cur).textContent = ""; }
+    cur = -1;
+  }
+  function play(i) {
+    var r = window.MK_RADIOS[i], st = document.getElementById("s" + i);
+    stop(); cur = i;
+    document.getElementById("r" + i).classList.add("on");
+    document.querySelector('[data-i="' + i + '"]').textContent = "■";
+    st.textContent = " · bağlanıyor…";
+    var isHls = /\.m3u8/.test(r.url);
+    if (isHls && window.Hls && window.Hls.isSupported()) { hls = new window.Hls(); hls.loadSource(r.url); hls.attachMedia(audio); }
+    else audio.src = r.url;
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () { if (cur === i) st.textContent = " · çalmadı, biraz sonra tekrar dene"; });
+  }
+  audio.addEventListener("playing", function () { if (cur >= 0) document.getElementById("s" + cur).textContent = " · canlı ●"; });
+  audio.addEventListener("error", function () { if (cur >= 0) document.getElementById("s" + cur).textContent = " · yayın şu an açılmıyor"; });
+  list.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-i]"); if (!b) return;
+    var i = Number(b.getAttribute("data-i"));
+    if (i === cur) stop(); else play(i);
+  });
+})();
+</script>
+</body>
+</html>
