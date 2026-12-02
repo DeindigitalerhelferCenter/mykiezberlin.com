@@ -41,6 +41,14 @@ fun KiezWebScreen(url: String, onBack: () -> Unit, adminToken: String = "", page
         pendingUpload = null
     }
 
+    // 2026-12-02 (owner "UYGULA"): the page asks for the location (prayer times, qibla, mosques near me) -> Android permission once
+    var geoPending by remember { mutableStateOf<Pair<String, android.webkit.GeolocationPermissions.Callback>?>(null) }
+    val geoLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
+        val ok = res.values.any { it }
+        geoPending?.let { (origin, cb) -> cb.invoke(origin, ok, false) }
+        geoPending = null
+    }
+
     BackHandler {
         val view = webView
         if (view != null && view.canGoBack()) view.goBack() else onBack()
@@ -90,7 +98,14 @@ fun KiezWebScreen(url: String, onBack: () -> Unit, adminToken: String = "", page
                         }
                     }
                 }
+                settings.setGeolocationEnabled(true)
                 webChromeClient = object : WebChromeClient() {
+                    override fun onGeolocationPermissionsShowPrompt(origin: String, callback: android.webkit.GeolocationPermissions.Callback) {
+                        if (!origin.contains("mykiezberlin.com")) { callback.invoke(origin, false, false); return }
+                        val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                        if (granted) callback.invoke(origin, true, false)
+                        else { geoPending = origin to callback; geoLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION)) }
+                    }
                     override fun onShowFileChooser(
                         view: WebView,
                         callback: ValueCallback<Array<Uri>>,

@@ -157,7 +157,8 @@ fun HomeDeckSection(language: AppLanguage, onNavigateToScreen: (AppScreen) -> Un
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (boostOn) DealsBanner(language, storyDeals) // (the werben box is on top of every page, MainActivity)
         BlackFridayStrip(language) // 2026-11-22 (owner)
-        InviteBox(Modifier.padding(horizontal = 16.dp)) // 2026-11-26 (owner): permanent invite cards
+        // 2026-12-02 (owner "UYGULA"): one WhatsApp group instead of the invite cards (groups, channel …) – InviteBox kept for ONE_GROUP = false
+        if (MkSocial.ONE_GROUP) OneGroupBox(Modifier.padding(horizontal = 16.dp)) else InviteBox(Modifier.padding(horizontal = 16.dp)) // 2026-11-26 (owner): permanent invite cards
         // 2026-11-27 (owner): running strip instead of the big box (ClassifiedsBox kept in ClassifiedsBox.kt)
         ClassifiedsStrip(language, onOpen = { onNavigateToScreen(AppScreen.COMMUNITY) }, modifier = Modifier.padding(horizontal = 16.dp))
         boxes.forEachIndexed { i, box ->

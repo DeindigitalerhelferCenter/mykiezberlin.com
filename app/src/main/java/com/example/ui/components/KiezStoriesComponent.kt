@@ -859,9 +859,9 @@ fun StoryViewerDialog(
                                     val shareUrl = if (hasExternalSource) story.link else "https://mykiezberlin.com"
                                     val apkDownloadUrl = "https://pub-2416186352064f76ad404097041588ba.r2.dev/MyKiezBerlin.com.apk"
                                     val shareText0 = if (language == AppLanguage.TURKISH) {
-                                        "My Kiez Berlin (${story.kiez}):\n${story.headline}\n${story.subtext}\n\n👉 $shareUrl\n📢 WhatsApp Kanalımız: ${MkSocial.WA_CHANNEL}\n\n📲 My Kiez Berlin uygulamasını indir:\n$apkDownloadUrl"
+                                        "My Kiez Berlin (${story.kiez}):\n${story.headline}\n${story.subtext}\n\n👉 $shareUrl\n${MkSocial.shareLine(true)}\n\n📲 My Kiez Berlin uygulamasını indir:\n$apkDownloadUrl"
                                     } else {
-                                        "My Kiez Berlin (${story.kiez}):\n${story.headline}\n${story.subtext}\n\n👉 $shareUrl\n📢 WhatsApp-Kanal: ${MkSocial.WA_CHANNEL}\n\n📲 My Kiez Berlin App herunterladen:\n$apkDownloadUrl"
+                                        "My Kiez Berlin (${story.kiez}):\n${story.headline}\n${story.subtext}\n\n👉 $shareUrl\n${MkSocial.shareLine(false)}\n\n📲 My Kiez Berlin App herunterladen:\n$apkDownloadUrl"
                                     }
                                     // 2026-11-23 evening (owner "UYGULA 6", v1.52): the picture / video goes WITH the text and the links
                                     // (before: text only). Picture with the logo like the download; the text is also copied.
@@ -883,9 +883,9 @@ fun StoryViewerDialog(
                                     val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                         type = "text/plain"
                                         val shareText = if (language == AppLanguage.TURKISH) {
-                                            "My Kiez Berlin (${story.kiez}):\n${story.headline}\n${story.subtext}\n\n👉 $shareUrl\n📢 WhatsApp Kanalımız: ${MkSocial.WA_CHANNEL}\n\n📲 My Kiez Berlin uygulamasını indir:\n$apkDownloadUrl"
+                                            "My Kiez Berlin (${story.kiez}):\n${story.headline}\n${story.subtext}\n\n👉 $shareUrl\n${MkSocial.shareLine(true)}\n\n📲 My Kiez Berlin uygulamasını indir:\n$apkDownloadUrl"
                                         } else {
-                                            "My Kiez Berlin (${story.kiez}):\n${story.headline}\n${story.subtext}\n\n👉 $shareUrl\n📢 WhatsApp-Kanal: ${MkSocial.WA_CHANNEL}\n\n📲 My Kiez Berlin App herunterladen:\n$apkDownloadUrl"
+                                            "My Kiez Berlin (${story.kiez}):\n${story.headline}\n${story.subtext}\n\n👉 $shareUrl\n${MkSocial.shareLine(false)}\n\n📲 My Kiez Berlin App herunterladen:\n$apkDownloadUrl"
                                         }
                                         putExtra(Intent.EXTRA_TEXT, shareText)
                                     }

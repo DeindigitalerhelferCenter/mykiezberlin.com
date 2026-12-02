@@ -77,6 +77,12 @@ object MkSocial {
     // 2026-11-19 (owner): Telegram channel + WhatsApp channel – the buttons appear as soon as a link is filled in
     const val TELEGRAM = "https://t.me/mykiezberlin"
     const val WA_CHANNEL = "https://whatsapp.com/channel/0029VbADtpj5a241JELaiq0O" // 2026-11-21 (owner): channel opened
+    // 2026-12-02 (owner "UYGULA"): ONE WhatsApp group only – the Kiez groups and the channel are hidden (not deleted, ONE_GROUP = false shows them again)
+    const val ONE_GROUP = true
+    const val MAIN_GROUP = "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb" // "Ganz Berlin"
+    /** line for shared texts: the group (ONE_GROUP) or the channel */
+    fun shareLine(tr: Boolean): String = if (ONE_GROUP) (if (tr) "💬 WhatsApp grubumuz: " else "💬 WhatsApp-Gruppe: ") + MAIN_GROUP
+        else (if (tr) "📢 WhatsApp Kanalımız: " else "📢 WhatsApp-Kanal: ") + WA_CHANNEL
     // 2026-11-21 (owner): WhatsApp Kiez groups (join by link) – same list as web social.js MK_SOCIAL.waGroups
     val WA_GROUPS = listOf(
         "Neukölln" to "https://chat.whatsapp.com/EiCUYfwfQYr9eve4WT5STZ",
@@ -93,7 +99,7 @@ object MkSocial {
         val pkg = when {
             url.contains("instagram.com") -> "com.instagram.android"
             url.contains("facebook.com") -> "com.facebook.katana"
-            url.contains("wa.me") || url.contains("whatsapp.com/channel") -> "com.whatsapp"
+            url.contains("wa.me") || url.contains("whatsapp.com/channel") || url.contains("chat.whatsapp.com") -> "com.whatsapp"
             url.contains("t.me/") || url.contains("telegram.me") -> "org.telegram.messenger"
             url.contains("tiktok.com") -> "com.zhiliaoapp.musically"
             url.contains("youtube.com") || url.contains("youtu.be") -> "com.google.android.youtube"
@@ -163,10 +169,11 @@ fun SocialButtonsRow() {
         }
         if (MkSocial.TELEGRAM.isNotBlank() || MkSocial.WA_CHANNEL.isNotBlank()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (MkSocial.TELEGRAM.isNotBlank()) SocialButton("Telegram", Brush.linearGradient(listOf(TgBlue, TgBlue)), Modifier.weight(1f), icon = R.drawable.ic_social_telegram) { MkSocial.open(context, MkSocial.TELEGRAM) }
-            if (MkSocial.WA_CHANNEL.isNotBlank()) SocialButton("WhatsApp-Kanal", Brush.linearGradient(listOf(Color(0xFF128C7E), Color(0xFF128C7E))), Modifier.weight(1f), icon = R.drawable.ic_social_megaphone) { MkSocial.open(context, MkSocial.WA_CHANNEL) }
+            if (MkSocial.WA_CHANNEL.isNotBlank() && !MkSocial.ONE_GROUP) SocialButton("WhatsApp-Kanal", Brush.linearGradient(listOf(Color(0xFF128C7E), Color(0xFF128C7E))), Modifier.weight(1f), icon = R.drawable.ic_social_megaphone) { MkSocial.open(context, MkSocial.WA_CHANNEL) }
         }
         // 2026-11-21 (owner): WhatsApp Kiez groups – same as web wa-grow.js
-        if (MkSocial.WA_GROUPS.isNotEmpty()) {
+        if (MkSocial.ONE_GROUP) OneGroupBox()
+        else if (MkSocial.WA_GROUPS.isNotEmpty()) {
             Text("💬 WhatsApp-Kiezgruppen · semt grupları", fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
             MkSocial.WA_GROUPS.chunked(3).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -228,7 +235,7 @@ fun SocialRoundRow(modifier: Modifier = Modifier) {
         SocialBubble("♪", Brush.linearGradient(listOf(Color.Black, Color.Black)), "TikTok", symbolSize = 19, icon = R.drawable.ic_social_tiktok, tiktok = true) { MkSocial.open(context, MkSocial.TIKTOK) }
         SocialBubble("▶", Brush.linearGradient(listOf(YtRed, YtRed)), if (MkSocial.YOUTUBE.isBlank()) "YouTube – bald" else "YouTube", enabled = MkSocial.YOUTUBE.isNotBlank(), symbolSize = 14, icon = R.drawable.ic_social_youtube) { MkSocial.open(context, MkSocial.YOUTUBE) }
         if (MkSocial.TELEGRAM.isNotBlank()) SocialBubble("✈", Brush.linearGradient(listOf(TgBlue, TgBlue)), "Telegram", symbolSize = 17, icon = R.drawable.ic_social_telegram) { MkSocial.open(context, MkSocial.TELEGRAM) }
-        if (MkSocial.WA_CHANNEL.isNotBlank()) SocialBubble("📣", Brush.linearGradient(listOf(Color(0xFF128C7E), Color(0xFF128C7E))), "WhatsApp-Kanal", symbolSize = 16, icon = R.drawable.ic_social_megaphone) { MkSocial.open(context, MkSocial.WA_CHANNEL) }
+        if (MkSocial.WA_CHANNEL.isNotBlank() && !MkSocial.ONE_GROUP) SocialBubble("📣", Brush.linearGradient(listOf(Color(0xFF128C7E), Color(0xFF128C7E))), "WhatsApp-Kanal", symbolSize = 16, icon = R.drawable.ic_social_megaphone) { MkSocial.open(context, MkSocial.WA_CHANNEL) }
         SocialBubble("i", Brush.linearGradient(listOf(Color(0xFF0F766E), Color(0xFF0F766E))), "Info – Mitmachen · Paylaş", symbolSize = 18) { info = true }
     }
     if (info) {
@@ -264,5 +271,34 @@ fun SocialBox(modifier: Modifier = Modifier) {
         Text("✉️ ${MkSocial.MAIL}", fontSize = 13.sp, color = Color(0xFF0F766E), fontWeight = FontWeight.Bold, modifier = Modifier.clickable {
             try { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${MkSocial.MAIL}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
         })
+    }
+}
+
+
+/**
+ * 2026-12-02 (owner "UYGULA"): the ONE WhatsApp group – join (opens WhatsApp "join group" directly) and
+ * "Linki paylaş": sends the invite link to friends; a tap on the link opens WhatsApp's join screen (Android, iPhone, web).
+ */
+@Composable
+fun OneGroupBox(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF075E54), Color(0xFF25D366))))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text("💬 WhatsApp grubumuz · Unsere WhatsApp-Gruppe", color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
+        Text("Berlin haberleri, fırsatlar ve duyurular tek grupta · Berlin-News, Angebote und Infos in einer Gruppe",
+            color = Color.White.copy(alpha = 0.9f), fontSize = 12.5.sp, lineHeight = 17.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SocialButton("Gruba katıl", Brush.linearGradient(listOf(Color(0xFF064E45), Color(0xFF064E45))), Modifier.weight(1f), glow = true, icon = R.drawable.ic_social_whatsapp) { MkSocial.open(context, MkSocial.MAIN_GROUP) }
+            SocialButton("🔗 Linki paylaş", Brush.linearGradient(listOf(Color(0xFF064E45), Color(0xFF064E45))), Modifier.weight(1f)) {
+                val text = "My Kiez Berlin WhatsApp grubuna katıl · Tritt der My Kiez Berlin WhatsApp-Gruppe bei:\n" + MkSocial.MAIN_GROUP
+                try { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "My Kiez Berlin").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+            }
+        }
     }
 }

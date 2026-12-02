@@ -130,7 +130,8 @@ fun InviteBox(modifier: Modifier = Modifier) {
             color = Color(0xFFC9D1D9), fontSize = 12.5.sp, lineHeight = 17.sp
         )
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            keys.forEach { (key, title) ->
+            // 2026-12-02 (owner "UYGULA"): ONE_GROUP -> no Kiez group / channel cards (only Ganz Berlin, app, werben …)
+            keys.filter { !MkSocial.ONE_GROUP || (it.first != "kanal" && it.first !in KIEZ_GROUP_KEYS) }.forEach { (key, title) ->
                 Column(Modifier.width(112.dp).clickable { openUrl(context, "$DAVET#$key") }) {
                     AsyncImage(
                         model = "https://mykiezberlin.com/assets/davet/$key-post.jpg",
