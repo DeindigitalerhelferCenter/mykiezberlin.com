@@ -49,6 +49,17 @@ fun KiezWebScreen(url: String, onBack: () -> Unit, adminToken: String = "", page
         geoPending = null
     }
 
+    // 2026-12-03 (owner: "uygulamayı tam kapatınca radyo direkt kapanmalı"): when the page leaves the screen or the app is closed
+    // (back, swiped away), the WebView is emptied and destroyed -> a playing radio stops at once
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose {
+            webView?.let { v ->
+                try { v.evaluateJavascript("try{var a=document.getElementById('player');if(a){a.pause();a.removeAttribute('src');a.load();}}catch(e){}", null) } catch (_: Exception) {}
+                try { v.stopLoading(); v.loadUrl("about:blank"); v.onPause(); v.removeAllViews(); v.destroy() } catch (_: Exception) {}
+            }
+        }
+    }
+
     BackHandler {
         val view = webView
         if (view != null && view.canGoBack()) view.goBack() else onBack()
