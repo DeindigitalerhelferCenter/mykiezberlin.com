@@ -141,8 +141,10 @@ export async function onRequestGet({ request, env, waitUntil }) {
     if (deals.length) {
       const day = Math.floor(Date.parse(cur.iso + "T00:00:00Z") / 86400000);
       const aff = await affSettings(database);
-      const top = deals.filter((d) => isAffiliate(d, aff) || d.prio > 0);
-      const pick = (top.length ? top : deals)[day % (top.length || deals.length)];
+      // affiliate first; else real deals (comparison partners only when they earn money)
+      const top = deals.filter((d) => isAffiliate(d, aff));
+      const pool = top.length ? top : deals.filter((d) => d.cat !== "tarif");
+      const pick = pool.length ? pool[day % pool.length] : deals[day % deals.length];
       const key = "stories/firsat/" + pick.cat + ".webp";
       const anz = isAffiliate(pick, aff) ? " · Anzeige" : "";
       let at = 0; while (at < out.length && /^(esma|tarih|vefat|yeni)_/.test(String(out[at].id))) at++;

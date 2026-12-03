@@ -12,7 +12,30 @@ export const CATS = {
   kupon: { tr: "Kupon kodu", de: "Gutscheincode", emoji: "🏷" },
   market: { tr: "Market", de: "Supermarkt", emoji: "🛒" },
   online: { tr: "Online indirim", de: "Online-Deal", emoji: "💻" },
+  tarif: { tr: "Karşılaştır & tasarruf", de: "Vergleichen & sparen", emoji: "💡" }, // 2026-12-03 (owner): CHECK24, Vodafone, GASAG …
 };
+// 2026-12-03 (owner "UYGULA"): fixed partner entries (always shown, never expire). The link is the normal page of the company;
+// when the admin pastes the affiliate link (Awin / CHECK24 partner program / Vodafone LinkUp …) into "Affiliate link",
+// the entry becomes "Anzeige" and earns a commission. Checked 03.12.2026: all pages answer 200.
+export const PARTNERS = [
+  ["check24-strom", "CHECK24 – Strom vergleichen", "CHECK24 – elektrik fiyatlarını karşılaştır", "Stromanbieter in Berlin vergleichen und wechseln – oft hunderte Euro im Jahr sparen.", "Berlin'deki elektrik sağlayıcılarını karşılaştır, değiştir – yılda yüzlerce euro tasarruf mümkün.", "https://www.check24.de/strom/", 9],
+  ["check24-gas", "CHECK24 – Gas vergleichen", "CHECK24 – doğalgaz fiyatlarını karşılaştır", "Gasanbieter vergleichen, online wechseln.", "Doğalgaz sağlayıcılarını karşılaştır, online değiştir.", "https://www.check24.de/gas/", 9],
+  ["check24-dsl", "CHECK24 – Internet & DSL", "CHECK24 – internet ve DSL", "Internet-Tarife an deiner Adresse vergleichen.", "Adresindeki internet tarifelerini karşılaştır.", "https://www.check24.de/dsl/", 8],
+  ["check24-handy", "CHECK24 – Handytarife", "CHECK24 – cep telefonu tarifeleri", "Handyverträge und Prepaid-Tarife vergleichen.", "Hat sözleşmelerini ve faturasız tarifeleri karşılaştır.", "https://www.check24.de/handytarife/", 8],
+  ["check24-kfz", "CHECK24 – Kfz-Versicherung", "CHECK24 – araç sigortası", "Autoversicherung vergleichen und wechseln.", "Araç sigortanı karşılaştır ve değiştir.", "https://www.check24.de/kfz-versicherung/", 8],
+  ["verivox-strom", "Verivox – Strom & Gas", "Verivox – elektrik ve doğalgaz", "Zweiter großer Vergleich für Strom und Gas.", "Elektrik ve doğalgaz için ikinci büyük karşılaştırma sitesi.", "https://www.verivox.de/strom/", 7],
+  ["gasag", "GASAG – Gas & Strom in Berlin", "GASAG – Berlin'de doğalgaz ve elektrik", "Der Berliner Versorger: Tarife für Gas und Strom.", "Berlin'in enerji şirketi: doğalgaz ve elektrik tarifeleri.", "https://www.gasag.de/", 7],
+  ["vattenfall", "Vattenfall – Strom in Berlin", "Vattenfall – Berlin'de elektrik", "Strom- und Wärmetarife in Berlin.", "Berlin'de elektrik ve ısınma tarifeleri.", "https://www.vattenfall.de/", 6],
+  ["vodafone", "Vodafone – Handy & Internet", "Vodafone – telefon ve internet", "Mobilfunk-, Internet- und TV-Tarife.", "Cep telefonu, internet ve TV tarifeleri.", "https://www.vodafone.de/", 7],
+  ["o2", "o2 – Handy & Internet", "o2 – telefon ve internet", "Mobilfunk- und Internettarife von o2.", "o2'nun telefon ve internet tarifeleri.", "https://www.o2online.de/", 7],
+];
+export async function partnerEntries(database, now) {
+  for (const [k, tde, ttr, xde, xtr, url, prio] of PARTNERS) {
+    await database.prepare(`INSERT OR IGNORE INTO deals (id, cat, title_tr, title_de, text_tr, text_de, url, source, src_key, status, prio, starts_at, ends_at, origin, created_at)
+      VALUES (?, 'tarif', ?, ?, ?, ?, ?, ?, ?, 'live', ?, ?, 0, 'partner', ?)`)
+      .bind("p_" + k, ttr, tde, xtr, xde, url, new URL(url).hostname.replace(/^www\./, ""), "partner:" + k, prio, now, now).run().catch(() => {});
+  }
+}
 export const SOURCES = [
   { id: "dealdoktor", name: "DealDoktor", url: "https://www.dealdoktor.de/feed/", kind: "deal" },
   { id: "mytopdeals", name: "MyTopDeals", url: "https://www.mytopdeals.net/feed/", kind: "deal" },
@@ -65,10 +88,13 @@ export function publicDeal(d, aff) {
 }
 
 /** live deals: not expired, not reported 3x; money first (affiliate / prio), then newest */
+let partnersDone = false;
 export async function liveDeals(database, now, limit = 60) {
   await dealsTables(database);
+  if (!partnersDone) { partnersDone = true; await partnerEntries(database, now).catch(() => {}); } // fixed partners exist at once
+  // order: affiliate (earns money) first, then real deals, then the comparison partners without an affiliate link yet
   const { results } = await database.prepare(`SELECT * FROM deals WHERE status = 'live' AND (ends_at = 0 OR ends_at > ?) AND reports < 3
-    ORDER BY (affiliate > 0 OR aff_url != '') DESC, prio DESC, created_at DESC LIMIT ?`).bind(now, limit).all();
+    ORDER BY (affiliate > 0 OR aff_url != '') DESC, (cat = 'tarif') ASC, prio DESC, created_at DESC LIMIT ?`).bind(now, limit).all();
   return results || [];
 }
 
@@ -114,6 +140,7 @@ export async function refreshSuggestions(env, database, force = false) {
   // old suggestions nobody approved are removed after 7 days
   await database.prepare(`DELETE FROM deals WHERE status = 'pending' AND origin = 'auto' AND created_at < ?`).bind(now - 7 * 86400000).run().catch(() => {});
   await museumssonntag(database, now);
+  await partnerEntries(database, now);
   return { added };
 }
 

@@ -13,7 +13,7 @@
         "#mk-firsat .row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory}" +
         "#mk-firsat .fi{flex:none;width:210px;scroll-snap-align:start;border-radius:14px;padding:10px 12px;color:#fff;text-decoration:none;display:flex;flex-direction:column;gap:4px;box-shadow:0 3px 12px rgba(0,0,0,.18)}" +
         "#mk-firsat .fi b{font-size:13.5px;line-height:1.25}#mk-firsat .fi small{font-size:11px;opacity:.9}#mk-firsat .fi .a{align-self:flex-start;background:#fde68a;color:#78350f;border-radius:5px;padding:0 5px;font-size:10px;font-weight:800}" +
-        ".fc-bedava{background:linear-gradient(135deg,#16a34a,#065f46)}.fc-acilis{background:linear-gradient(135deg,#9333ea,#4c1d95)}.fc-kupon{background:linear-gradient(135deg,#f97316,#9a3412)}.fc-market{background:linear-gradient(135deg,#0ea5e9,#075985)}.fc-online{background:linear-gradient(135deg,#475569,#1e293b)}";
+        ".fc-bedava{background:linear-gradient(135deg,#16a34a,#065f46)}.fc-acilis{background:linear-gradient(135deg,#9333ea,#4c1d95)}.fc-kupon{background:linear-gradient(135deg,#f97316,#9a3412)}.fc-market{background:linear-gradient(135deg,#0ea5e9,#075985)}.fc-online{background:linear-gradient(135deg,#475569,#1e293b)}.fc-tarif{background:linear-gradient(135deg,#0f766e,#134e4a)}";
       document.head.appendChild(css);
       after.insertAdjacentHTML("afterend", '<section id="mk-firsat" aria-label="Fırsatlar"><h3>🎁 Fırsatlar & Bedava <a href="/firsatlar/">Hepsi · Alle →</a></h3><div class="row">' +
         items.map(function (d) {

@@ -23,7 +23,7 @@
   .d { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:6px; box-shadow:0 2px 10px rgba(0,0,0,.05) }
   .d .top { display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:12px }
   .tag { border-radius:999px; padding:2px 9px; font-weight:800; color:#fff }
-  .t-bedava { background:#16a34a } .t-acilis { background:#9333ea } .t-kupon { background:#ea580c } .t-market { background:#0284c7 } .t-online { background:#475569 }
+  .t-bedava { background:#16a34a } .t-acilis { background:#9333ea } .t-kupon { background:#ea580c } .t-market { background:#0284c7 } .t-online { background:#475569 } .t-tarif { background:#0f766e }
   .anz { background:#fde68a; color:#78350f; border-radius:6px; padding:1px 6px; font-weight:800 }
   .d h3 { margin:2px 0 0; font-size:17px; line-height:1.25 } .d .de { color:var(--soft); font-size:13px; margin:0 }
   .d p.x { margin:2px 0; font-size:14px; color:var(--soft) }
@@ -56,7 +56,7 @@
       <label>Başlık · Titel *<input name="title" required maxlength="120" placeholder="ör. Neues Café in Neukölln – 1. Kaffee gratis"></label>
       <label>Kısa açıklama · Kurzbeschreibung<textarea name="text" rows="2" maxlength="300"></textarea></label>
       <label>Link (https://…) *<input name="url" required type="url" maxlength="500"></label>
-      <label>Tür · Art<select name="cat"><option value="acilis">🎉 Yeni açılış · Neueröffnung</option><option value="bedava">🎁 Bedava · Gratis</option><option value="kupon">🏷 Kupon kodu · Gutscheincode</option><option value="market">🛒 Market</option><option value="online">💻 Online</option></select></label>
+      <label>Tür · Art<select name="cat"><option value="acilis">🎉 Yeni açılış · Neueröffnung</option><option value="bedava">🎁 Bedava · Gratis</option><option value="kupon">🏷 Kupon kodu · Gutscheincode</option><option value="market">🛒 Market</option><option value="online">💻 Online</option><option value="tarif">💡 Karşılaştır & tasarruf</option></select></label>
       <label>Kupon kodu (varsa) · Code<input name="code" maxlength="40"></label>
       <label>Semt · Kiez<input name="kiez" maxlength="40" placeholder="ör. Neukölln"></label>
       <label>Bitiş tarihi · gültig bis<input name="ends" type="date"></label>
