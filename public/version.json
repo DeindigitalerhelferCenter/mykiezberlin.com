@@ -1,12 +1,12 @@
 {
-  "versionCode": 68,
-  "versionName": "1.67",
-  "apkUrl": "https://pub-2416186352064f76ad404097041588ba.r2.dev/MyKiezBerlin.com.apk?v=68",
+  "versionCode": 77,
+  "versionName": "1.76",
+  "apkUrl": "https://pub-2416186352064f76ad404097041588ba.r2.dev/MyKiezBerlin.com.apk?v=77",
   "mandatory": false,
   "notes": {
-    "de": "Neu: Story-Videos bis 3 Minuten, Kleinanzeigen als laufendes Band, Ziehen zum Aktualisieren, Sponsor-Bilder laufen automatisch, Updates direkt in der App.",
-    "tr": "Yeni: 3 dakikaya kadar story videoları, kayan mahalle ilanları, aşağı çekerek yenileme, sponsor resimleri kendiliğinden kayıyor, güncellemeler artık uygulamanın içinden.",
-    "en": "New: story videos up to 3 minutes, classifieds as a running strip, pull to refresh, sponsor pictures run by themselves, updates inside the app."
+    "de": "Neu: İslam-Seite (Gebetszeiten nach Standort, Qibla-Kompass, Moscheen, Gedenkanzeigen), 34 Live-Radios, 🎁 Deals & Gratis in Berlin, eine WhatsApp-Gruppe, täglich neue Karten in den Stories.",
+    "tr": "Yeni: İslam sayfası (konuma göre namaz vakitleri, kıble pusulası, camiler, vefat ilanları), 34 canlı radyo, 🎁 Berlin'de fırsatlar & bedava, tek WhatsApp grubu, her gün yeni story kartları.",
+    "en": "New: Islam page (prayer times by location, qibla compass, mosques, death notices), 34 live radios, 🎁 deals & free things in Berlin, one WhatsApp group, new story cards every day."
   },
   "beta": {
     "versionCode": 77,
