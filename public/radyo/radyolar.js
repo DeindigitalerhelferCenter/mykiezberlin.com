@@ -11,10 +11,12 @@ window.MK_RADIOS = [
   { name: "TRT Nağme", group: "Türkçe", url: "https://rd-trtnagme.medya.trt.com.tr/master.m3u8", web: "https://www.trtdinle.com/" },
   { name: "Power Türk", group: "Türkçe", url: "https://live.powerapp.com.tr/powerturk/abr/powerturk/128/playlist.m3u8", web: "https://www.powerapp.com.tr/" },
   { name: "Kral FM", group: "Türkçe", url: "https://dygedge2.radyotvonline.net/kralfm/playlist.m3u8", web: "https://www.kralmuzik.com.tr/" },
-  { name: "Süper FM", group: "Türkçe", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM_SC", web: "https://www.superfm.com.tr/" },
+  // 2026-12-03: Süper FM + Joy Türk (streamtheworld) send only ~2 s of sound outside Türkiye (all their addresses, tested 30 s) – hidden until a working address is found
+  // { name: "Süper FM", group: "Türkçe", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM_SC", web: "https://www.superfm.com.tr/" },
   { name: "Best FM", group: "Türkçe", url: "https://ssldyg.radyotvonline.com/best/bestfm.stream/playlist.m3u8", web: "https://www.bestfm.com.tr/" },
-  { name: "Joy Türk", group: "Türkçe", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_SC", web: "https://www.joyturk.com.tr/" },
-  { name: "Radyo Fenomen", group: "Türkçe", url: "https://live.radyofenomen.com/fenomen/128/icecast.audio", web: "https://www.radyofenomen.com/" },
+  // { name: "Joy Türk", group: "Türkçe", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_SC", web: "https://www.joyturk.com.tr/" },
+  // 2026-12-03: the main Fenomen channel answers 404 now -> "Fenomen Türk" of the same station (tested 30 s)
+  { name: "Radyo Fenomen", group: "Türkçe", url: "https://live.radyofenomen.com/fenomenturk/128/icecast.audio", web: "https://www.radyofenomen.com/" },
   { name: "104.6 RTL", group: "Berlin · Deutsch", url: "https://stream.104.6rtl.com/rtl-live/mp3-192/web/", web: "https://www.104.6rtl.com/" },
   { name: "98.8 KISS FM", group: "Berlin · Deutsch", url: "https://stream.kissfm.de/kissfm/mp3-128/web/", web: "https://www.kissfm.de/" },
   { name: "ENERGY Berlin", group: "Berlin · Deutsch", url: "https://frontend.streamonkey.net/energy-berlin/stream/mp3", web: "https://www.energy.de/berlin" },

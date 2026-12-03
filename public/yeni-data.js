@@ -6,7 +6,7 @@
 (function (g) {
   "use strict";
   var ITEMS = [
-    { key: "radyo", v: 2, added: "2026-12-02", emoji: "📻", title: "Radyolarımızı dinlediniz mi?", sub: "36 canlı radyo – tek tıkla, ücretsiz", points: ["Türkçe: TRT, Kral, Power Türk, Metropol FM…", "Berlin: 104.6 RTL, KISS FM, radioeins…", "Dini radyolar: Diyanet, Kur'an Radyo…"], link: "/radyo/", cta: "mykiezberlin.com/radyo", cats: [] },
+    { key: "radyo", v: 2, added: "2026-12-02", emoji: "📻", title: "Radyolarımızı dinlediniz mi?", sub: "34 canlı radyo – tek tıkla, ücretsiz", points: ["Türkçe: TRT, Kral, Power Türk, Metropol FM…", "Berlin: 104.6 RTL, KISS FM, radioeins…", "Dini radyolar: Diyanet, Kur'an Radyo…"], link: "/radyo/", cta: "mykiezberlin.com/radyo", cats: [] },
     { key: "namaz", v: 2, added: "2026-12-02", emoji: "🕰", title: "Berlin namaz vakitleri", sub: "Diyanet'in resmî vakitleri – DİTİB ile aynı", points: ["Sıradaki vakte geri sayım", "Vakit girince hatırlatma", "7 günlük vakit tablosu"], link: "/islam/#namaz-h", cta: "mykiezberlin.com/islam", cats: ["islam"] },
     { key: "kible", v: 2, added: "2026-12-02", emoji: "🧭", title: "Kıble nerede?", sub: "Telefonunuz pusula olsun", points: ["Berlin'den kıble: 137° Güneydoğu", "Android ve iPhone'da çalışır", "Konumunuza göre hesaplar"], link: "/islam/#kible-h", cta: "mykiezberlin.com/islam", cats: ["islam"] },
     { key: "camiler", v: 2, added: "2026-12-02", emoji: "🕌", title: "Berlin'in camileri", sub: "64 cami – adres, yol tarifi, sokak görünümü", points: ["İsim veya semtle arayın", "Yakınımdaki camiler", "Tek dokunuşla yol tarifi"], link: "/islam/#camiler-h", cta: "mykiezberlin.com/islam", cats: ["islam"] },
