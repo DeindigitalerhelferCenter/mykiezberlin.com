@@ -127,7 +127,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   try {
     const cur = tarihIsoNow(now), y = globalThis.mkYeni && globalThis.mkYeni.posterOf(cur.iso);
     if (y) {
-      const key = "stories/yeni/" + y.key + ".webp";
+      const key = "stories/yeni/" + (globalThis.mkYeni.file ? globalThis.mkYeni.file(y) : y.key + ".webp"); // 2026-12-03: owner's new pictures
       let at = 0; while (at < out.length && /^(esma|tarih|vefat)_/.test(String(out[at].id))) at++;
       out.splice(at, 0, { id: "yeni_" + cur.iso, headline: "Yeni: " + y.title, subtext: y.sub + " · " + y.points.join(" · "), kiez: "My Kiez Berlin", kind: "info", author: "My Kiez Berlin",
         media_key: key, media_type: "image", duration_hours: 24, approved_at: now - (24 * 3600000 - cur.endsInMs), link: "https://mykiezberlin.com" + y.link,
