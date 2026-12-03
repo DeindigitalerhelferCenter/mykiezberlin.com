@@ -119,7 +119,9 @@ export async function refreshSuggestions(env, database, force = false) {
   await dealsTables(database);
   const now = Date.now();
   const last = await getState(database, "lastFetch", 0);
-  if (!force && now - last < 6 * 3600000) return { skipped: true };
+  const firstAuto = !(await getState(database, "autoV1", 0)); // 2026-12-03: the new auto rule runs once at once, then every 6 h
+  if (!force && !firstAuto && now - last < 6 * 3600000) return { skipped: true };
+  if (firstAuto) await setState(database, "autoV1", now);
   await setState(database, "lastFetch", now);
   let added = 0;
   for (const s of SOURCES) {
