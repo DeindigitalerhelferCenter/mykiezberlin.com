@@ -46,6 +46,13 @@ fun IslamRadioQuickLinks(language: AppLanguage, onOpen: (String) -> Unit) {
             Brush.linearGradient(listOf(Color(0xFF0B3D2E), Color(0xFFD4AF37)))
         ) { onOpen("https://mykiezberlin.com/islam/") }
     }
+    // 2026-12-03 (owner "UYGULA"): "🎁 Fırsatlar & Bedava" – free things, openings, codes, deals, compare & save (page inside the app)
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp)) {
+        Tile(
+            Modifier.weight(1f), "🎁", if (tr) "Fırsatlar & Bedava" else "Deals & Gratis", if (tr) "Kupon, indirim, yeni açılış, tasarruf" else "Gutscheine, Rabatte, Neueröffnungen",
+            Brush.linearGradient(listOf(Color(0xFFFF3D6E), Color(0xFFFF8A00)))
+        ) { onOpen("https://mykiezberlin.com/firsatlar/") }
+    }
     // 2026-12-03 (owner): small, quiet link to the death notices (no pop-up anywhere)
     Text(
         if (tr) "🕊 Vefat ilanları" else "🕊 Traueranzeigen (Vefat ilanları)",
