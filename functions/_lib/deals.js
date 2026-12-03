@@ -119,9 +119,9 @@ export async function refreshSuggestions(env, database, force = false) {
   await dealsTables(database);
   const now = Date.now();
   const last = await getState(database, "lastFetch", 0);
-  const firstAuto = !(await getState(database, "autoV1", 0)); // 2026-12-03: the new auto rule runs once at once, then every 6 h
+  const firstAuto = !(await getState(database, "autoV2", 0)); // 2026-12-03: the new auto rule runs once at once, then every 6 h
   if (!force && !firstAuto && now - last < 6 * 3600000) return { skipped: true };
-  if (firstAuto) await setState(database, "autoV1", now);
+  if (firstAuto) await setState(database, "autoV2", now);
   await setState(database, "lastFetch", now);
   let added = 0;
   for (const s of SOURCES) {
@@ -188,14 +188,21 @@ Keine Übertreibung, keine erfundenen Preise oder Daten.`;
 // never by itself: cars, travel abroad, contracts / tariffs / subscriptions, credit, insurance, raffles, very expensive things.
 const NO_AUTO = /auto|bmw|mercedes|audi|vw|neuwagen|leasing|reise|flug|hotel|urlaub|kreuzfahrt|p\.p\.|vertrag|tarif|allnet|flat|mtl\.|monatlich|abo|abonnement|kredit|versicherung|darlehen|versand aus|import|gewinnspiel|verlosung|adventskalender|casino|wetten|erotik/i;
 const TOO_EXPENSIVE = /(\d{3,})[.,]?\d*\s?€/;
+// "free" with a price or a later fee is not free (e.g. "6 Monate gratis, danach 17,50 €", "Box für 9,99 € + Gratis-Geschenk")
+const PAID_LATER = /danach|anschlie(ß|ss)end|ab dem \d+\.? monat|monate? gratis|probeabo|probe-abo|kündig/i;
+const PRICE = /(\d+)[.,](\d{2})\s?€|(\d+)\s?€/;
 export function solid(d) {
-  const t = String(d.title_de || "");
-  if (NO_AUTO.test(t)) return false;
+  const t = String(d.title_de || "") + " " + String(d.text_de || "");
+  if (NO_AUTO.test(t) || PAID_LATER.test(t)) return false;
+  if (d.cat === "bedava") { const p = t.match(PRICE); if (p && !/^0+$/.test(p[1] || p[3] || "") ) return false; }
   const m = t.match(TOO_EXPENSIVE); if (m && Number(m[1]) > 150) return false;
   if (d.source === "Mit Vergnügen Berlin") return d.cat === "acilis" || d.cat === "bedava";
   return d.cat === "bedava" || d.cat === "kupon" || d.cat === "market";
 }
 export async function autoApprove(env, database, now) {
+  // deals that went live by themselves but do not pass the (stricter) rules any more -> hidden
+  const { results: liveAuto } = await database.prepare(`SELECT id, cat, title_de, text_de, source FROM deals WHERE status = 'live' AND origin = 'auto-ok'`).all();
+  for (const d of liveAuto || []) if (!solid(d)) await database.prepare(`UPDATE deals SET status = 'hidden' WHERE id = ?`).bind(d.id).run();
   const { results } = await database.prepare(`SELECT * FROM deals WHERE status = 'pending' AND origin = 'auto' AND created_at > ? ORDER BY created_at DESC LIMIT 40`).bind(now - 2 * 86400000).all();
   let n = 0;
   for (const d of results || []) {
