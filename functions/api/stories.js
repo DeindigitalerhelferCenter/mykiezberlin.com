@@ -4,6 +4,7 @@ import { gunStory } from "../_lib/islam-daily.js"; // 2026-12-02 (owner "UYGULA"
 import { mubarekStories } from "../_lib/mubarek-card.js"; // 2026-12-02 (owner "UYGULA"): own card per religious day
 import { tarihIsoNow, tarihStory } from "../_lib/tarih-card.js"; // 2026-12-02 (owner "UYGULA 1 2"): server-drawn "Tarihte Bugün" (Hijri + Diyanet + admin changes)
 import "../../public/yeni-data.js"; // 2026-12-02 (owner "UYGULA" 7): globalThis.mkYeni – daily "Yeni eklenenler" poster
+import { affSettings, isAffiliate, liveDeals } from "../_lib/deals.js"; // 2026-12-03 (owner): daily "Fırsat" story
 import "../../public/esma-daily.js"; // 2026-11-30 (owner): globalThis.mkEsma – "Günün Esması" first in the list (web + app)
 import { safeLink } from "../_lib/blocklist.js";
 import { telegramSweep } from "../_lib/telegram.js";
@@ -133,6 +134,23 @@ export async function onRequestGet({ request, env, waitUntil }) {
         media: [{ key, type: "image", caption: "", overlay: null }], deal: null, cats: y.cats || [] });
     }
   } catch (x) { /* poster is optional */ }
+  // 2026-12-03 (owner "UYGULA"): the best live deal of the day (affiliate / priority first) as a story, folder "Güncel indirimler".
+  // Picture: category poster /assets/firsat/<cat>.webp (static); link /go/<id> (counts the click, affiliate link).
+  try {
+    const cur = tarihIsoNow(now), deals = await liveDeals(database, now, 30);
+    if (deals.length) {
+      const day = Math.floor(Date.parse(cur.iso + "T00:00:00Z") / 86400000);
+      const aff = await affSettings(database);
+      const top = deals.filter((d) => isAffiliate(d, aff) || d.prio > 0);
+      const pick = (top.length ? top : deals)[day % (top.length || deals.length)];
+      const key = "stories/firsat/" + pick.cat + ".webp";
+      const anz = isAffiliate(pick, aff) ? " · Anzeige" : "";
+      let at = 0; while (at < out.length && /^(esma|tarih|vefat|yeni)_/.test(String(out[at].id))) at++;
+      out.splice(at, 0, { id: "firsat_" + cur.iso, headline: "🎁 " + (pick.title_tr || pick.title_de) + anz, subtext: [pick.text_tr || pick.text_de, pick.code ? "Kod: " + pick.code : "", "Angaben ohne Gewähr"].filter(Boolean).join(" · "),
+        kiez: pick.kiez || "Berlin", kind: "angebot", author: "My Kiez Berlin", media_key: key, media_type: "image", duration_hours: 24, approved_at: now - (24 * 3600000 - cur.endsInMs),
+        link: "https://mykiezberlin.com/go/" + pick.id, media: [{ key, type: "image", caption: "", overlay: null }], deal: null, cats: ["angebote"] });
+    }
+  } catch (x) { /* deal story is optional */ }
   return json({ stories: out });
 }
 

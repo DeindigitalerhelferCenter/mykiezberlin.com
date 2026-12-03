@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fırsatlar & Bedava · My Kiez Berlin</title>
+<meta name="description" content="Berlin'de bedava etkinlikler, yeni açılışlar, kupon kodları, market ve online indirimler – My Kiez Berlin. Gratis in Berlin, Neueröffnungen, Gutscheincodes und Deals.">
+<!-- 2026-12-03 (owner "UYGULA"): "🎁 Fırsatlar & Bedava" – data /api/deals, click /go/<id> (counts, affiliate). -->
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --txt:#16181d; --soft:#5f6675; --line:#e3e6ee; --red:#E30613; --acc:#ff8a00; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e1117; --card:#171b23; --txt:#eef1f6; --soft:#a3abba; --line:#2a303b; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--txt); font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif }
+  header { text-align:center; padding:22px 16px 10px; background:linear-gradient(135deg,#ff3d6e,#ff8a00 60%,#ffd23f); color:#fff }
+  header a.home { color:#fff; font-size:13px; opacity:.9 }
+  header h1 { margin:8px 0 4px; font-size:28px; text-shadow:0 2px 8px rgba(0,0,0,.2) }
+  header p { margin:0; font-size:14px; opacity:.95 }
+  main { max-width:1200px; margin:0 auto; padding:12px 16px 40px }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:6px 0 10px }
+  .chips button { flex:none; border:1px solid var(--line); background:var(--card); color:var(--txt); border-radius:999px; padding:7px 13px; font:inherit; font-size:14px; cursor:pointer }
+  .chips button.on { background:var(--txt); color:var(--bg); border-color:var(--txt) }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr)); gap:12px }
+  .d { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:6px; box-shadow:0 2px 10px rgba(0,0,0,.05) }
+  .d .top { display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:12px }
+  .tag { border-radius:999px; padding:2px 9px; font-weight:800; color:#fff }
+  .t-bedava { background:#16a34a } .t-acilis { background:#9333ea } .t-kupon { background:#ea580c } .t-market { background:#0284c7 } .t-online { background:#475569 }
+  .anz { background:#fde68a; color:#78350f; border-radius:6px; padding:1px 6px; font-weight:800 }
+  .d h3 { margin:2px 0 0; font-size:17px; line-height:1.25 } .d .de { color:var(--soft); font-size:13px; margin:0 }
+  .d p.x { margin:2px 0; font-size:14px; color:var(--soft) }
+  .code { display:flex; gap:6px; align-items:center } .code b { font-family:ui-monospace,Consolas,monospace; border:2px dashed var(--acc); border-radius:8px; padding:4px 10px; letter-spacing:.06em }
+  .code button, .rep { border:1px solid var(--line); background:transparent; color:var(--soft); border-radius:8px; padding:4px 9px; font:inherit; font-size:12px; cursor:pointer }
+  .go { margin-top:auto; display:block; text-align:center; background:var(--red); color:#fff; border-radius:12px; padding:10px; font-weight:800; text-decoration:none }
+  .meta { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--soft) }
+  .empty { color:var(--soft); text-align:center; padding:30px }
+  details.sub { margin-top:22px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 14px }
+  details.sub summary { cursor:pointer; font-weight:800 }
+  .sub label { display:block; font-size:13px; color:var(--soft); margin:8px 0 }
+  .sub input, .sub textarea, .sub select { display:block; width:100%; margin-top:3px; padding:9px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--txt); font:inherit }
+  .sub button.send { margin-top:10px; background:var(--red); color:#fff; border:0; border-radius:999px; padding:10px 20px; font:inherit; font-weight:800; cursor:pointer }
+  footer { max-width:1200px; margin:0 auto; padding:0 16px 30px; color:var(--soft); font-size:12px }
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="/">← My Kiez Berlin</a>
+  <h1>🎁 Fırsatlar & Bedava</h1>
+  <p>Berlin'de bedava · yeni açılışlar · kupon kodları · indirimler<br>Gratis in Berlin · Neueröffnungen · Gutscheincodes · Deals</p>
+</header>
+<main>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="list"><p class="empty">yükleniyor…</p></div>
+  <details class="sub" id="sub">
+    <summary>📣 Yeni açılış veya indirim bildir · Neueröffnung / Angebot melden</summary>
+    <p style="font-size:13px;color:var(--soft)">Dükkânınızın açılışını veya indiriminizi ücretsiz bildirin. Ekibimiz kontrol ettikten sonra yayınlanır. · Kostenlos melden – wir prüfen und veröffentlichen.</p>
+    <form id="f">
+      <label>Başlık · Titel *<input name="title" required maxlength="120" placeholder="ör. Neues Café in Neukölln – 1. Kaffee gratis"></label>
+      <label>Kısa açıklama · Kurzbeschreibung<textarea name="text" rows="2" maxlength="300"></textarea></label>
+      <label>Link (https://…) *<input name="url" required type="url" maxlength="500"></label>
+      <label>Tür · Art<select name="cat"><option value="acilis">🎉 Yeni açılış · Neueröffnung</option><option value="bedava">🎁 Bedava · Gratis</option><option value="kupon">🏷 Kupon kodu · Gutscheincode</option><option value="market">🛒 Market</option><option value="online">💻 Online</option></select></label>
+      <label>Kupon kodu (varsa) · Code<input name="code" maxlength="40"></label>
+      <label>Semt · Kiez<input name="kiez" maxlength="40" placeholder="ör. Neukölln"></label>
+      <label>Bitiş tarihi · gültig bis<input name="ends" type="date"></label>
+      <label>Telefon veya e-posta (yayınlanmaz) · Kontakt *<input name="contact" required maxlength="120"></label>
+      <button class="send" type="submit">Gönder · Senden</button> <span id="fs" style="font-size:13px"></span>
+    </form>
+  </details>
+</main>
+<footer>
+  Angaben ohne Gewähr · Bilgiler garanti edilmez. Fırsatlar ilgili firmanın kendi sayfasına yönlendirir; koşullar orada geçerlidir.
+  <b>Anzeige</b> işaretli linkler satış ortaklığı (affiliate) linkleridir: oradan alışveriş yapılırsa My Kiez Berlin küçük bir komisyon alabilir – sizin için fiyat değişmez. ·
+  Mit „Anzeige" markierte Links sind Affiliate-Links: Bei einem Kauf erhält My Kiez Berlin ggf. eine Provision, der Preis ändert sich für dich nicht.
+</footer>
+<script src="firsatlar.js?v=1"></script>
+<script src="/piano.js?v=2" data-sel=".d"></script>
+</body>
+</html>

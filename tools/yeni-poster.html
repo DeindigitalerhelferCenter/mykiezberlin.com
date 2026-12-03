@@ -26,6 +26,7 @@
 </style></head>
 <body><div id="p"></div>
 <script src="../public/yeni-data.js"></script>
+<script src="firsat-posters.js"></script>
 <script>
 var THEMES = {
   radyo:   { a: "#ff3d6e", b: "#5b12c9", acc: "#ffe14d", dark: "#2a0a3d", art: "waves" },
@@ -37,6 +38,11 @@ var THEMES = {
   gunun:   { a: "#f39c12", b: "#5a2a00", acc: "#fff3c4", dark: "#4a2300", art: "rays" },
   esma:    { a: "#7b2ff7", b: "#170838", acc: "#ffd700", dark: "#170838", art: "sparkle" },
   tarih:   { a: "#b85c38", b: "#2e170d", acc: "#ffe0b2", dark: "#2e170d", art: "scroll" },
+  "firsat-bedava": { a: "#16a34a", b: "#052e1a", acc: "#bbf7d0", dark: "#052e1a", art: "sparkle" },
+  "firsat-acilis": { a: "#9333ea", b: "#2e1065", acc: "#f5d0fe", dark: "#2e1065", art: "rays" },
+  "firsat-kupon":  { a: "#f97316", b: "#431407", acc: "#fed7aa", dark: "#431407", art: "scroll" },
+  "firsat-market": { a: "#0ea5e9", b: "#082f49", acc: "#bae6fd", dark: "#082f49", art: "calendar" },
+  "firsat-online": { a: "#ef4444", b: "#3f0d0d", acc: "#fecaca", dark: "#3f0d0d", art: "waves" },
   "default": { a: "#0f9b6c", b: "#062218", acc: "#f0d682", dark: "#062218", art: "sparkle" }
 };
 function rnd(s) { return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
@@ -63,7 +69,7 @@ function art(kind, t) {
 function star(x, y, r, c, o) { var p = [], i; for (i = 0; i < 8; i++) { var rr = i % 2 ? r * 0.38 : r, a = i * Math.PI / 4; p.push((x + rr * Math.sin(a)).toFixed(1) + "," + (y - rr * Math.cos(a)).toFixed(1)); } return '<polygon points="' + p.join(" ") + '" fill="' + c + '" fill-opacity="' + o.toFixed(2) + '"/>'; }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 function draw(key) {
-  var it = (window.mkYeni.ITEMS || []).filter(function (x) { return x.key === key; })[0]; if (!it) return "no item";
+  var it = (window.mkYeni.ITEMS || []).concat(window.MK_POSTER_EXTRA || []).filter(function (x) { return x.key === key; })[0]; if (!it) return "no item";
   var t = THEMES[key] || THEMES["default"], p = document.getElementById("p");
   p.style.setProperty("--acc", t.acc); p.style.setProperty("--dark", t.dark); p.style.setProperty("--glow", t.acc + "99");
   p.innerHTML = '<div class="bg" style="background:radial-gradient(1200px 900px at 20% 10%,' + t.a + ',transparent 70%),radial-gradient(1000px 900px at 90% 90%,' + t.a + '55,transparent 70%),linear-gradient(160deg,' + t.a + ' 0%,' + t.b + ' 75%)"></div>' +
