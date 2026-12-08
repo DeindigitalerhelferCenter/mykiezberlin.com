@@ -102,8 +102,20 @@ export function berlinSlot(now = Date.now()) {
     .formatToParts(new Date(now)).map((p) => [p.type, p.value]));
   const hour = Number(parts.hour);
   const slotHour = [...NEWS_SLOTS].reverse().find((h) => h <= hour);
-  if (slotHour == null) return { slot: "", hour };
-  return { slot: `${parts.year}-${parts.month}-${parts.day}-${String(slotHour).padStart(2, "0")}`, hour };
+  const day = `${parts.year}-${parts.month}-${parts.day}`; // 2026-12-08: Berlin date (the list of the night needs it)
+  if (slotHour == null) return { slot: "", hour, day };
+  return { slot: `${day}-${String(slotHour).padStart(2, "0")}`, hour, day };
+}
+
+// 2026-12-08 (owner: "admin 24 saat paylaşabilmeli, gece de acil haberler otomatik"): 00–06 Berlin has no 2-hour slot;
+// the night gets ONE own list "<date>-00" (hour 00 is never a normal slot). Normal slots stay 06–22.
+export function nightSlot(now = Date.now()) {
+  const b = berlinSlot(now);
+  return b.slot ? "" : `${b.day}-00`;
+}
+/** The list the admin and the auto step work on now: the 2-hour slot (06–22) or the night list (00–06). */
+export function activeSlot(now = Date.now()) {
+  return berlinSlot(now).slot || nightSlot(now);
 }
 
 function strip(s) {
@@ -398,7 +410,7 @@ export async function saveItems(database, slot, items) {
 /** Makes the list of the current slot if it does not exist yet. Returns the slot or null outside 06–22. */
 export async function ensureCurrentSlot(env, database, opts = {}) {
   await ensureNews(database);
-  const { slot } = berlinSlot();
+  const slot = opts.slot || berlinSlot().slot; // 2026-12-08: opts.slot = the night list
   if (!slot) return null;
   const now = Date.now();
   let have = await getSlot(database, slot);
@@ -692,15 +704,24 @@ export async function newsSweep(env, database, origin) {
     await ensureNews(database);
     const last = await database.prepare(`SELECT value FROM news_state WHERE id = 'sweep'`).first();
     // 2026-11-21: every minute while the current list is not complete, else every 5 minutes
-    const cur = berlinSlot().slot ? await getSlot(database, berlinSlot().slot) : null;
+    // 2026-12-08 (owner): at night (00–06) the night list "<date>-00" – only when the auto mode is on
+    const flags0 = await readFlags(database);
+    const night = !berlinSlot().slot;
+    const sid = night ? (flags0.newsAuto ? nightSlot() : "") : berlinSlot().slot;
+    const cur = sid ? await getSlot(database, sid) : null;
     const busy = !cur || !cur.items.length || cur.items.some((x) => x.written === false);
     if (last && Date.now() - last.value < (busy ? 60000 : 5 * 60000)) return;
     await database.prepare(`INSERT INTO news_state (id, value) VALUES ('sweep', ?) ON CONFLICT(id) DO UPDATE SET value = excluded.value`).bind(Date.now()).run();
     step = "list";
     await sweepLog(database, step);
-    const s = await ensureCurrentSlot(env, database, { write: 1 });
+    const s = await ensureCurrentSlot(env, database, { write: 1, slot: sid || undefined });
     step = s ? `list ${s.items.length} open ${s.items.filter((x) => x.written === false).length} done ${s.auto_done ? 1 : 0}` : "no slot (22-06)";
     await sweepLog(database, step);
+    // 2026-12-08 (owner: "yeni aktüel ve Eilmeldung'lar her zaman otomatik"): new urgent news between the lists and at night
+    if (s && flags0.newsAuto) {
+      const n = await urgentTopUp(env, database, s).catch((e) => { sweepLog(database, "urgent", e); return 0; });
+      if (n) { await sweepLog(database, `urgent +${n} (${s.slot})`); const fresh = await getSlot(database, s.slot); if (fresh) s.items = fresh.items; }
+    }
     if (!busy) {
       await upgradeOldNews(env, database, origin).catch(() => {});
       await fixNews2311(env, database).catch(() => {}); // 2026-11-23: once
@@ -716,7 +737,8 @@ export async function newsSweep(env, database, origin) {
     if (!pickedHere.length && (!flags.newsAuto || !s.items.length)) { await sweepLog(database, flags.newsAuto ? "empty list" : "auto off"); return; }
     const vis = s.items.filter((x) => !x.hidden && !x.noText); // 2026-11-22: hidden ("kapalı") topics are not shared; 2026-11-23: nor topics without text
     const autoIds = s.auto_done || !flags.newsAuto ? [] : [...vis.filter((x) => x.urgent).map((x) => x.id), ...vis.filter((x) => !x.urgent).slice(0, AUTO_COUNT).map((x) => x.id)];
-    const ids = [...new Set([...autoIds, ...pickedHere.map((x) => x.id)])]; // 2026-11-23: urgent + first 3 + every ticked topic
+    // 2026-12-08: at night only urgent topics go out by themselves (the admin can share the others by hand)
+    const ids = [...new Set([...(night ? autoIds.filter((id) => (s.items.find((y) => y.id === id) || {}).urgent) : autoIds), ...pickedHere.map((x) => x.id)])]; // 2026-11-23: urgent + first 3 + every ticked topic
     // 2026-11-22 (owner: "otomatik haber çalışmıyor"): ONE picture per step (3–4 at once were cut after 30 s);
     // times stay: first one now, the next ones + interval; auto_done only when all are out.
     const st = await readSettings(database);
@@ -736,6 +758,27 @@ export async function newsSweep(env, database, origin) {
     // never break the story list
     await sweepLog(database, step, e);
   }
+}
+
+/** 2026-12-08 (owner): every 20 min new urgent news (Eilmeldung) of the real sources are added to the current list
+ * (also the night list) and ticked, so the auto step shares them at once. Max. 2 per check, never a topic of the last 24 h. */
+export async function urgentTopUp(env, database, s) {
+  const last = await database.prepare(`SELECT value FROM news_state WHERE id = 'urgent_topup'`).first().catch(() => null);
+  if (last && Date.now() - Number(last.value) < 20 * 60000) return 0;
+  await database.prepare(`INSERT INTO news_state (id, value) VALUES ('urgent_topup', ?) ON CONFLICT(id) DO UPDATE SET value = excluded.value`).bind(Date.now()).run();
+  const seen = new Set(await seenTopics(database).catch(() => []));
+  for (const x of s.items) { if (x.orig) seen.add(x.orig); if (x.title_de) seen.add(x.title_de); }
+  const list = [...seen];
+  const all = await collectNews();
+  const fresh = all.filter((n) => isUrgent(n) && (!n.date || Date.now() - n.date < 6 * 3600000) && !seen.has(cut(n.title, 160)) && !list.some((x) => sameTopic(x, n.title)));
+  const stamp = Date.now() % 1000000;
+  const add = dropSameTopics(fresh.map((n) => ({ urgent: true, source: n.source, url: n.url, teaser: cut(n.teaser, 400), title_de: cut(n.title, 90), text_de: cut(n.teaser, 420), title_tr: "", text_tr: "", title_en: "", text_en: "", orig: cut(n.title, 160), noAi: !env.AI, written: !env.AI, published: "", picked: true, topup: Date.now() })), (x) => x.orig)
+    .slice(0, 2).map((x, i) => ({ ...x, id: `u${stamp}-${i}` }));
+  if (!add.length) return 0;
+  const cur = await getSlot(database, s.slot);
+  if (!cur) return 0;
+  await saveItems(database, s.slot, [...add, ...cur.items]);
+  return add.length;
 }
 
 // ---- 2026-11-23 (owner: "bazen ikisi de Almanca") ----
