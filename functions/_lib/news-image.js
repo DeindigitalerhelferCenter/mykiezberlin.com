@@ -189,14 +189,8 @@ export async function renderNewsImage(parts, opts = {}) {
     fitTo: { mode: "original" },
     font: { fontBuffers: [new Uint8Array(fontBold), new Uint8Array(fontRegular)], defaultFontFamily: "Noto Sans", loadSystemFonts: false },
   });
-  return pngAndFree(r); // 2026-12-08: free the wasm memory (before: Error 1102 / 503 in the admin preview)
-}
-
-// 2026-12-08 (owner: "ön izleme hep hata veriyor"): the resvg objects were never freed -> every picture kept ~16 MB of
-// wasm memory, after a few pictures the worker stopped with Error 1102 (503). Same fix as tarih-card.js renderPng (2026-12-02).
-function pngAndFree(r) {
-  const img = r.render();
-  try { return img.asPng(); } finally { try { img.free(); } catch (e) {} try { r.free(); } catch (e) {} }
+  const png = r.render().asPng();
+  return png;
 }
 
 function toBase64(buffer) {
@@ -235,11 +229,7 @@ export async function bgColors(background) {
   await init();
   const w = 54, h = 96;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><image href="data:${background.mime};base64,${toBase64(background.bytes)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/></svg>`;
-  // 2026-12-08: the small render is freed too (wasm memory stayed used -> Error 1102)
-  const rs = new Resvg(svg, { fitTo: { mode: "width", value: w } });
-  const ri = rs.render();
-  let px;
-  try { px = ri.pixels.slice(); } finally { try { ri.free(); } catch (e) {} try { rs.free(); } catch (e) {} }
+  const px = new Resvg(svg, { fitTo: { mode: "width", value: w } }).render().pixels;
   const y0 = Math.floor((SAFE_TOP / H) * h), y1 = Math.floor((SAFE_BOTTOM / H) * h);
   let lum = 0, n = 0, hx = 0, hy = 0, sw = 0;
   for (let y = y0; y < y1; y++) for (let x = 0; x < w; x++) {
@@ -334,7 +324,7 @@ export async function renderNewsClean(parts, opts) {
     fitTo: { mode: "original" },
     font: { fontBuffers: [new Uint8Array(fontBold), new Uint8Array(fontRegular)], defaultFontFamily: "Noto Sans", loadSystemFonts: false },
   });
-  return pngAndFree(r); // 2026-12-08: free the wasm memory
+  return r.render().asPng();
 }
 
 // ---- 2026-11-23 evening (owner "UYGULA 3-4"): spread layout on the owner's backgrounds ----
@@ -424,5 +414,5 @@ export async function renderNewsSpread(parts, opts) {
     fitTo: { mode: "original" },
     font: { fontBuffers: [new Uint8Array(fontBold), new Uint8Array(fontRegular)], defaultFontFamily: "Noto Sans", loadSystemFonts: false },
   });
-  return pngAndFree(res); // 2026-12-08: free the wasm memory
+  return res.render().asPng();
 }

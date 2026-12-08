@@ -82,12 +82,11 @@
     if (onDelete) document.getElementById("admin-news-lb-del").onclick = function () { close(); onDelete(); };
   }
 
-  function previewUrl(slot, id, ownPick, ownFile) {
+  function previewUrl(slot, id) {
     var fd = new FormData();
     fd.append("action", "preview"); fd.append("slot", slot); fd.append("id", id);
     fd.append("lang", (document.getElementById("admin-news-lang") || {}).value || "tr-de");
-    if (ownFile) fd.append("background", ownFile, "bg.jpg"); // 2026-12-08: preview with the picture the admin chose
-    var pk = ownPick || previewPick();
+    var pk = previewPick();
     if (pk.charAt(0) === "t") fd.append("template", pk.slice(1)); else { fd.append("template", "0"); if (pk) fd.append("bgPick", pk); }
     return fetch("/api/news-stories", { method: "POST", headers: { "x-admin-token": token() }, body: fd, cache: "no-store" })
       .then(function (r) { return r.ok && /image/.test(r.headers.get("content-type") || "") ? r.blob() : null; })
@@ -145,7 +144,7 @@
     if (!view || !token()) return;
     var b = document.getElementById("admin-news");
     if (!b) { b = document.createElement("div"); b.id = "admin-news"; b.style.cssText = CARD; view.insertBefore(b, view.firstChild); }
-    b.innerHTML = '<b style="font-size:15px;color:#fff">📰 Haber story\'leri · Nachrichten-Stories</b> <span style="color:#8b949e">(otomatik 06–22 her 2 saatte · gece sadece acil/EIL · elle 24 saat)</span><div id="admin-news-body">…</div>';
+    b.innerHTML = '<b style="font-size:15px;color:#fff">📰 Haber story\'leri · Nachrichten-Stories</b> <span style="color:#8b949e">(06–22, 2 saatte bir)</span><div id="admin-news-body">…</div>';
     api("GET").then(function (j) {
       var body = document.getElementById("admin-news-body");
       if (!body) return;
@@ -172,7 +171,7 @@
         ' Aralık: <select id="admin-news-gap" style="' + BTN + '">' + GAPS.map(function (o) { return '<option value="' + o[0] + '"' + (Number(ST.gap) === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
         ' <button type="button" id="admin-news-refresh" style="' + BTN + '">🔎 Şimdi analiz et (yeni liste)</button></div>' +
         '<div style="color:#8b949e;margin-bottom:6px">Resme tıkla = büyük ön izleme · Kaynaklar: tagesschau, rbb24, Polizei Berlin, Tagesspiegel, Berliner Zeitung, Morgenpost, taz, Berliner Kurier</div>';
-      if (!j.slots.length) { body.innerHTML = head + '<p style="color:#8b949e">Şu an liste yok. 🔎 "Şimdi analiz et" ile her saatte gerçek kaynaklardan yeni liste yapabilirsin.</p>'; bind(j); return; }
+      if (!j.slots.length) { body.innerHTML = head + '<p style="color:#8b949e">Şu an liste yok (06:00–22:00 arası oluşur).</p>'; bind(j); return; }
       // 2026-11-21: texts are written step by step – look again in 20 s while something is open
       var pending = j.slots.some(function (s) { return !s.items.length || s.items.some(function (x) { return x.written === false; }); });
       clearTimeout(render.t);
@@ -193,8 +192,6 @@
               '<input class="news-f" data-f="title_en" style="' + INP + ';margin-top:4px;font-weight:700" value="' + e(it.title_en) + '" placeholder="Title (EN)">' +
               '<textarea class="news-f" data-f="text_en" rows="3" style="' + INP + ';margin-top:4px" placeholder="Text (EN)">' + e(it.text_en) + "</textarea>" +
               '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="news-prev" style="' + BTN + '">👁 Ön izleme (büyük)</button>' +
-              // 2026-12-08 (owner): share ONE topic now – with the next background or a picture the admin chooses
-              (!it.published ? '<button type="button" class="news-now" style="' + BTN + ';background:#2ea043">📤 Şimdi paylaş</button><button type="button" class="news-now-pick" style="' + BTN + ';background:#1f6feb">🖼 Resim seçip paylaş</button><span class="news-now-out" style="color:#8b949e"></span>' : "") +
               (it.published ? '<button type="button" class="news-again" style="' + BTN + ';background:#1f6feb">🔁 Tekrar paylaş</button><span class="news-again-out" style="color:#8b949e"></span>' : "") +
               (it.hidden ? '<button type="button" class="news-hide" data-act="unhide" style="' + BTN + '">👁 Aç</button>' : '<button type="button" class="news-hide" data-act="hide" style="' + BTN + '">🙈 Kapat (paylaşma)</button>') +
               '<button type="button" class="news-del" style="' + BTN + ';background:#da3633">🗑 Sil</button>' + "</div></div>";
@@ -203,57 +200,6 @@
       }).join("");
       bind(j);
     });
-  }
-
-  // 2026-12-08 (owner: "ŞİMDİ PAYLAŞ ile paylaşmalı, sıradaki arka plan resmiyle ya da kendi seçeceği resimle")
-  // pick = "b:<key>" of the folder, file = own picture (JPEG blob); both empty = the next background (settings)
-  function shareNow(slot, id, pick, file, out, btn) {
-    if (btn) btn.disabled = true;
-    if (out) out.textContent = " ⏳ paylaşılıyor…";
-    var fd = new FormData();
-    fd.append("action", "publish"); fd.append("slot", slot); fd.append("ids", id); fd.append("again", "0");
-    fd.append("lang", (document.getElementById("admin-news-lang") || {}).value || "tr-de");
-    fd.append("gapMinutes", "0"); fd.append("template", "0");
-    if (pick) fd.append("bgPick", pick);
-    if (file) fd.append("background", file, "bg.jpg");
-    return api("POST", fd, true).then(function (r) {
-      if (out) out.textContent = r && r.ok ? (r.published ? " ✓ paylaşıldı" : " zaten paylaşılmıştı") : " Hata: " + ((r && r.error) || "?");
-      setTimeout(render, 1500);
-    }, function () { if (out) out.textContent = " Hata: bağlantı"; if (btn) btn.disabled = false; });
-  }
-  function choosePicture(slot, id, out, btn) {
-    var old = document.getElementById("admin-news-choose");
-    if (old) old.remove();
-    var ov = document.createElement("div");
-    ov.id = "admin-news-choose";
-    ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.9);overflow:auto;padding:14px;color:#fff;font-size:13px";
-    ov.innerHTML = '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><b style="font-size:15px">🖼 Arka plan seç · Hintergrund wählen</b>' +
-      '<label style="' + BTN + ';background:#1f6feb">📁 Telefondan / PC\'den resim<input type="file" id="admin-news-choose-file" accept="image/*,.heic,.heif" style="display:none"></label>' +
-      '<button type="button" id="admin-news-choose-close" style="' + BTN + '">✕ Kapat</button><span id="admin-news-choose-msg" style="color:#8b949e"></span></div>' +
-      '<div style="color:#8b949e;margin-bottom:8px">Resme dokun = metinli ön izleme, sonra \u201cBu resimle paylaş\u201d.</div>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap">' + BGS.map(function (b) {
-        return '<img data-key="' + e(b.key) + '" src="/media/' + e(b.key) + '" alt="" loading="lazy" title="' + e(BG_TAG_NAMES[b.tag] || "Genel") + '" style="width:72px;height:128px;object-fit:cover;border-radius:8px;cursor:pointer">';
-      }).join("") + "</div>";
-    document.body.appendChild(ov);
-    var close = function () { ov.remove(); };
-    document.getElementById("admin-news-choose-close").onclick = close;
-    ov.querySelectorAll("[data-key]").forEach(function (im) {
-      im.onclick = function () {
-        var pick = "b:" + im.getAttribute("data-key");
-        lightbox(previewUrl(slot, id, pick), "Ön izleme · bu resimle", function () { close(); shareNow(slot, id, pick, null, out, btn); }, null, "📤 Bu resimle paylaş");
-      };
-    });
-    var inp = document.getElementById("admin-news-choose-file");
-    inp.onchange = function () {
-      var f = inp.files && inp.files[0];
-      if (!f) return;
-      var msg = document.getElementById("admin-news-choose-msg");
-      msg.textContent = "⏳ resim hazırlanıyor…";
-      toJpeg(f).then(function (jpg) {
-        msg.textContent = "";
-        lightbox(previewUrl(slot, id, "", jpg), "Ön izleme · kendi resmin", function () { close(); shareNow(slot, id, "", jpg, out, btn); }, null, "📤 Bu resimle paylaş");
-      }, function () { msg.textContent = "✕ resim okunamadı"; });
-    };
   }
 
   function bind(j) {
@@ -353,18 +299,6 @@
         fd.append("gapMinutes", "0");
         fd.append("template", "0");
         api("POST", fd, true).then(function (r) { out.textContent = r.ok ? " ✓ tekrar paylaşıldı" : " Hata: " + (r.error || "?"); setTimeout(render, 1500); });
-      };
-    });
-    document.querySelectorAll("#admin-news .news-now").forEach(function (b) {
-      b.onclick = function () {
-        var box = b.closest("[data-id]");
-        shareNow(box.getAttribute("data-slot"), box.getAttribute("data-id"), "", null, box.querySelector(".news-now-out"), b);
-      };
-    });
-    document.querySelectorAll("#admin-news .news-now-pick").forEach(function (b) {
-      b.onclick = function () {
-        var box = b.closest("[data-id]");
-        choosePicture(box.getAttribute("data-slot"), box.getAttribute("data-id"), box.querySelector(".news-now-out"), b);
       };
     });
     var ref = document.getElementById("admin-news-refresh");

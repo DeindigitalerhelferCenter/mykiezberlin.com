@@ -7,7 +7,7 @@
 //   JSON {action:"refresh"} -> builds the current list again (only not yet published topics are lost)
 import { cleanLongText, cleanText, db, isAdmin, json, noDb } from "../_lib/util.js";
 import { setHidden, seenTopics } from "../_lib/news-auto.js";
-import { activeSlot, addBlocked, berlinSlot, buildList, ensureCurrentSlot, ensureNews, getSlot, listBackgrounds, newsParts, pickList, publishItems, readBlocked, readSettings, saveItems, saveSettings, TEMPLATE_COUNT } from "../_lib/news-auto.js";
+import { addBlocked, berlinSlot, buildList, ensureCurrentSlot, ensureNews, getSlot, listBackgrounds, newsParts, pickList, publishItems, readBlocked, readSettings, saveItems, saveSettings, TEMPLATE_COUNT } from "../_lib/news-auto.js";
 import { renderNewsImage } from "../_lib/news-image.js";
 import { readFlags } from "./flags.js";
 import { previewBackground, redrawEditedStory, setBackgroundTag, setPicked } from "../_lib/news-auto.js"; // 2026-11-23 (owner "UYGULA 1-12")
@@ -21,9 +21,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (!database) return noDb();
   // 2026-11-22 (owner: panel "yüklenmiyor"): the slow work (sources, AI) runs in the background, the panel answers at once
   await ensureNews(database);
-  // 2026-12-08 (owner: "adminde her şey 24 saat açık"): at night (00–06) the night list "<date>-00" (texts are written too)
-  if (waitUntil) waitUntil(ensureCurrentSlot(env, database, { write: 1, slot: activeSlot() }).catch(() => {})); else await ensureCurrentSlot(env, database, { write: 1, slot: activeSlot() });
-  const day = berlinSlot().day || (berlinSlot().slot || new Date().toISOString().slice(0, 10)).slice(0, 10); // 2026-12-08: Berlin date (UTC was the day before after midnight)
+  if (waitUntil) waitUntil(ensureCurrentSlot(env, database, { write: 1 }).catch(() => {})); else await ensureCurrentSlot(env, database, { write: 1 });
+  const day = (berlinSlot().slot || new Date().toISOString().slice(0, 10)).slice(0, 10);
   const { results } = await database.prepare(`SELECT slot FROM news_slots WHERE slot LIKE ? ORDER BY slot DESC LIMIT 9`).bind(`${day}%`).all();
   const slots = [];
   for (const r of results) slots.push(await getSlot(database, r.slot));
@@ -34,7 +33,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   // 2026-11-22 (owner: "otomatik haber paylaşmıyor"): status line for the admin – why nothing was shared
   const sweepRow = await database.prepare(`SELECT value FROM news_state WHERE id = 'sweep'`).first().catch(() => null);
   const lastNews = await database.prepare(`SELECT MAX(approved_at) AS t FROM stories WHERE by_admin = 1 AND kind IN ('news','warn') AND media_key LIKE 'stories/news-%'`).first().catch(() => null);
-  const cur = slots.find((x) => x && x.slot === activeSlot()) || null; // 2026-12-08: also the night list
+  const cur = slots.find((x) => x && x.slot === berlinSlot().slot) || null;
   const status = {
     sweepAt: sweepRow ? Number(sweepRow.value) : 0,
     lastNewsAt: lastNews && lastNews.t ? Number(lastNews.t) : 0,
@@ -134,7 +133,7 @@ export async function onRequestPost({ request, env }) {
 
   // 2026-11-22 (owner): "Şimdi analiz et" – a NEW list, fast (choice now, the long texts are written by the next calls)
   if (body.action === "refresh") {
-    const cur = activeSlot(); // 2026-12-08 (owner): the admin scans the real sources 24 h (00–06 = night list "<date>-00")
+    const { slot: cur } = berlinSlot();
     if (!cur) return json({ error: "outside_hours" }, 400);
     const old = await getSlot(database, cur);
     const keep = old ? old.items.filter((x) => x.published) : [];
