@@ -16,6 +16,11 @@ import { tidy } from "./text-polish.js";
 export const NEWS_SLOTS = [6, 8, 10, 12, 14, 16, 18, 20, 22];
 export const NEWS_TOPICS = 10; // 2026-11-23 (owner): 10 topics per list (was 5)
 export const AUTO_COUNT = 3;
+// 2026-12-08 (owner "UYGULA 1 + A + B"): drawing a picture on the server costs ~0.5–1.5 s CPU -> the worker stopped with
+// Error 1102 and /api/stories + /api/ads gave 503 for every visitor of that data centre. The auto step does NOT draw
+// any more: autoNext() gives the next due topic to the admin browser (admin-news.js) or the PC (tools/news-auto-pc.mjs),
+// they draw it and send the finished PNG. true = old way (server draws) – keep false.
+export const SERVER_DRAW = false;
 export const TEMPLATE_COUNT = 6;
 const AI_MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
 const UA = { "user-agent": "MyKiezBerlin/1.0 (+https://mykiezberlin.com)" };
@@ -723,15 +728,16 @@ export async function newsSweep(env, database, origin) {
       const n = await urgentTopUp(env, database, s).catch((e) => { sweepLog(database, "urgent", e); return 0; });
       if (n) { await sweepLog(database, `urgent +${n} (${s.slot})`); const fresh = await getSlot(database, s.slot); if (fresh) s.items = fresh.items; }
     }
-    if (!busy) {
+    if (!busy && SERVER_DRAW) { // 2026-12-08: these steps draw on the server
       await upgradeOldNews(env, database, origin).catch(() => {});
       await fixNews2311(env, database).catch(() => {}); // 2026-11-23: once
       const rd = await redrawNews(env, database, origin, 1).catch((e) => { sweepLog(database, "redraw", e); return -1; }); // 2026-11-22: once for the older pictures (1 per step: 30 s limit)
       if (rd) await sweepLog(database, `redraw ${rd}`);
     }
     // 2026-11-23 (owner "UYGULA 2"): ticked topics of earlier lists (last 24 h) are shared too – one per step
-    if (await publishPickedElsewhere(env, database, origin, s ? s.slot : "").catch((e) => { sweepLog(database, "picked", e); return false; })) return;
+    if (SERVER_DRAW && await publishPickedElsewhere(env, database, origin, s ? s.slot : "").catch((e) => { sweepLog(database, "picked", e); return false; })) return;
     if (!s || s.items.some((x) => x.written === false)) return;
+    if (!SERVER_DRAW) { await sweepLog(database, `ready – browser/PC shares (${s.slot})`); return; } // 2026-12-08: see autoNext
     const pickedHere = s.items.filter((x) => x.picked && !x.hidden && !x.published && pickReady(x));
     if (s.auto_done && !pickedHere.length) return; // 2026-11-23: after "all published" only new ticks count
     const flags = await readFlags(database);
@@ -759,6 +765,59 @@ export async function newsSweep(env, database, origin) {
     // never break the story list
     await sweepLog(database, step, e);
   }
+}
+
+/** 2026-12-08 (owner "A + B"): the next topic that is due to be shared – for the admin browser and the PC program.
+ * Order: ticked topics (last 24 h), then the auto choice of the current list (urgent + first 3; at night urgent only).
+ * Not urgent topics keep the interval of the settings (news_state 'auto_last'). A topic is claimed for 4 min, so
+ * browser and PC never draw the same one. Returns {slot, id, storyId} | {wait: ms} | {none: true}. */
+export async function autoNext(env, database) {
+  await ensureNews(database);
+  const now = Date.now();
+  const flags = await readFlags(database);
+  const night = !berlinSlot().slot;
+  const sid = activeSlot();
+  const st = await readSettings(database);
+  const cands = [];
+  const { results } = await database.prepare(`SELECT slot FROM news_slots WHERE created_at > ? ORDER BY slot DESC LIMIT 12`).bind(now - 24 * 3600000).all();
+  for (const r of results || []) {
+    const s = await getSlot(database, r.slot);
+    for (const x of (s && s.items) || []) if (x.picked && !x.hidden && !x.published && pickReady(x)) cands.push({ slot: r.slot, id: x.id, urgent: !!x.urgent, picked: true });
+  }
+  if (flags.newsAuto && sid) {
+    const s = await getSlot(database, sid);
+    if (s && s.items.length && !s.auto_done && !s.items.some((x) => x.written === false)) {
+      const vis = s.items.filter((x) => !x.hidden && !x.noText);
+      const ids = [...vis.filter((x) => x.urgent).map((x) => x.id), ...(night ? [] : vis.filter((x) => !x.urgent).slice(0, AUTO_COUNT).map((x) => x.id))];
+      const todo = ids.filter((id) => { const x = s.items.find((y) => y.id === id); return x && !x.published && pickReady(x); });
+      if (!todo.length) await database.prepare(`UPDATE news_slots SET auto_done = 1 WHERE slot = ?`).bind(sid).run();
+      for (const id of todo) cands.push({ slot: sid, id, urgent: !!(s.items.find((y) => y.id === id) || {}).urgent, picked: false });
+    }
+  }
+  const seen = new Set();
+  const list = cands.filter((c) => { const k = `${c.slot}/${c.id}`; if (seen.has(k)) return false; seen.add(k); return true; });
+  list.sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0)); // urgent first
+  if (!list.length) return { none: true, auto: !!flags.newsAuto };
+  const row = await database.prepare(`SELECT value FROM news_state WHERE id = 'auto_claim'`).first().catch(() => null);
+  let claims = {};
+  try { claims = JSON.parse((row && row.value) || "{}") || {}; } catch (e) { claims = {}; }
+  for (const k of Object.keys(claims)) if (claims[k] < now) delete claims[k];
+  const free = list.filter((c) => !claims[`${c.slot}/${c.id}`]);
+  if (!free.length) return { wait: 60000, claimed: true };
+  const c = free[0];
+  if (!c.urgent && !c.picked) {
+    const last = await database.prepare(`SELECT value FROM news_state WHERE id = 'auto_last'`).first().catch(() => null);
+    const gapMs = (Number(st.gap) || 0) * 60000;
+    const left = last ? Number(last.value) + gapMs - now : 0;
+    if (left > 0) return { wait: left };
+  }
+  claims[`${c.slot}/${c.id}`] = now + 4 * 60000;
+  await database.prepare(`INSERT INTO news_state (id, value) VALUES ('auto_claim', ?) ON CONFLICT(id) DO UPDATE SET value = excluded.value`).bind(JSON.stringify(claims)).run();
+  return { slot: c.slot, id: c.id, urgent: c.urgent, storyId: `news-auto-${c.slot}-${c.id}` };
+}
+/** 2026-12-08: an auto topic was shared by the browser/PC -> the interval starts again. */
+export async function autoShared(database) {
+  await database.prepare(`INSERT INTO news_state (id, value) VALUES ('auto_last', ?) ON CONFLICT(id) DO UPDATE SET value = excluded.value`).bind(Date.now()).run();
 }
 
 /** 2026-12-08 (owner): every 20 min new urgent news (Eilmeldung) of the real sources are added to the current list

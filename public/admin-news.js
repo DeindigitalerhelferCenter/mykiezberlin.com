@@ -160,6 +160,8 @@
     var slot = !s.slot ? "Şu an liste saati değil (06–22)."
       : "Güncel liste " + e(s.slot.slice(11)) + ":00 · " + s.items + " konu" + (s.open ? " · " + s.open + " metin yazılıyor…" : "") +
         (s.autoDone ? " · ✓ otomatik paylaşıldı" : on ? (s.open || !s.items ? " · metinler bitince paylaşılır" : " · birkaç dakika içinde paylaşılır") : "");
+    // 2026-12-08 (owner "A"): this open panel draws + shares the due auto topics itself (the server does not draw)
+    line += '<br><span id="admin-news-autorun" style="color:#58a6ff">🖥 Tarayıcı otomatiği · Browser-Automatik: ' + e(AUTO.note || "bekliyor…") + "</span>";
     return '<div id="admin-news-status" style="margin:-2px 0 8px;line-height:1.5">' + line + '<br><span style="color:#8b949e">' + slot +
       " · Son kontrol: " + hm(s.sweepAt) + " · Son haber story: " + hm(s.lastNewsAt) + "</span></div>";
   }
@@ -463,6 +465,33 @@
       };
     });
   }
+
+  // 2026-12-08 (owner "UYGULA 1 + A + B"): auto mode without drawing on the server. While this admin panel is open,
+  // every 60 s: ask the server for the next due topic (autoNext), draw it HERE and share it. The PC program
+  // (tools/news-auto-pc.mjs) does the same; the server claims every topic, so it is never shared twice.
+  var AUTO = { busy: false, note: "" };
+  function autoNote(t) { AUTO.note = t; var el = document.getElementById("admin-news-autorun"); if (el) el.textContent = "🖥 Tarayıcı otomatiği · Browser-Automatik: " + t; }
+  function autoTick() {
+    if (AUTO.busy || !token() || !document.getElementById("admin-news")) return;
+    AUTO.busy = true;
+    api("POST", { action: "autoNext" }).then(function (n) {
+      if (!n || !n.ok) { autoNote("hata · Fehler: " + ((n && n.error) || "?")); return; }
+      if (!n.slot) { autoNote(n.wait ? "sıradaki ~" + Math.max(1, Math.round(n.wait / 60000)) + " dk sonra · nächstes in ~" + Math.max(1, Math.round(n.wait / 60000)) + " Min." : "bekleyen haber yok · nichts fällig" + (n.auto === false ? " (otomatik kapalı · Automatik aus)" : "")); return; }
+      autoNote("⏳ çiziliyor · zeichne " + n.id + "…");
+      return drawLocal(n.slot, n.id, { next: true }).then(function (d) {
+        var fd = new FormData();
+        fd.append("action", "publish"); fd.append("slot", n.slot); fd.append("ids", n.id); fd.append("again", "0"); fd.append("auto", "1");
+        fd.append("lang", ST.lang || "tr-de"); fd.append("gapMinutes", "0"); fd.append("template", "0");
+        fd.append("png", d.blob, "news.png"); if (d.bgKey) fd.append("bgPick", "b:" + d.bgKey);
+        return api("POST", fd, true);
+      }).then(function (r) {
+        autoNote(r && r.ok && r.published ? "✓ paylaşıldı · geteilt " + n.id + " (" + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + ")" : "hata · Fehler: " + ((r && r.error) || "?"));
+        if (r && r.ok) setTimeout(render, 1500);
+      });
+    }).catch(function (er) { autoNote("hata · Fehler: " + ((er && er.message) || er)); }).then(function () { AUTO.busy = false; });
+  }
+  setTimeout(autoTick, 8000);
+  setInterval(autoTick, 60000);
 
   var base = window.renderAdminDashboard;
   if (typeof base === "function") {

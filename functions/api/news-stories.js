@@ -7,7 +7,7 @@
 //   JSON {action:"refresh"} -> builds the current list again (only not yet published topics are lost)
 import { cleanLongText, cleanText, db, isAdmin, json, noDb } from "../_lib/util.js";
 import { setHidden, seenTopics } from "../_lib/news-auto.js";
-import { activeSlot, newsDrawData, addBlocked, berlinSlot, buildList, ensureCurrentSlot, ensureNews, getSlot, listBackgrounds, newsParts, pickList, publishItems, readBlocked, readSettings, saveItems, saveSettings, TEMPLATE_COUNT } from "../_lib/news-auto.js";
+import { activeSlot, autoNext, autoShared, newsDrawData, addBlocked, berlinSlot, buildList, ensureCurrentSlot, ensureNews, getSlot, listBackgrounds, newsParts, pickList, publishItems, readBlocked, readSettings, saveItems, saveSettings, TEMPLATE_COUNT } from "../_lib/news-auto.js";
 import { renderNewsImage } from "../_lib/news-image.js";
 import { readFlags } from "./flags.js";
 import { previewBackground, redrawEditedStory, setBackgroundTag, setPicked } from "../_lib/news-auto.js"; // 2026-11-23 (owner "UYGULA 1-12")
@@ -188,8 +188,12 @@ export async function onRequestPost({ request, env }) {
   }
 
   // 2026-12-08 (owner): the browser draws the picture – here only text parts + background key (no CPU for drawing)
+  // 2026-12-08 (owner "A + B"): the next due auto topic for the admin browser / PC program (they draw it)
+  if (body.action === "autoNext") return json({ ok: true, ...(await autoNext(env, database)) });
+
   if (body.action === "drawData") {
-    const d = await newsDrawData(env, database, slot, String(body.id || ""), String(body.lang || ""), { pick: body.bgPick, next: body.next === "1" || body.next === true });
+    const d = await newsDrawData(env, database, slot, String(body.id || ""), String(body.lang || (await readSettings(database)).lang || ""), // 2026-12-08: PC = language of the settings
+      { pick: body.bgPick, next: body.next === "1" || body.next === true });
     if (!d) return json({ error: "not_found" }, 404);
     return json({ ok: true, ...d });
   }
@@ -244,6 +248,7 @@ export async function onRequestPost({ request, env }) {
       useSettings: true,
       readyPng,
     });
+    if ((body.auto === "1" || body.auto === true) && res && res.published) await autoShared(database); // 2026-12-08: interval starts again
     return json({ ok: true, ...res, browserPicture: !!readyPng });
   }
   return json({ error: "unknown_action" }, 400);
