@@ -95,6 +95,30 @@
       .catch(function () { return null; });
   }
 
+  // 2026-12-08 (owner: "ön izleme hep hata veriyor"): drawing on the server stopped the worker (Error 1102 / 503 for
+  // everybody). Now THIS browser draws the picture with the same code (public/news-render/, made by
+  // tools/build-news-render-web.mjs); the server only gives text + background key (action drawData).
+  var RENDER = null;
+  function renderer() { if (!RENDER) RENDER = import("/news-render/news-image.mjs?v=1").catch(function (er) { RENDER = null; throw er; }); return RENDER; }
+  function drawLocal(slot, id, opt) {
+    opt = opt || {};
+    var body = { action: "drawData", slot: slot, id: id, lang: (document.getElementById("admin-news-lang") || {}).value || "tr-de", bgPick: opt.pick || "", next: opt.next ? "1" : "" };
+    return api("POST", body).then(function (d) {
+      if (!d || !d.ok) throw new Error((d && d.error) || "drawData");
+      var bgP = opt.file
+        ? opt.file.arrayBuffer().then(function (b) { return { bytes: new Uint8Array(b), mime: "image/jpeg" }; })
+        : d.bgKey
+          ? fetch("/media/" + d.bgKey).then(function (r) { if (!r.ok) throw new Error("bg " + r.status); var ct = (r.headers.get("content-type") || "").indexOf("png") >= 0 ? "image/png" : "image/jpeg"; return r.arrayBuffer().then(function (b) { return { bytes: new Uint8Array(b), mime: ct }; }); })
+          : Promise.resolve(null);
+      return Promise.all([renderer(), bgP]).then(function (a) {
+        return a[0].renderNewsImage(d.parts, { background: a[1], theme: 0 }).then(function (png) { return { blob: new Blob([png], { type: "image/png" }), bgKey: opt.file ? "" : d.bgKey }; });
+      });
+    });
+  }
+  function previewLocal(slot, id, opt) {
+    return drawLocal(slot, id, opt).then(function (r) { return URL.createObjectURL(r.blob); }, function (er) { try { console.warn("[news preview]", er); } catch (x) {} return null; });
+  }
+
   function slotLabel(s) { var p = s.split("-"); return p[2] + "." + p[1] + ". " + p[3] + ":00"; }
 
   // 2026-11-23 (owner "UYGULA 6"): "paylaşıldı" was only the site – now Facebook/Instagram are shown apart
@@ -214,9 +238,15 @@
     fd.append("action", "publish"); fd.append("slot", slot); fd.append("ids", id); fd.append("again", "0");
     fd.append("lang", (document.getElementById("admin-news-lang") || {}).value || "tr-de");
     fd.append("gapMinutes", "0"); fd.append("template", "0");
-    if (pick) fd.append("bgPick", pick);
     if (file) fd.append("background", file, "bg.jpg");
-    return api("POST", fd, true).then(function (r) {
+    if (out) out.textContent = " ⏳ resim çiziliyor…";
+    // 2026-12-08: the finished picture is drawn in this browser and sent along (no server CPU)
+    return drawLocal(slot, id, { pick: pick, file: file, next: !pick && !file }).then(function (d) {
+      fd.append("png", d.blob, "news.png");
+      if (!file && (pick || d.bgKey)) fd.append("bgPick", pick || "b:" + d.bgKey);
+      if (out) out.textContent = " ⏳ paylaşılıyor…";
+      return api("POST", fd, true);
+    }, function (er) { return { error: "Resim çizilemedi (" + ((er && er.message) || er) + ")" }; }).then(function (r) {
       if (out) out.textContent = r && r.ok ? (r.published ? " ✓ paylaşıldı" : " zaten paylaşılmıştı") : " Hata: " + ((r && r.error) || "?");
       setTimeout(render, 1500);
     }, function () { if (out) out.textContent = " Hata: bağlantı"; if (btn) btn.disabled = false; });
@@ -240,7 +270,7 @@
     ov.querySelectorAll("[data-key]").forEach(function (im) {
       im.onclick = function () {
         var pick = "b:" + im.getAttribute("data-key");
-        lightbox(previewUrl(slot, id, pick), "Ön izleme · bu resimle", function () { close(); shareNow(slot, id, pick, null, out, btn); }, null, "📤 Bu resimle paylaş");
+        lightbox(previewLocal(slot, id, { pick: pick }), "Ön izleme · bu resimle", function () { close(); shareNow(slot, id, pick, null, out, btn); }, null, "📤 Bu resimle paylaş");
       };
     });
     var inp = document.getElementById("admin-news-choose-file");
@@ -251,7 +281,7 @@
       msg.textContent = "⏳ resim hazırlanıyor…";
       toJpeg(f).then(function (jpg) {
         msg.textContent = "";
-        lightbox(previewUrl(slot, id, "", jpg), "Ön izleme · kendi resmin", function () { close(); shareNow(slot, id, "", jpg, out, btn); }, null, "📤 Bu resimle paylaş");
+        lightbox(previewLocal(slot, id, { file: jpg }), "Ön izleme · kendi resmin", function () { close(); shareNow(slot, id, "", jpg, out, btn); }, null, "📤 Bu resimle paylaş");
       }, function () { msg.textContent = "✕ resim okunamadı"; });
     };
   }
@@ -339,7 +369,8 @@
     document.querySelectorAll("#admin-news .news-prev").forEach(function (b) {
       b.onclick = function () {
         var box = b.closest("[data-id]");
-        lightbox(previewUrl(box.getAttribute("data-slot"), box.getAttribute("data-id")), "Ön izleme · metinli (" + (tpl ? "arka plan " + tpl : "sıradaki renk") + ")");
+        // 2026-12-08: drawn in this browser (before: server -> Error 1102)
+        lightbox(previewLocal(box.getAttribute("data-slot"), box.getAttribute("data-id"), { pick: previewPick().charAt(0) === "b" ? previewPick() : "" }), "Ön izleme · metinli (konuya uyan arka plan)");
       };
     });
     document.querySelectorAll("#admin-news .news-again").forEach(function (b) {
@@ -352,7 +383,12 @@
         fd.append("lang", document.getElementById("admin-news-lang").value);
         fd.append("gapMinutes", "0");
         fd.append("template", "0");
-        api("POST", fd, true).then(function (r) { out.textContent = r.ok ? " ✓ tekrar paylaşıldı" : " Hata: " + (r.error || "?"); setTimeout(render, 1500); });
+        out.textContent = " ⏳ resim çiziliyor…";
+        // 2026-12-08: the picture is drawn here in the browser (no server CPU)
+        drawLocal(box.getAttribute("data-slot"), box.getAttribute("data-id"), { next: true }).then(function (d) {
+          fd.append("png", d.blob, "news.png"); if (d.bgKey) fd.append("bgPick", "b:" + d.bgKey);
+          return api("POST", fd, true);
+        }, function (er) { return { error: "Resim çizilemedi (" + ((er && er.message) || er) + ")" }; }).then(function (r) { out.textContent = r.ok ? " ✓ tekrar paylaşıldı" : " Hata: " + (r.error || "?"); setTimeout(render, 1500); });
       };
     });
     document.querySelectorAll("#admin-news .news-now").forEach(function (b) {

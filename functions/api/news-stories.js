@@ -7,7 +7,7 @@
 //   JSON {action:"refresh"} -> builds the current list again (only not yet published topics are lost)
 import { cleanLongText, cleanText, db, isAdmin, json, noDb } from "../_lib/util.js";
 import { setHidden, seenTopics } from "../_lib/news-auto.js";
-import { activeSlot, addBlocked, berlinSlot, buildList, ensureCurrentSlot, ensureNews, getSlot, listBackgrounds, newsParts, pickList, publishItems, readBlocked, readSettings, saveItems, saveSettings, TEMPLATE_COUNT } from "../_lib/news-auto.js";
+import { activeSlot, newsDrawData, addBlocked, berlinSlot, buildList, ensureCurrentSlot, ensureNews, getSlot, listBackgrounds, newsParts, pickList, publishItems, readBlocked, readSettings, saveItems, saveSettings, TEMPLATE_COUNT } from "../_lib/news-auto.js";
 import { renderNewsImage } from "../_lib/news-image.js";
 import { readFlags } from "./flags.js";
 import { previewBackground, redrawEditedStory, setBackgroundTag, setPicked } from "../_lib/news-auto.js"; // 2026-11-23 (owner "UYGULA 1-12")
@@ -187,6 +187,13 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
+  // 2026-12-08 (owner): the browser draws the picture – here only text parts + background key (no CPU for drawing)
+  if (body.action === "drawData") {
+    const d = await newsDrawData(env, database, slot, String(body.id || ""), String(body.lang || ""), { pick: body.bgPick, next: body.next === "1" || body.next === true });
+    if (!d) return json({ error: "not_found" }, 404);
+    return json({ ok: true, ...d });
+  }
+
   if (body.action === "edit") {
     const s = await getSlot(database, slot);
     const it = s && s.items.find((x) => x.id === body.id);
@@ -224,6 +231,10 @@ export async function onRequestPost({ request, env }) {
     const pick = String(body.bgPick || "");
     if (!backgroundKey && /^b:stories\/news-bglib-[0-9a-f-]+\.(jpg|png)$/.test(pick)) backgroundKey = pick.slice(2);
     const again = body.again === "1" || body.again === true;
+    // 2026-12-08 (owner): finished picture drawn in the admin's browser (one topic only) -> no drawing on the server
+    let readyPng = null;
+    const pf = form && form.get("png");
+    if (pf && typeof pf !== "string" && pf.size > 1000 && pf.size <= 8 * 1024 * 1024 && pf.type === "image/png" && ids.length === 1) readyPng = new Uint8Array(await pf.arrayBuffer());
     // 2026-11-23 (owner "UYGULA 3"): not "again" -> the same fixed id as the auto step (a topic is never shared twice)
     const storyIds = again ? null : Object.fromEntries(ids.map((id) => [id, `news-auto-${slot}-${id}`]));
     const res = await publishItems(env, database, slot, ids, {
@@ -231,8 +242,9 @@ export async function onRequestPost({ request, env }) {
       lang: body.lang || st.lang, template: Number(body.template) || 0, backgroundKey, origin, again,
       gapMinutes: body.gapMinutes != null && body.gapMinutes !== "" ? Math.min(120, Math.max(0, Number(body.gapMinutes) || 0)) : st.gap,
       useSettings: true,
+      readyPng,
     });
-    return json({ ok: true, ...res });
+    return json({ ok: true, ...res, browserPicture: !!readyPng });
   }
   return json({ error: "unknown_action" }, 400);
 }

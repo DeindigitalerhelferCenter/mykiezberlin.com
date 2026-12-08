@@ -524,7 +524,8 @@ export async function publishItems(env, database, slot, ids, opts = {}) {
     let mediaKey = "";
     let overlay = null;
     try {
-      const png = await renderNewsImage(p, { theme, logo, background });
+      // 2026-12-08 (owner): a picture drawn in the admin's browser (opts.readyPng) -> no drawing on the server (CPU limit, Error 1102)
+      const png = opts.readyPng && ids.length === 1 ? opts.readyPng : await renderNewsImage(p, { theme, logo, background });
       mediaKey = `stories/news-${id}-v6.png`; // 2026-11-23 evening: "-v6" = TR on top, DE below, spread (was -v5)
       await env.BUCKET.put(mediaKey, png, { httpMetadata: { contentType: "image/png" } });
     } catch (e) {
@@ -1236,6 +1237,31 @@ export async function anyOwnBackground(env, database, it) {
   }
   return null;
 }
+// 2026-12-08 (owner: "ön izleme hep hata veriyor"): drawing on the server costs ~0.5 s CPU -> Error 1102 / 503.
+// The admin's browser now draws the preview and the manual share; the server only gives the text parts and the
+// background key (no drawing). opts.pick = "b:<key>" chosen by the admin, opts.next = the next background (rotation).
+export async function newsDrawData(env, database, slot, id, lang, opts = {}) {
+  const s = await getSlot(database, slot);
+  const it = s && s.items.find((x) => x.id === id);
+  if (!it) return null;
+  const before = JSON.stringify([it.title_tr, it.text_tr, it.title_en, it.text_en]);
+  await withTimeout(ensureTr(env, it), 12000, false);
+  if (JSON.stringify([it.title_tr, it.text_tr, it.title_en, it.text_en]) !== before) await saveItems(database, slot, s.items);
+  const L = ["tr-de", "tr-en", "de", "tr"].includes(lang) ? lang : "tr-de";
+  let bgKey = "";
+  const pick = String(opts.pick || "");
+  if (/^b:stories\/news-bglib-[0-9a-f-]+\.(jpg|png)$/.test(pick)) bgKey = pick.slice(2);
+  else if (opts.next) { const c = await chooseBackground(database, await readSettings(database), it).catch(() => null); bgKey = (c && c.backgroundKey) || ""; }
+  if (!bgKey) {
+    const all = await listBackgrounds(database);
+    const topic = newsTopic(it);
+    const ok = all.filter((b) => !BG_NO_AUTO.includes(bgTagOf(b)));
+    const b = ok.find((x) => bgTagOf(x) === topic) || (topic === "acil-belirsiz" && ok.find((x) => bgTagOf(x) === "duz")) || ok.find((x) => (BG_FALLBACK[topic] || []).includes(bgTagOf(x))) || ok.find((x) => bgTagOf(x) === "genel") || ok[0] || all[0];
+    bgKey = b ? b.key : "";
+  }
+  return { parts: newsParts(it, L), bgKey, published: it.published || "" };
+}
+
 /** Preview without side effects: the first own background that fits the topic (no rotation counter). */
 export async function previewBackground(env, database, it) {
   if (!env.BUCKET) return null;
