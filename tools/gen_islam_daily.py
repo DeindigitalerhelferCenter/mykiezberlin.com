@@ -28,8 +28,13 @@ for i in range(365):
     a, h, d = ay[i], ha[i], du[i]
     o = {
         'gun': i + 1,
-        'ayet': {'sure': a['sure_adi_turkce'], 'ref': a['referans'], 'ar': a['arapca'], 'tr': a['turkce_meal'], 'de': a.get('almanca_meal', ''),
-                 'url': 'https://quran.com/' + a['referans'].replace(':', '/'), 'kaynak': 'Diyanet meali (alquran.cloud)'},
+        # 2026-12-08 (owner: "ayetler yarım yazılamaz"): the COMPLETE passage (bolum_*, see islam-datenbank
+        # tools/build_ayet_bolumleri.py) – 'tek' = the single verse of the day
+        'ayet': {'sure': a['sure_adi_turkce'], 'ref': a.get('bolum_referans') or a['referans'], 'ar': a.get('bolum_arapca') or a['arapca'],
+                 'tr': a.get('bolum_turkce') or a['turkce_meal'], 'de': a.get('bolum_almanca') or a.get('almanca_meal', ''),
+                 'tek': a['referans'],
+                 'url': 'https://quran.com/' + (a.get('bolum_referans') or a['referans']).replace(':', '/'),
+                 'kaynak': (a.get('bolum_meal') or 'Diyanet') + ' (alquran.cloud)' if a.get('bolum_meal') else 'Diyanet meali (alquran.cloud)'},
         'hadis': {'baslik': h['baslik'], 'tr': clean(h['hadis_metni']), 'sunnet': h['sunnet_uygulamasi'], 'kaynak': h['kaynak_adi'], 'bolum': h.get('bolum', ''),
                   'no': str(h.get('hadis_numarasi', '')), 'derece': h['derece']},
         # Arabic only for Qur'an prayers (for hadith prayers it is the whole narration with isnad)

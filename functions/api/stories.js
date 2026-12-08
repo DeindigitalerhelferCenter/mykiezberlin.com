@@ -1,5 +1,6 @@
 // Shared Kiez stories: public list and moderated submissions.
 import { vefatStories } from "../_lib/vefat.js"; // 2026-12-02 (owner "UYGULA" 4): approved death notices, 3 days
+import { t3Story } from "../_lib/takvim3.js"; // 2026-12-08 (owner "UYGULA B"): Tarihte Bugün – Türkiye · Almanya · Dünya
 import { gunStory } from "../_lib/islam-daily.js"; // 2026-12-02 (owner "UYGULA" 2): Günün Ayeti · Hadisi · Duası
 import { mubarekStories } from "../_lib/mubarek-card.js"; // 2026-12-02 (owner "UYGULA"): own card per religious day
 import { tarihIsoNow, tarihStory } from "../_lib/tarih-card.js"; // 2026-12-02 (owner "UYGULA 1 2"): server-drawn "Tarihte Bugün" (Hijri + Diyanet + admin changes)
@@ -121,6 +122,10 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const g = await gunStory(env, now, request.url).catch(() => null);
   if (g) out.splice((e ? 1 : 0) + mb.length, 0, { id: g.id, headline: g.headline, subtext: g.subtext, kiez: g.kiez, kind: g.kind, author: g.author, media_key: g.media_key, media_type: "image",
     duration_hours: 24, approved_at: now - (24 * 3600000 - g.endsInMs), link: g.link, media: g.keys.map((key) => ({ key, type: "image", caption: "", overlay: null })), deal: null, cats: g.cats });
+  // 2026-12-08 (owner "UYGULA B"): 3 calendars (Türkiye · Almanya · Dünya) – one story, up to 3 pictures (drawn on the PC, R2)
+  const t3 = await t3Story(env, now, request.url).catch(() => null);
+  if (t3) out.splice((e ? 1 : 0) + mb.length + (g ? 1 : 0), 0, { id: t3.id, headline: t3.headline, subtext: t3.subtext, kiez: t3.kiez, kind: t3.kind, author: t3.author, media_key: t3.media_key, media_type: "image",
+    duration_hours: 24, approved_at: now - (24 * 3600000 - t3.endsInMs), link: t3.link, media: t3.keys.map((key) => ({ key, type: "image", caption: "", overlay: null })), deal: null, cats: t3.cats });
   if (vf.length) { let at = 0; while (at < out.length && /^(esma|tarih)_/.test(String(out[at].id))) at++; out.splice(at, 0, ...vf); }
   // 2026-12-02 (owner "UYGULA" 7): one "Yeni eklenenler" poster per day (07:00 Berlin, 24 h), after the daily İslam / death notice cards.
   // Picture: /media/stories/yeni/<key>.webp -> functions/media serves /assets/yeni/ (static, drawn on the PC – no server CPU).

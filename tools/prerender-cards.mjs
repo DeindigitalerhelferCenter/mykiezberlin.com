@@ -10,6 +10,7 @@ import path from "node:path";
 import * as T from "../functions/_lib/tarih-card.js";
 import * as M from "../functions/_lib/mubarek-card.js";
 import * as G from "../functions/_lib/islam-daily.js";
+import * as K from "../functions/_lib/takvim3.js"; // 2026-12-08: 3 calendars Türkiye · Almanya · Dünya
 
 const PUB = process.env.MK_PUBLIC || "C:/Users/mckin/mykiezberlin.com/public";
 const [out, first, days] = [process.argv[2], process.argv[3], Number(process.argv[4] || 30)];
@@ -28,5 +29,8 @@ for (let i = 0; i < days; i++) {
   if (T.tarihStoryText(day)) save(T.cardKey(day), await T.renderTarihCard(day, { bg: bg((dayNo(iso) % 3) + 1), logo }));
   const g = await G.loadGun(env, "https://x/", iso);
   for (const k of G.KINDS) save(G.gunKey(iso, g, k), await G.renderGunCard(iso, g, k, { bg: bg(((dayNo(iso) + 1) % 3) + 1), logo, arabic: k === "hadis" ? null : arabic }));
+  // 2026-12-08: 3 calendars (never drawn on the server)
+  const t3 = await K.loadT3(env, "https://x/", iso).catch(() => null);
+  for (const c of K.CATS) if (t3 && t3[c] && t3[c].length) save(K.t3Key(iso, c, t3[c]), await K.renderT3Card(iso, c, t3[c], { bg: bg(((dayNo(iso) + 2) % 3) + 1), logo }));
   for (const c of M.mubarekDay(iso, {})) save(M.mubarekKey(c), await M.renderMubarekCard(c, { bg: bg((dayNo(iso) % 3) + 1), logo }));
 }

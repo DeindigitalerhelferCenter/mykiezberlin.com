@@ -6,6 +6,7 @@
 import { json } from "../_lib/util.js";
 import { onRequestGet as eventsGet } from "./events.js";
 import { mubarekStories } from "../_lib/mubarek-card.js"; // 2026-12-02 (owner "UYGULA"): own card per religious day
+import { t3Story } from "../_lib/takvim3.js"; // 2026-12-08: Tarihte Bugün – Türkiye · Almanya · Dünya
 import { tarihStory } from "../_lib/tarih-card.js"; // 2026-12-02 (owner "UYGULA 1 2"): server-drawn "Tarihte Bugün"
 import "../../public/esma-daily.js"; // 2026-11-30 (owner "UYGULA B"): sets globalThis.mkEsma – daily Esma card
 
@@ -160,6 +161,13 @@ export async function onRequestGet(context) {
     const { endsInMs, media_key, ...story } = tarih;
     list.splice(esma ? 1 : 0, 0, { ...story, media_type: "image", approved_at: now, duration_hours: 24, topic: true });
     maxAge = Math.max(60, Math.min(maxAge, Math.floor(endsInMs / 1000)));
+  }
+  // 2026-12-08 (owner "UYGULA B"): 3 calendars right after "Tarihte Bugün" (first picture; all pictures in "images")
+  const t3 = await t3Story(context.env, now, SITE).catch(() => null);
+  if (t3) {
+    const { endsInMs, media_key, keys, ...story } = t3;
+    const at = list.findIndex((x) => String(x.id).startsWith("tarih_")) + 1;
+    list.splice(at > 0 ? at : (esma ? 1 : 0), 0, { ...story, image: SITE + "media/" + keys[0], images: keys.map((k) => SITE + "media/" + k), media_type: "image", approved_at: now, duration_hours: 24, topic: true });
   }
   // 2026-12-02 (owner "UYGULA"): religious-day card(s) right after Esma, before "Tarihte Bugün"
   const mb = await mubarekStories(context.env, now, SITE).catch(() => []);

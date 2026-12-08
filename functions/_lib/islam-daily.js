@@ -5,7 +5,7 @@
 // Cards are drawn on the server (resvg, Turkish text; Arabic is only on the page – the card font has no Arabic letters).
 import { DRAW, hijriOf, tarihIsoNow } from "./tarih-card.js";
 
-export const GVERSION = "g3"; // g2 2026-12-02: Arabic, paragraphs, no black window // change when the drawing changes -> new picture keys
+export const GVERSION = "g4"; // g4 2026-12-08: whole verse passage, verse text never cut // g2 2026-12-02: Arabic, paragraphs, no black window // change when the drawing changes -> new picture keys
 export const KINDS = ["ayet", "hadis", "dua"];
 const HEAD = { ayet: "GÜNÜN AYETİ", hadis: "GÜNÜN HADİSİ", dua: "GÜNÜN DUASI" };
 
@@ -22,7 +22,8 @@ export async function loadGun(env, origin, iso) {
 
 /** text + source line shown on the card of one kind */
 export function cardText(g, kind) {
-  if (kind === "ayet") return { title: g.ayet.sure + " Sûresi · " + g.ayet.ref.split(":")[1] + ". Âyet", body: g.ayet.tr, src: "Kur'ân-ı Kerîm " + g.ayet.ref + " · Diyanet meali" };
+  // 2026-12-08 (owner: "ayetler yarım yazılamaz"): ref can be a passage "82:13-16" -> "13–16. Âyetler"
+  if (kind === "ayet") return { title: g.ayet.sure + " Sûresi · " + g.ayet.ref.split(":")[1].replace("-", "–") + (g.ayet.ref.indexOf("-") > 0 ? ". Âyetler" : ". Âyet"), body: g.ayet.tr, src: "Kur'ân-ı Kerîm " + g.ayet.ref + " · " + (/Vakf/.test(g.ayet.kaynak || "") ? "Diyanet Vakfı meali" : "Diyanet meali") };
   if (kind === "hadis") return { title: g.hadis.baslik, body: g.hadis.tr, extra: g.hadis.sunnet, src: g.hadis.kaynak + (g.hadis.no ? " " + g.hadis.no : "") + " · " + g.hadis.derece };
   return { title: g.dua.tur === "kuran" ? "Kur'ân'dan bir dua" : "Peygamberimiz'in duası", body: g.dua.tr + (g.dua.eksik ? " (duanın Arapça aslı İslam sayfasında)" : ""), src: g.dua.kaynak + (g.dua.no ? " " + g.dua.no : "") + (g.dua.derece && g.dua.derece !== "Kur'ân" ? " · " + g.dua.derece : "") };
 }
@@ -58,7 +59,7 @@ export async function renderGunCard(iso, g, kind, assets) {
   svg += txt(540, 372, d.getUTCDate() + " " + MON[d.getUTCMonth()] + " · " + DAYN[d.getUTCDay()] + (h ? " · " + h.label : ""), 32, SOFT, false, "middle");
   svg += `<line x1="260" y1="408" x2="500" y2="408" stroke="${GOLD}" stroke-width="2"/><line x1="580" y1="408" x2="820" y2="408" stroke="${GOLD}" stroke-width="2"/><circle cx="540" cy="408" r="11" fill="none" stroke="${GOLD}" stroke-width="3"/>`;
   const top = 450, bot = H - 215, maxW = W - 200, left = kind === "hadis";
-  const ar = kind === "ayet" ? g.ayet.ar : kind === "dua" && g.dua.tur === "kuran" ? g.dua.ar : ""; // hadith prayers: Arabic = whole narration -> only on the page
+  let ar = kind === "ayet" ? g.ayet.ar : kind === "dua" && g.dua.tur === "kuran" ? g.dua.ar : ""; // hadith prayers: Arabic = whole narration -> only on the page
   const body = kind === "ayet" ? ["“" + c.body + "”"] : paragraphs(c.body);
   // build the lines for one font size s
   const build = (s, cutTo) => {
@@ -83,6 +84,12 @@ export async function renderGunCard(iso, g, kind, assets) {
   const height = (L) => L.reduce((a, x) => a + (x.gap || x.lh || 0), 0);
   let size = 46, L = [];
   for (size of [50, 47, 44, 41, 38, 36, 34]) { L = build(size); if (height(L) <= bot - top) break; }
+  // 2026-12-08 (owner: "ayetler kesinlikle yarım yazılamaz"): a verse passage is NEVER cut – first without the Arabic
+  // (it is on the İslam page), then smaller letters
+  if (kind === "ayet" && height(L) > bot - top) {
+    ar = "";
+    for (size of [50, 47, 44, 41, 38, 36, 34, 32, 30, 28, 26, 24]) { L = build(size); if (height(L) <= bot - top) break; }
+  }
   if (height(L) > bot - top) { // still too long: drop lines from the end of the text (Arabic too if needed), full text is on the İslam page
     const more = { t: "(devamı: mykiezberlin.com/islam)", size: Math.round(size * 0.72), lh: Math.round(size * 1.2), fill: SOFT, center: !left };
     // Turkish meal stays whole as long as possible: first shorten the Arabic (keep ≥ 2 lines), then the Turkish text
