@@ -23,7 +23,7 @@ export async function loadGun(env, origin, iso) {
 /** text + source line shown on the card of one kind */
 export function cardText(g, kind) {
   // 2026-12-08 (owner: "ayetler yarım yazılamaz"): ref can be a passage "82:13-16" -> "13–16. Âyetler"
-  if (kind === "ayet") return { title: g.ayet.sure + " Sûresi · " + g.ayet.ref.split(":")[1].replace("-", "–") + (g.ayet.ref.indexOf("-") > 0 ? ". Âyetler" : ". Âyet"), body: g.ayet.tr, src: "Kur'ân-ı Kerîm " + g.ayet.ref + " · " + (/Vakf/.test(g.ayet.kaynak || "") ? "Diyanet Vakfı meali" : "Diyanet meali") };
+  if (kind === "ayet") return { title: g.ayet.sure + " Sûresi · " + g.ayet.ref.split(":")[1].replace("-", "–") + (g.ayet.ref.indexOf("-") > 0 ? ". Âyetler" : ". Âyet"), body: g.ayet.tr, src: "Kur'ân-ı Kerîm " + g.ayet.ref + " · " + (/Vakf/.test(g.ayet.kaynak || "") ? "Diyanet Vakfı meali" : "Diyanet meali") + (g.ayet.tefsir ? " · Tefsir: kuran.diyanet.gov.tr" : "") }; // 2026-12-08: tefsir hint
   if (kind === "hadis") return { title: g.hadis.baslik, body: g.hadis.tr, extra: g.hadis.sunnet, src: g.hadis.kaynak + (g.hadis.no ? " " + g.hadis.no : "") + " · " + g.hadis.derece };
   return { title: g.dua.tur === "kuran" ? "Kur'ân'dan bir dua" : "Peygamberimiz'in duası", body: g.dua.tr + (g.dua.eksik ? " (duanın Arapça aslı İslam sayfasında)" : ""), src: g.dua.kaynak + (g.dua.no ? " " + g.dua.no : "") + (g.dua.derece && g.dua.derece !== "Kur'ân" ? " · " + g.dua.derece : "") };
 }

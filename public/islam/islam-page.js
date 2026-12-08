@@ -43,7 +43,9 @@
         '<div class="box"><div class="kick">Günün Ayeti</div><h3>' + esc(a.sure) + " sûresi, " + esc(a.ref.split(":")[1].replace("-", "–")) + (a.ref.indexOf("-") > 0 ? ". âyetler" : ". âyet") + "</h3>" /* 2026-12-08: whole passage */ +
           (a.ar ? '<p class="ar" lang="ar" dir="rtl">' + esc(a.ar) + "</p>" : "") + '<p class="big">“' + para(a.tr) + "”</p>" +
           (a.de ? '<p class="de" lang="de">' + esc(a.de) + "</p>" : "") +
-          '<div class="src">Kur\'ân-ı Kerîm ' + esc(a.ref) + " · " + esc(a.kaynak) + ' · <a href="' + esc(a.url) + '" target="_blank" rel="noopener">quran.com</a></div></div>' +
+          '<div class="src">Kur\'ân-ı Kerîm ' + esc(a.ref) + " · " + esc(a.kaynak) + ' · <a href="' + esc(a.url) + '" target="_blank" rel="noopener">quran.com</a></div>' +
+          // 2026-12-08 (owner): button to Diyanet's own tefsir (the text is not copied)
+          (a.tefsir ? '<a class="tefsir-btn" href="' + esc(a.tefsir) + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;background:#1f6f4a;color:#fff;text-decoration:none;padding:10px 16px;border-radius:12px;font-weight:700">📖 Tefsir\'i Diyanet\'te oku</a>' : "") + "</div>" +
         '<div class="box"><div class="kick">Günün Hadisi</div><h3>' + esc(h.baslik) + "</h3><p>" + para(h.tr) + "</p>" +
           (h.sunnet ? '<p class="sun"><b>Sünnet:</b> ' + esc(h.sunnet) + "</p>" : "") +
           '<div class="src">' + esc(h.kaynak) + (h.bolum ? ", " + esc(h.bolum) : "") + (h.no ? " " + esc(h.no) : "") + " · " + esc(h.derece) + "</div></div>" +

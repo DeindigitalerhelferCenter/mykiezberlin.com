@@ -33,6 +33,8 @@ for i in range(365):
         'ayet': {'sure': a['sure_adi_turkce'], 'ref': a.get('bolum_referans') or a['referans'], 'ar': a.get('bolum_arapca') or a['arapca'],
                  'tr': a.get('bolum_turkce') or a['turkce_meal'], 'de': a.get('bolum_almanca') or a.get('almanca_meal', ''),
                  'tek': a['referans'],
+                 # 2026-12-08 (owner "uygula"): link to Diyanet's own tefsir (Kur'an Yolu) – the text is not copied (encrypted + copyright)
+                 'tefsir': 'https://kuran.diyanet.gov.tr/tefsir/sure/%d/ayet/%s?kaynak=1' % (a['sure_no'], (a.get('bolum_referans') or a['referans']).split(':')[1].split('-')[0]),
                  'url': 'https://quran.com/' + (a.get('bolum_referans') or a['referans']).replace(':', '/'),
                  'kaynak': (a.get('bolum_meal') or 'Diyanet') + ' (alquran.cloud)' if a.get('bolum_meal') else 'Diyanet meali (alquran.cloud)'},
         'hadis': {'baslik': h['baslik'], 'tr': clean(h['hadis_metni']), 'sunnet': h['sunnet_uygulamasi'], 'kaynak': h['kaynak_adi'], 'bolum': h.get('bolum', ''),
