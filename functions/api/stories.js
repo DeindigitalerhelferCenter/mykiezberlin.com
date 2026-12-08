@@ -1,6 +1,7 @@
 // Shared Kiez stories: public list and moderated submissions.
 import { vefatStories } from "../_lib/vefat.js"; // 2026-12-02 (owner "UYGULA" 4): approved death notices, 3 days
-import { t3Story } from "../_lib/takvim3.js"; // 2026-12-08 (owner "UYGULA B"): Tarihte Bugün – Türkiye · Almanya · Dünya
+import { t3Story } from "../_lib/takvim3.js";
+import { t3PostIds, t3PostSweep } from "../_lib/takvim3-post.js"; // 2026-12-08 (owner "a) her gün otomatik"): 3 real calendar stories -> social media // 2026-12-08 (owner "UYGULA B"): Tarihte Bugün – Türkiye · Almanya · Dünya
 import { gunStory } from "../_lib/islam-daily.js"; // 2026-12-02 (owner "UYGULA" 2): Günün Ayeti · Hadisi · Duası
 import { mubarekStories } from "../_lib/mubarek-card.js"; // 2026-12-02 (owner "UYGULA"): own card per religious day
 import { tarihIsoNow, tarihStory } from "../_lib/tarih-card.js"; // 2026-12-02 (owner "UYGULA 1 2"): server-drawn "Tarihte Bugün" (Hijri + Diyanet + admin changes)
@@ -84,6 +85,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   waitUntil(newsSweep(env, database, new URL(request.url).origin)); // 2026-11-22 (owner): news lists every 2 h (+ auto mode)
   waitUntil(socialPlanerSweep(env, database)); // 2026-11-22 (owner): Social-Planer 08:00 / 16:00 / 23:00
   waitUntil(inviteDailySweep(env, database)); // 2026-11-26 (owner): one invite card per day as own story (10–21 h)
+  waitUntil(t3PostSweep(env, database, new URL(request.url).origin)); // 2026-12-08: 3 calendar stories per day (from 07:00)
   const now = Date.now();
   const { results } = await database
     .prepare(`SELECT id, headline, subtext, kiez, kind, author, media_key, media_type, media_extra, overlay, deal, duration_hours, approved_at, link, cats FROM stories WHERE status = 'approved' AND approved_at <= ? AND approved_at + duration_hours * 3600000 > ? ORDER BY approved_at DESC LIMIT 60`)
@@ -123,7 +125,9 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (g) out.splice((e ? 1 : 0) + mb.length, 0, { id: g.id, headline: g.headline, subtext: g.subtext, kiez: g.kiez, kind: g.kind, author: g.author, media_key: g.media_key, media_type: "image",
     duration_hours: 24, approved_at: now - (24 * 3600000 - g.endsInMs), link: g.link, media: g.keys.map((key) => ({ key, type: "image", caption: "", overlay: null })), deal: null, cats: g.cats });
   // 2026-12-08 (owner "UYGULA B"): 3 calendars (Türkiye · Almanya · Dünya) – one story, up to 3 pictures (drawn on the PC, R2)
-  const t3 = await t3Story(env, now, request.url).catch(() => null);
+  // 2026-12-08: when today's 3 real calendar stories exist (t3PostSweep), the virtual one is not shown (no doubles)
+  const t3real = await database.prepare(`SELECT COUNT(*) AS n FROM stories WHERE id IN (?, ?, ?)`).bind(...t3PostIds(tarihIsoNow(now).iso)).first().catch(() => null);
+  const t3 = t3real && t3real.n ? null : await t3Story(env, now, request.url).catch(() => null);
   if (t3) out.splice((e ? 1 : 0) + mb.length + (g ? 1 : 0), 0, { id: t3.id, headline: t3.headline, subtext: t3.subtext, kiez: t3.kiez, kind: t3.kind, author: t3.author, media_key: t3.media_key, media_type: "image",
     duration_hours: 24, approved_at: now - (24 * 3600000 - t3.endsInMs), link: t3.link, media: t3.keys.map((key) => ({ key, type: "image", caption: "", overlay: null })), deal: null, cats: t3.cats });
   if (vf.length) { let at = 0; while (at < out.length && /^(esma|tarih)_/.test(String(out[at].id))) at++; out.splice(at, 0, ...vf); }

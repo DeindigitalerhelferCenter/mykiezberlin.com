@@ -3,7 +3,9 @@
 // Same rules as the web: real berlin.de events (next 14 days, max 2), the yearly Berlin calendar
 // (only inside its time window), then the all-year topics up to 5.
 // KEEP IN SYNC: the list below is a copy of public/topic-stories.js – change both together.
-import { json } from "../_lib/util.js";
+import { db, json } from "../_lib/util.js";
+import { t3PostIds } from "../_lib/takvim3-post.js"; // 2026-12-08
+import { tarihIsoNow } from "../_lib/tarih-card.js";
 import { onRequestGet as eventsGet } from "./events.js";
 import { mubarekStories } from "../_lib/mubarek-card.js"; // 2026-12-02 (owner "UYGULA"): own card per religious day
 import { t3Story } from "../_lib/takvim3.js"; // 2026-12-08: Tarihte Bugün – Türkiye · Almanya · Dünya
@@ -163,7 +165,10 @@ export async function onRequestGet(context) {
     maxAge = Math.max(60, Math.min(maxAge, Math.floor(endsInMs / 1000)));
   }
   // 2026-12-08 (owner "UYGULA B"): 3 calendars right after "Tarihte Bugün" (first picture; all pictures in "images")
-  const t3 = await t3Story(context.env, now, SITE).catch(() => null);
+  // 2026-12-08: not when today's 3 real calendar stories exist (they come with /api/stories) – no doubles
+  const dbx = await db(context.env).catch(() => null);
+  const t3real = dbx ? await dbx.prepare(`SELECT COUNT(*) AS n FROM stories WHERE id IN (?, ?, ?)`).bind(...t3PostIds(tarihIsoNow(now).iso)).first().catch(() => null) : null;
+  const t3 = t3real && t3real.n ? null : await t3Story(context.env, now, SITE).catch(() => null);
   if (t3) {
     const { endsInMs, media_key, keys, ...story } = t3;
     const at = list.findIndex((x) => String(x.id).startsWith("tarih_")) + 1;
