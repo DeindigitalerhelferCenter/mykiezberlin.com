@@ -13,8 +13,11 @@ export async function onRequestGet({ request, params, env, waitUntil }) {
   const esma = /^stories\/esma\/(esma-\d{3}\.webp)$/.exec(key);
   if (esma && env.ASSETS) return env.ASSETS.fetch(new URL("/assets/esma/" + esma[1], request.url));
   // 2026-12-03 (owner "UYGULA"): background posters of the daily "Fırsat" story live in /assets/firsat/ (static)
-  const firsat = /^stories\/firsat\/(bedava|acilis|kupon|market|online|tarif)\.webp$/.exec(key);
+  const firsat = /^stories\/firsat\/((?:bedava|acilis|kupon|market|online|tarif)(?:-\d)?)\.webp$/.exec(key); // 2026-12-09: -3 = owner's templates
   if (firsat && env.ASSETS) return env.ASSETS.fetch(new URL("/assets/firsat/" + firsat[1] + ".webp", request.url));
+  // 2026-12-09 (owner "UYGULA A+2"): Sunday "Folge uns" cards live in /assets/folge/ (static)
+  const folge = /^stories\/folge\/(folge-[a-z]{2,10}\.jpg)$/.exec(key);
+  if (folge && env.ASSETS) return env.ASSETS.fetch(new URL("/assets/folge/" + folge[1], request.url));
   // 2026-12-02 (owner "UYGULA" 7): "Yeni eklenenler" posters live in /assets/yeni/ (static)
   const yeni = /^stories\/yeni\/([a-z0-9-]{2,30}\.webp)$/.exec(key);
   if (yeni && env.ASSETS) return env.ASSETS.fetch(new URL("/assets/yeni/" + yeni[1], request.url));
