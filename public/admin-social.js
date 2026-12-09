@@ -54,6 +54,9 @@
           }).join("") + "</div>");
           h.push('<textarea id="sp-text-' + c + '" readonly style="width:100%;height:110px;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;border-radius:6px;font:12px monospace">' + e(p.text) + "</textarea>");
           h.push('<button type="button" data-bundle="' + c + '" style="' + BTN + ';background:#1f6feb">📤 Resimler + metin birlikte paylaş</button>'); // 2026-11-23 evening (owner "UYGULA 8")
+          // 2026-12-09 (owner "ADMINDE DIREK AYARLA"): TikTok Studio in the browser has NO "Hikayen" (story) button – every
+          // upload there is a normal post that stays. Button: downloads the pictures, copies the text, opens TikTok Studio.
+          if (c === "tiktok") h.push('<button type="button" data-ttstudio="1" style="' + BTN + ';background:#fe2c55;font-weight:800">🎵 TikTok Studio – kalıcı gönderi (Hikayen yok)</button>');
           h.push('<button type="button" data-copy="' + c + '" style="' + BTN2 + '">📋 Text kopieren</button><button type="button" data-done="' + c + '" style="' + BTN + '">✓ Auf ' + NAMES[c] + " geteilt · paylaştım</button>");
           h.push('<br><small style="color:#8b949e">Bilder antippen = herunterladen. Erst teilen, dann „geteilt“ drücken – dann kommen diese Stories nie wieder ins Paket.</small>');
         }
@@ -187,6 +190,26 @@
     } catch (e) { /* hint is optional */ }
   };
 })();
+// 2026-12-09 (owner "ADMINDE DIREK AYARLA"): TikTok Studio button – pictures are downloaded, text copied, Studio opens
+// (upload page: drag the downloaded pictures in, paste the text, "Wer kann es sehen" = Alle, "Posten").
+document.addEventListener("click", function (ev) {
+  var btn = ev.target && ev.target.closest ? ev.target.closest("[data-ttstudio]") : null;
+  if (!btn) return;
+  var ta = document.getElementById("sp-text-tiktok");
+  try { navigator.clipboard && navigator.clipboard.writeText(ta ? ta.value : ""); } catch (e) { /* ignore */ }
+  window.open("https://www.tiktok.com/tiktokstudio/upload?from=upload&lang=de-DE", "_blank", "noopener");
+  var links = Array.prototype.slice.call(btn.parentNode.querySelectorAll("a[href][download]")).slice(0, 35);
+  links.forEach(function (a, i) {
+    setTimeout(function () {
+      fetch(a.getAttribute("href")).then(function (r) { return r.blob(); }).then(function (b) {
+        var u = URL.createObjectURL(b), x = document.createElement("a");
+        x.href = u; x.download = "tiktok-" + String(i + 1).padStart(2, "0") + "." + ((b.type.split("/")[1] || "jpg").replace("jpeg", "jpg"));
+        document.body.appendChild(x); x.click(); x.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+      }).catch(function () { /* skip */ });
+    }, i * 400);
+  });
+  btn.textContent = "✓ Studio açıldı – " + links.length + " resim indirildi, metin kopyalandı · Bilder in Studio ziehen, Text einfügen, „Alle“, Posten – sonra „paylaştım“";
+});
 // ---- 2026-11-23 evening (owner "UYGULA 8"): WhatsApp/TikTok package – pictures + text in ONE share (phone share sheet) ----
 // First tap loads the pictures (max 10, videos up to 15 MB), the share sheet opens at once if the phone still allows it,
 // otherwise the button says "tekrar bas" and the second tap shares the prepared files. Text is always copied too.
