@@ -15,6 +15,21 @@
         : "\n📢 WhatsApp-Kanal: https://whatsapp.com/channel/0029VbADtpj5a241JELaiq0O"); // 2026-11-21 (owner)
   };
 
+  // 2026-12-09 (owner "HEPSINI UYGULA"): TikTok posts vanished after 24 h – they went to "Hikayen" (story). Big hint
+  // before TikTok opens: press "İleri / Weiter", NOT "Hikayen / Deine Story".
+  window.mkTikTokHint = function () {
+    try {
+      var d = document.getElementById("mk-tt-hint");
+      if (!d) {
+        d = document.createElement("div"); d.id = "mk-tt-hint";
+        d.style.cssText = "position:fixed;left:12px;right:12px;top:12px;z-index:2147483647;background:#fe2c55;color:#fff;font:800 18px/1.35 system-ui,sans-serif;padding:16px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);text-align:center";
+        d.innerHTML = "TikTok: unten <u>„İleri / Weiter“</u> drücken – <b>NICHT „Hikayen / Deine Story“</b> (Story = nach 24 h weg)<br><span style='font-weight:600;font-size:15px'>Sichtbar: „Herkes / Alle“ · dann „Paylaş / Posten“</span>";
+        d.onclick = function () { d.remove(); };
+        document.body.appendChild(d);
+      }
+      clearTimeout(window.mkTikTokHintT); window.mkTikTokHintT = setTimeout(function () { var x = document.getElementById("mk-tt-hint"); if (x) x.remove(); }, 20000);
+    } catch (e) { /* hint is optional */ }
+  };
   function toast(msg) { if (typeof showToast === "function") showToast(msg); else console.log(msg); }
   function copy(text) { try { navigator.clipboard.writeText(text); } catch (e) {} }
 
@@ -35,6 +50,7 @@
     if (!story) return;
     var text = mkShareText(story);
     copy(text);
+    if (target === "tiktok") window.mkTikTokHint();
     if (target === "facebook" && !navigator.canShare) {
       window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent("https://mykiezberlin.com") + "&quote=" + encodeURIComponent(text), "_blank", "noopener");
       return;

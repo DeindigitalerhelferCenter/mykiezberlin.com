@@ -170,6 +170,23 @@
   }
 })();
 
+(function () {
+  // 2026-12-09 (owner "HEPSINI UYGULA"): TikTok posts vanished after 24 h – they went to "Hikayen" (story). Big hint
+  // before TikTok opens: press "İleri / Weiter", NOT "Hikayen / Deine Story".
+  window.mkTikTokHint = window.mkTikTokHint || function () {
+    try {
+      var d = document.getElementById("mk-tt-hint");
+      if (!d) {
+        d = document.createElement("div"); d.id = "mk-tt-hint";
+        d.style.cssText = "position:fixed;left:12px;right:12px;top:12px;z-index:2147483647;background:#fe2c55;color:#fff;font:800 18px/1.35 system-ui,sans-serif;padding:16px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);text-align:center";
+        d.innerHTML = "TikTok: unten <u>„İleri / Weiter“</u> drücken – <b>NICHT „Hikayen / Deine Story“</b> (Story = nach 24 h weg)<br><span style='font-weight:600;font-size:15px'>Sichtbar: „Herkes / Alle“ · dann „Paylaş / Posten“</span>";
+        d.onclick = function () { d.remove(); };
+        document.body.appendChild(d);
+      }
+      clearTimeout(window.mkTikTokHintT); window.mkTikTokHintT = setTimeout(function () { var x = document.getElementById("mk-tt-hint"); if (x) x.remove(); }, 20000);
+    } catch (e) { /* hint is optional */ }
+  };
+})();
 // ---- 2026-11-23 evening (owner "UYGULA 8"): WhatsApp/TikTok package – pictures + text in ONE share (phone share sheet) ----
 // First tap loads the pictures (max 10, videos up to 15 MB), the share sheet opens at once if the phone still allows it,
 // otherwise the button says "tekrar bas" and the second tap shares the prepared files. Text is always copied too.
@@ -193,6 +210,7 @@
     var box = btn.parentNode;
     var urls = Array.prototype.map.call(box.querySelectorAll("a[href][download]"), function (a) { return a.getAttribute("href"); }).filter(Boolean).slice(0, 10);
     var key = urls.join("|");
+    if (c === "tiktok" && window.mkTikTokHint) window.mkTikTokHint(); // 2026-12-09: "İleri", not "Hikayen"
     try { navigator.clipboard && navigator.clipboard.writeText(text); } catch (e) { /* ignore */ }
     var p = prepared[c];
     if (p && p.key === key && navigator.share) {
