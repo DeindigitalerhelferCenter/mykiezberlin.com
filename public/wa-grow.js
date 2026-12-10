@@ -149,4 +149,22 @@
     var c = x.closest("[data-mk-wa-card]");
     if (c) c.remove();
   });
+
+  // 4. 2026-12-10 (owner "UYGULA 2 4"): thin green bar at the very top of every page – the WhatsApp channel with the
+  // reasons to follow (breaking news first, deal of the day, kandil reminders). Closable; comes back after 3 days.
+  function barHidden() { try { return Date.now() - Number(localStorage.getItem("mk_wa_bar_closed") || 0) < 3 * 86400000; } catch (e) { return false; } }
+  function addBar() {
+    if (barHidden() || document.querySelector("[data-mk-wa-bar]") || !document.body) return;
+    var d = document.createElement("div");
+    d.setAttribute("data-mk-wa-bar", "1");
+    d.style.cssText = "display:flex;align-items:center;gap:8px;padding:7px 12px;background:#128C7E;color:#fff;font:600 13px/1.3 system-ui,sans-serif;position:relative;z-index:50";
+    d.innerHTML = '<span style="font-size:18px">📲</span><a href="' + channel() + '" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;flex:1">' +
+      (tr() ? "<b>WhatsApp kanalımızı takip et</b> – son dakika haberleri, günün fırsatı ve kandil hatırlatmaları önce orada. Ücretsiz, numaran görünmez."
+            : "<b>Folge unserem WhatsApp-Kanal</b> – Eilmeldungen, Deal des Tages und Erinnerungen zuerst dort. Kostenlos, deine Nummer bleibt privat.") +
+      '</a><a href="' + channel() + '" target="_blank" rel="noopener" style="background:#fff;color:#128C7E;border-radius:14px;padding:4px 10px;text-decoration:none;white-space:nowrap">' +
+      (tr() ? "Takip et" : "Folgen") + '</a><button type="button" aria-label="Schließen" style="background:none;border:0;color:#fff;font-size:16px;cursor:pointer;padding:0 2px">✕</button>';
+    d.querySelector("button").onclick = function () { try { localStorage.setItem("mk_wa_bar_closed", String(Date.now())); } catch (e) {} d.remove(); };
+    document.body.insertBefore(d, document.body.firstChild);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addBar); else addBar();
 })();
