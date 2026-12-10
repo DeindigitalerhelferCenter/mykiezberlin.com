@@ -158,7 +158,9 @@ export async function onRequestGet({ request, env, waitUntil }) {
       const pick = pool.length ? pool[day % pool.length] : deals[day % deals.length];
       // 2026-12-09 (owner "UYGULA A"): the owner's own templates as <cat>-3.webp (old pictures stay); tarif keeps the old one
       const FV = { acilis: 3, bedava: 3, kupon: 3, market: 3, online: 3 };
-      const key = "stories/firsat/" + pick.cat + (FV[pick.cat] ? "-" + FV[pick.cat] : "") + ".webp";
+      // 2026-12-10 (owner "tarif için 15'i kullan"): tarif = same card as "Günün Fırsatı" -> the owner's online-3
+      const fcat = pick.cat === "tarif" ? "online" : pick.cat;
+      const key = "stories/firsat/" + fcat + (FV[fcat] ? "-" + FV[fcat] : "") + ".webp";
       const anz = isAffiliate(pick, aff) ? " · Anzeige" : "";
       let at = 0; while (at < out.length && /^(esma|tarih|vefat|yeni)_/.test(String(out[at].id))) at++;
       out.splice(at, 0, { id: "firsat_" + cur.iso, headline: "🎁 " + (pick.title_tr || pick.title_de) + anz, subtext: [pick.text_tr || pick.text_de, pick.code ? "Kod: " + pick.code : "", "Angaben ohne Gewähr"].filter(Boolean).join(" · "),
