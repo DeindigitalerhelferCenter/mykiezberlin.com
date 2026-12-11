@@ -17,11 +17,11 @@ const group = (key, kiez, url, pic) => ({
 
 export const INVITE_CARDS = [
   group("berlin", "Ganz Berlin", "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb", "file_1795564632787.png"),
-  group("neukoelln", "Neukölln", "https://chat.whatsapp.com/EiCUYfwfQYr9eve4WT5STZ", "file_1795564489135.png"),
-  group("kreuzberg", "Kreuzberg", "https://chat.whatsapp.com/JDUKCyyyyY6HsxclTEhdDP", "file_1795566583349.png"),
-  group("wedding", "Wedding", "https://chat.whatsapp.com/G0yav64xcdyFd5rLztmsiV", "file_1795567123943.png"),
-  group("moabit", "Moabit", "https://chat.whatsapp.com/Be6LDHBHC6K5YqM8acT3Cs", "file_1795567012786.png"),
-  group("spandau", "Spandau", "https://chat.whatsapp.com/IO6E8If42yWKPgoPsPdV8z", "file_1795564746147.png"),
+  group("neukoelln", "Neukölln", "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb", "file_1795564489135.png"),
+  group("kreuzberg", "Kreuzberg", "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb", "file_1795566583349.png"),
+  group("wedding", "Wedding", "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb", "file_1795567123943.png"),
+  group("moabit", "Moabit", "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb", "file_1795567012786.png"),
+  group("spandau", "Spandau", "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb", "file_1795564746147.png"),
   {
     key: "kanal", kind: "channel", target: WA_CHANNEL, pic: "file_1795567120078.png",
     title_de: "Unser WhatsApp-Kanal", title_tr: "WhatsApp kanalımız",

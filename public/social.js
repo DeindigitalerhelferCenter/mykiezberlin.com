@@ -21,11 +21,11 @@
     oneGroup: "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb", // "Ganz Berlin"
     // 2026-11-21 (owner): WhatsApp Kiez groups (join by link, only admins add people / change settings)
     waGroups: [
-      ["Neukölln", "https://chat.whatsapp.com/EiCUYfwfQYr9eve4WT5STZ"],
-      ["Kreuzberg", "https://chat.whatsapp.com/JDUKCyyyyY6HsxclTEhdDP"],
-      ["Wedding", "https://chat.whatsapp.com/G0yav64xcdyFd5rLztmsiV"],
-      ["Moabit", "https://chat.whatsapp.com/Be6LDHBHC6K5YqM8acT3Cs"],
-      ["Spandau", "https://chat.whatsapp.com/IO6E8If42yWKPgoPsPdV8z"],
+      ["Neukölln", "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb"],
+      ["Kreuzberg", "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb"],
+      ["Wedding", "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb"],
+      ["Moabit", "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb"],
+      ["Spandau", "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb"],
       ["Ganz Berlin", "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb"],
     ],
   };

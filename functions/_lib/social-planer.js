@@ -255,14 +255,17 @@ export async function socialPlanerSweep(env, database) {
 // Each group is its own channel in social_items ("wa-<key>") -> a story is never offered twice to the same group.
 // Kiez groups get their own Kiez stories + the 3 newest Berlin-wide ones; "Ganz Berlin" gets everything (max 10).
 export const WA_KIEZ_GROUPS = [
-  { key: "neukoelln", name: "Neukölln", url: "https://chat.whatsapp.com/EiCUYfwfQYr9eve4WT5STZ", match: /neuk[öo]lln|britz|rudow|buckow/i },
-  { key: "kreuzberg", name: "Kreuzberg", url: "https://chat.whatsapp.com/JDUKCyyyyY6HsxclTEhdDP", match: /kreuzberg/i },
-  { key: "wedding", name: "Wedding", url: "https://chat.whatsapp.com/G0yav64xcdyFd5rLztmsiV", match: /wedding|gesundbrunnen/i },
-  { key: "moabit", name: "Moabit", url: "https://chat.whatsapp.com/Be6LDHBHC6K5YqM8acT3Cs", match: /moabit|tiergarten/i },
-  { key: "spandau", name: "Spandau", url: "https://chat.whatsapp.com/IO6E8If42yWKPgoPsPdV8z", match: /spandau/i },
+  { key: "neukoelln", name: "Neukölln", url: "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb", match: /neuk[öo]lln|britz|rudow|buckow/i },
+  { key: "kreuzberg", name: "Kreuzberg", url: "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb", match: /kreuzberg/i },
+  { key: "wedding", name: "Wedding", url: "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb", match: /wedding|gesundbrunnen/i },
+  { key: "moabit", name: "Moabit", url: "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb", match: /moabit|tiergarten/i },
+  { key: "spandau", name: "Spandau", url: "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb", match: /spandau/i },
   { key: "berlin", name: "Ganz Berlin", url: "https://chat.whatsapp.com/GCPuN7MEzEVLjutfKIYRqb", match: null },
 ];
 const WA_GENERAL = /^(ganz berlin|berlin|berlin & umgebung)$/i;
+// 2026-12-11 (owner "UYGULA"): the 5 Kiez WhatsApp groups were deleted; their links now point to Ganz Berlin.
+// Set to true only if new Kiez groups are created again.
+export const KIEZ_PACKS_ON = false;
 export const isWaKiezChannel = (c) => typeof c === "string" && WA_KIEZ_GROUPS.some((g) => `wa-${g.key}` === c);
 
 function kiezText(group, stories, now) {
@@ -277,6 +280,7 @@ function kiezText(group, stories, now) {
 export async function kiezPacks(database, now = Date.now()) {
   const out = [];
   for (const g of WA_KIEZ_GROUPS) {
+    if (g.match && !KIEZ_PACKS_ON) continue; // 2026-12-11 (owner): Kiez groups deleted in WhatsApp -> only "Ganz Berlin" package
     const open = await openStories(database, `wa-${g.key}`, now);
     let list;
     if (!g.match) list = open.slice(-10);
