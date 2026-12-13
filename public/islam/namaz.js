@@ -258,6 +258,64 @@
   if (PLACE && !isBerlin()) qibla = bearing([PLACE.lat, PLACE.lon], KAABA);
   if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", function () { sx = sy = null; });
   window.addEventListener("orientationchange", function () { sx = sy = null; });
+  // 2026-12-13 (owner "UYGULA" 1: "pusula yanlış yönü gösteriyor – sağa mı sola mı dönmeli, ok ile göster, kalibre etmeyi göster"):
+  // - big turn hint under the compass: "➡ Sağa dönün 35°" / "⬅ Sola dönün 20°" / "✅ Kıble yönündesiniz"
+  // - before the compass runs, the arrow does NOT follow the phone -> clear warning (this looked like a "wrong direction")
+  // - "🔄 Kalibre et" shows the figure-8 movement; it opens by itself when the phone reports a bad compass
+  // - in the My Kiez app (Android) the phone's own compass sensor is used (window.MkCompass bridge, app ≥ 1.77)
+  window.mkNativeHeading = function (h, a, pitch) { onOri({ type: "native", webkitCompassHeading: h, webkitCompassAccuracy: a, beta: pitch }); };
+  var startOld = startCompass;
+  startCompass = function () {
+    if (window.MkCompass && typeof window.MkCompass.start === "function") {
+      try {
+        window.MkCompass.start(); paintQ(); setMsg("Pusula başlatılıyor…", false);
+        setTimeout(function () { if (!gotAny) { try { window.MkCompass.stop(); } catch (e) {} startOld(); } }, 2500);
+        return;
+      } catch (e) {}
+    }
+    startOld();
+  };
+  var kalOpen = false;
+  function kalHtml() {
+    return '<div id="kible-kal" class="box" style="margin-top:10px;text-align:center;background:#03140e">' +
+      '<b style="color:#f0d682">🔄 Pusulayı kalibre etme</b>' +
+      '<svg viewBox="0 0 160 90" width="220" height="124" aria-hidden="true" style="display:block;margin:6px auto;max-width:100%">' +
+      '<path id="kal8" d="M80 45 C110 5 150 5 150 45 C150 85 110 85 80 45 C50 5 10 5 10 45 C10 85 50 85 80 45 Z" fill="none" stroke="#d4af37" stroke-width="2" stroke-dasharray="5 5"/>' +
+      '<g><rect x="-9" y="-15" width="18" height="30" rx="4" fill="#faf7ee" stroke="#0b3d2e" stroke-width="2"/><circle cx="0" cy="10" r="2" fill="#0b3d2e"/>' +
+      '<animateMotion dur="3s" repeatCount="indefinite" rotate="auto"><mpath href="#kal8"/></animateMotion></g></svg>' +
+      '<p class="st" style="margin:0">Telefonu elinizde tutun ve havada <b>3–4 kez yatay bir 8</b> çizin (bileğinizi de çevirin). ' +
+      'Metal eşyalardan, mıknatıslı kılıftan ve hoparlörden uzak durun. Sonra telefonu düz tutup tekrar bakın.</p></div>';
+  }
+  var paintTurnOld = paintQ;
+  paintQ = function () {
+    paintTurnOld();
+    var box = document.querySelector("#kible .box"); if (!box || $("kible-don")) return;
+    var svg = box.querySelector("svg");
+    if (svg) svg.insertAdjacentHTML("afterend", '<div id="kible-don" style="font-size:20px;font-weight:800;margin:6px 0;min-height:30px"></div>');
+    var btn = $("kible-gps");
+    if (btn) btn.insertAdjacentHTML("afterend", ' <button type="button" class="more" id="kible-kal-btn">🔄 Kalibre et</button>');
+    if ($("kible-kal-btn")) $("kible-kal-btn").onclick = function () { kalOpen = !kalOpen; var k = $("kible-kal"); if (k) k.remove(); if (kalOpen) box.insertAdjacentHTML("beforeend", kalHtml()); };
+    if (kalOpen) box.insertAdjacentHTML("beforeend", kalHtml());
+    if ($("kible-btn")) $("kible-btn").onclick = startCompass;
+    turn();
+  };
+  var autoKal = false;
+  function turn() {
+    var d = $("kible-don"); if (!d) return;
+    if (heading == null) {
+      d.style.color = "#ffb4a2"; d.style.fontSize = "15px";
+      d.textContent = "⚠ Ok şu an telefonunuzu takip etmiyor. Önce \"🧭 Pusulayı aç\"a basın.";
+      return;
+    }
+    d.style.fontSize = "20px";
+    if (tilt) { d.style.color = "#ffb4a2"; d.textContent = "📱 Telefonu düz tutun"; return; }
+    var rot = ((qibla - heading) % 360 + 540) % 360 - 180, n = Math.round(Math.abs(rot));
+    if (n <= 4) { d.style.color = "#7dffb0"; d.textContent = "✅ Kıble yönündesiniz"; }
+    else if (rot > 0) { d.style.color = "#f0d682"; d.textContent = "Sağa dönün ➡ " + n + "°"; }
+    else { d.style.color = "#f0d682"; d.textContent = "⬅ Sola dönün " + n + "°"; }
+    if (!autoKal && acc != null && (acc < 0 || acc > 20) && !kalOpen) { autoKal = true; var b = $("kible-kal-btn"); if (b) b.click(); }
+  }
+  setInterval(turn, 200);
   paintQ();
 
   // ---------- mosques ----------

@@ -7,9 +7,9 @@
   var main = document.querySelector("main"); if (!main) return;
   var KEY = "mk_islam_open";
   var COL = { "mubarek-h": "#f0d682", "namaz-h": "#22b07d", "kible-h": "#2b9be0", "camiler-h": "#19a7a7", "esma-h": "#a77ff0", "gunun-h": "#e3a33a",
-    "tarih-h": "#d0743f", "takvim-h": "#e0628f", "vefat-h": "#a7b0ba", "radyo": "#e8504a", "yeni-h": "#f0d682" };
-  var WIDE = { "namaz-h": 1, "gunun-h": 1, "camiler-h": 1, "radyo": 1 };
-  var DEF_OPEN = { "mubarek-h": 1, "namaz-h": 1, "gunun-h": 1, "yeni-h": 1 };
+    "tarih-h": "#d0743f", "takvim-h": "#e0628f", "vefat-h": "#a7b0ba", "radyo": "#e8504a", "yeni-h": "#f0d682", "uygulamalar-h": "#d4af37" }; // 2026-12-13: + Uygulamalar
+  var WIDE = { "uygulamalar-h": 1, "namaz-h": 1, "gunun-h": 1, "camiler-h": 1, "radyo": 1 };
+  var DEF_OPEN = { "uygulamalar-h": 1, "mubarek-h": 1, "namaz-h": 1, "gunun-h": 1, "yeni-h": 1 };
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { saved = null; }
   function save() {

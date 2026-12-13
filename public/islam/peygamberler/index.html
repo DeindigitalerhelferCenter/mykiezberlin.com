@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 2026-12-13 (owner "UYGULA" 3): İslam › Uygulamalar › Kur'an'daki Peygamberler – one square video per language (R2), site link, share -->
+<title>Kur'an'da Geçen Peygamberler ve Şahıslar · My Kiez Berlin</title>
+<meta name="description" content="25 peygamber, 9 şahıs, 350'den fazla resim. Ücretsiz, reklamsız, üyeliksiz. Türkçe, Deutsch, Français, English tanıtım videosu.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="My Kiez Berlin">
+<meta property="og:title" content="Kur'an'da Geçen Peygamberler ve Şahıslar">
+<meta property="og:description" content="25 peygamber • 9 şahıs • 350'den fazla resim · Ücretsiz • Reklamsız · 🎬 Tanıtım videosu: TR · DE · FR · EN">
+<meta property="og:url" content="https://mykiezberlin.com/islam/peygamberler/">
+<meta property="og:image" content="https://mykiezberlin.com/assets/uygulamalar/peygamberler-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#062218">
+<style>
+  :root { --bg:#062218; --card:#0b3d2e; --gold:#d4af37; --gold2:#f0d682; --txt:#faf7ee; --soft:#b9cdc2; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--txt); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif }
+  main { max-width:620px; margin:0 auto; padding:14px 16px 40px }
+  .top { display:flex; align-items:center; gap:10px; margin-bottom:10px }
+  .top a { color:var(--gold2); text-decoration:none; font-size:14px }
+  .langs { margin-left:auto; display:flex; gap:6px }
+  .langs button { background:var(--card); color:var(--txt); border:1px solid rgba(212,175,55,.4); border-radius:999px; padding:6px 11px; font-weight:700; font-size:13px; cursor:pointer }
+  .langs button.on { background:var(--gold); color:#1b2a1f; border-color:var(--gold) }
+  h1 { color:var(--gold2); font-size:24px; line-height:1.25; margin:6px 0 4px }
+  .sub { color:var(--soft); margin:0 0 12px; font-size:14px }
+  video { width:100%; aspect-ratio:1/1; display:block; border-radius:16px; border:2px solid rgba(212,175,55,.5); background:#000 }
+  .btns { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px }
+  .btns a, .btns button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:50px; border-radius:14px; font-weight:800; font-size:15px; text-decoration:none; border:0; cursor:pointer; padding:10px; text-align:center }
+  .go { grid-column:1/-1; background:linear-gradient(135deg,#d4af37,#f0d682); color:#1b2a1f }
+  .wa { background:#25D366; color:#06301a }
+  .sh { background:var(--card); color:var(--txt); border:1px solid rgba(212,175,55,.4)!important }
+  .dl { grid-column:1/-1; background:transparent; color:var(--soft); border:1px dashed rgba(212,175,55,.4)!important; font-weight:600!important; font-size:13px!important; min-height:42px!important }
+  ul { color:var(--soft); padding-left:20px; font-size:14px }
+  #msg { color:var(--gold2); font-size:13px; text-align:center; min-height:18px; margin-top:8px }
+  footer { text-align:center; color:var(--soft); font-size:12px; padding:0 16px 30px }
+  footer a { color:var(--gold2) }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a href="/islam/#uygulamalar-h" id="back">← İslam</a>
+    <div class="langs" role="group" aria-label="Dil / Sprache / Language">
+      <button type="button" data-l="tr">TR</button><button type="button" data-l="de">DE</button><button type="button" data-l="fr">FR</button><button type="button" data-l="en">EN</button>
+    </div>
+  </div>
+  <h1 id="t"></h1>
+  <p class="sub" id="s"></p>
+  <video id="v" controls playsinline preload="none"></video>
+  <div class="btns">
+    <a class="go" id="go" href="https://kurandaki-peygamberler.pages.dev" target="_blank" rel="noopener"></a>
+    <a class="wa" id="wa" href="#" target="_blank" rel="noopener"></a>
+    <button type="button" class="sh" id="sh"></button>
+    <a class="dl" id="dl" href="#" target="_blank" rel="noopener"></a>
+  </div>
+  <div id="msg"></div>
+  <ul id="p"></ul>
+</main>
+<footer><a href="/islam/">mykiezberlin.com/islam</a> · <a href="https://kurandaki-peygamberler.pages.dev" target="_blank" rel="noopener">kurandaki-peygamberler.pages.dev</a></footer>
+<script src="peygamberler.js?v=1"></script>
+</body>
+</html>
