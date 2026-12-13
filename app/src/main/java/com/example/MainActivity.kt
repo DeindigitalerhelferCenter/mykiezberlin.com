@@ -261,6 +261,9 @@ fun MyKiezMainApp(viewModel: MyKiezViewModel) {
     val boostContext = androidx.compose.ui.platform.LocalContext.current
     val boostOn = com.example.ui.components.KiezBoost.on(boostContext)
     LaunchedEffect(uiState.currentScreen) { headerShown = true; pageEndShown = false; pageEndArmed = true }
+    // 2026-12-13 (owner "UYGULA" 2): web pages (İslam, Radyo …) – sponsor + werben box hide while the page is scrolled, back only at the very top
+    val webHeaderHidden by com.example.ui.components.WebHeaderBus.hidden
+    LaunchedEffect(webHeaderHidden, uiState.currentScreen) { if (uiState.currentScreen == AppScreen.WEB_PAGE) headerShown = !webHeaderHidden }
     // 2026-11-24 (owner): the werben box at the page end goes away by itself after 3 s
     LaunchedEffect(pageEndShown) { if (pageEndShown) { kotlinx.coroutines.delay(3000); pageEndShown = false } }
     com.example.ui.components.SponsorStoriesLoader()

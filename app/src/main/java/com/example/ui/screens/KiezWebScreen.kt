@@ -22,6 +22,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 @Composable
 fun KiezWebScreen(url: String, onBack: () -> Unit, adminToken: String = "", pageScript: String = "") {
     var webView by remember { mutableStateOf<WebView?>(null) }
+    // 2026-12-13 (owner "UYGULA" 1): phone compass for the qibla page
+    val compassRef = remember { arrayOfNulls<com.example.ui.components.MkCompassBridge>(1) }
     // 2026-12-02 (owner "UYGULA" 5): JavaScript run once after the page loaded (WhatsApp death notice -> İslam page form)
     var loaded by remember { mutableStateOf(false) }
     var scriptDone by remember { mutableStateOf(false) }
@@ -53,6 +55,7 @@ fun KiezWebScreen(url: String, onBack: () -> Unit, adminToken: String = "", page
     // (back, swiped away), the WebView is emptied and destroyed -> a playing radio stops at once
     androidx.compose.runtime.DisposableEffect(Unit) {
         onDispose {
+            compassRef[0]?.release(); com.example.ui.components.WebHeaderBus.hidden.value = false
             webView?.let { v ->
                 try { v.evaluateJavascript("try{var a=document.getElementById('player');if(a){a.pause();a.removeAttribute('src');a.load();}}catch(e){}", null) } catch (_: Exception) {}
                 try { v.stopLoading(); v.loadUrl("about:blank"); v.onPause(); v.removeAllViews(); v.destroy() } catch (_: Exception) {}
@@ -133,6 +136,17 @@ fun KiezWebScreen(url: String, onBack: () -> Unit, adminToken: String = "", page
                         if (params.mode == FileChooserParams.MODE_OPEN_MULTIPLE) multiPicker.launch(type) else imagePicker.launch(type)
                         return true
                     }
+                }
+                // 2026-12-13 (owner "UYGULA" 1 + 2): compass bridge only for our own pages; scroll position -> hide the top part
+                if (url.contains("mykiezberlin.com")) {
+                    val bridge = com.example.ui.components.MkCompassBridge(context, this)
+                    compassRef[0] = bridge
+                    addJavascriptInterface(bridge, "MkCompass")
+                }
+                com.example.ui.components.WebHeaderBus.hidden.value = false
+                setOnScrollChangeListener { _, _, y, _, _ ->
+                    val bus = com.example.ui.components.WebHeaderBus.hidden
+                    if (y > 60 && !bus.value) bus.value = true else if (y <= 5 && bus.value) bus.value = false
                 }
                 loadUrl(url)
                 webView = this
