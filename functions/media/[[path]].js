@@ -18,6 +18,9 @@ export async function onRequestGet({ request, params, env, waitUntil }) {
   // 2026-12-09 (owner "UYGULA A+2"): Sunday "Folge uns" cards live in /assets/folge/ (static)
   const folge = /^stories\/folge\/(folge-[a-z]{2,10}\.jpg)$/.exec(key);
   if (folge && env.ASSETS) return env.ASSETS.fetch(new URL("/assets/folge/" + folge[1], request.url));
+  // 2026-12-13 (owner "UYGULA"): daily "Günün Peygamberi" cards live in /assets/peygamberler/ (static)
+  const pey = /^stories\/peygamberler\/(pey-[a-z]{2,12}\.jpg)$/.exec(key);
+  if (pey && env.ASSETS) return env.ASSETS.fetch(new URL("/assets/peygamberler/" + pey[1], request.url));
   // 2026-12-02 (owner "UYGULA" 7): "Yeni eklenenler" posters live in /assets/yeni/ (static)
   const yeni = /^stories\/yeni\/([a-z0-9-]{2,30}\.webp)$/.exec(key);
   if (yeni && env.ASSETS) return env.ASSETS.fetch(new URL("/assets/yeni/" + yeni[1], request.url));

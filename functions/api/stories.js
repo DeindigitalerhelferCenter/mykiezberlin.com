@@ -1,6 +1,7 @@
 // Shared Kiez stories: public list and moderated submissions.
 import { vefatStories } from "../_lib/vefat.js"; // 2026-12-02 (owner "UYGULA" 4): approved death notices, 3 days
 import { t3Story } from "../_lib/takvim3.js";
+import { peygamberPostSweep } from "../_lib/peygamber-post.js"; // 2026-12-13 (owner "UYGULA"): daily prophet card + Friday video
 import { folgePostSweep } from "../_lib/folge-post.js"; // 2026-12-09 (owner "UYGULA A+2"): Sunday "Folge uns" card -> social media
 import { t3PostIds, t3PostSweep } from "../_lib/takvim3-post.js"; // 2026-12-08 (owner "a) her gün otomatik"): 3 real calendar stories -> social media // 2026-12-08 (owner "UYGULA B"): Tarihte Bugün – Türkiye · Almanya · Dünya
 import { gunStory } from "../_lib/islam-daily.js"; // 2026-12-02 (owner "UYGULA" 2): Günün Ayeti · Hadisi · Duası
@@ -87,6 +88,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   waitUntil(socialPlanerSweep(env, database)); // 2026-11-22 (owner): Social-Planer 08:00 / 16:00 / 23:00
   waitUntil(inviteDailySweep(env, database)); // 2026-11-26 (owner): one invite card per day as own story (10–21 h)
   waitUntil(t3PostSweep(env, database, new URL(request.url).origin)); // 2026-12-08: 3 calendar stories per day (from 07:00)
+  waitUntil(peygamberPostSweep(env, database)); // 2026-12-13: "Günün Peygamberi" from 07:00 (+ video on Fridays)
   waitUntil(folgePostSweep(env, database)); // 2026-12-09: every Sunday one "Folge uns" card (from 07:00)
   const now = Date.now();
   const { results } = await database

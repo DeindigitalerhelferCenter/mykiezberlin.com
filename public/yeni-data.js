@@ -6,6 +6,7 @@
 (function (g) {
   "use strict";
   var ITEMS = [
+    { key: "peygamberler", added: "2026-12-13", emoji: "📚", title: "Kur'an'da Geçen Peygamberler", sub: "25 peygamber • 9 şahıs • 350'den fazla resim", points: ["Her peygamberin detaylı hayatı", "Tanıtım videosu 4 dilde", "Her gün 07:00 Günün Peygamberi"], link: "/islam/peygamberler/", cta: "mykiezberlin.com/islam/peygamberler", cats: ["islam"] }, // 2026-12-13 (owner "UYGULA")
     { key: "radyo", v: 2, added: "2026-12-02", emoji: "📻", title: "Radyolarımızı dinlediniz mi?", sub: "34 canlı radyo – tek tıkla, ücretsiz", points: ["Türkçe: TRT, Kral, Power Türk, Metropol FM…", "Berlin: 104.6 RTL, KISS FM, radioeins…", "Dini radyolar: Diyanet, Kur'an Radyo…"], link: "/radyo/", cta: "mykiezberlin.com/radyo", cats: [] },
     { key: "namaz", v: 3, added: "2026-12-02", emoji: "🕰", title: "Berlin namaz vakitleri", sub: "Diyanet'in resmî vakitleri – DİTİB ile aynı", points: ["Sıradaki vakte geri sayım", "Vakit girince hatırlatma", "7 günlük vakit tablosu"], link: "/islam/#namaz-h", cta: "mykiezberlin.com/islam", cats: ["islam"] },
     { key: "kible", v: 3, added: "2026-12-02", emoji: "🧭", title: "Kıble nerede?", sub: "Telefonunuz pusula olsun", points: ["Berlin'den kıble: 137° Güneydoğu", "Android ve iPhone'da çalışır", "Konumunuza göre hesaplar"], link: "/islam/#kible-h", cta: "mykiezberlin.com/islam", cats: ["islam"] },
