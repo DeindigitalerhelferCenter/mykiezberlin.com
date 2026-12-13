@@ -1,12 +1,12 @@
 {
-  "versionCode": 78,
-  "versionName": "1.77",
-  "apkUrl": "https://pub-2416186352064f76ad404097041588ba.r2.dev/MyKiezBerlin.com.apk?v=78",
+  "versionCode": 80,
+  "versionName": "1.79",
+  "apkUrl": "https://pub-2416186352064f76ad404097041588ba.r2.dev/MyKiezBerlin.com.apk?v=80",
   "mandatory": false,
   "notes": {
-    "de": "Neu: İslam-Seite mit 📚 Apps (Die Propheten im Koran – Video in 4 Sprachen), Qibla-Kompass mit Handy-Sensor und Links/Rechts-Hinweis, Sponsor- und Werbeleiste verschwinden beim Scrollen.",
-    "tr": "Yeni: İslam sayfasında 📚 Uygulamalar (Kur'an'da Geçen Peygamberler – 4 dilde video), telefon sensörlü kıble pusulası ve sağa/sola yön oku, kaydırınca sponsor ve reklam şeridi kaybolur.",
-    "en": "New: Islam page with 📚 apps (Prophets of the Quran – video in 4 languages), qibla compass with phone sensor and left/right hint, sponsor and ad bar hide while scrolling."
+    "de": "Neu: İslam-Seite ohne Werbung, Ezan-Stimmen (Alafasy, Sabah, Genel) mit Lautstärke, 📚 Die Propheten im Koran (Video in 4 Sprachen), Qibla-Kompass erkennt Magnet-Störungen und meldet fertige Kalibrierung.",
+    "tr": "Yeni: Reklamsız İslam sayfası, ses ayarlı ezan sesleri (Alafasy, Sabah, Genel), 📚 Kur'an'da Geçen Peygamberler (4 dilde video), kıble pusulası mıknatıs parazitini fark eder ve kalibrasyon bitince haber verir.",
+    "en": "New: Islam page without ads, ezan voices (Alafasy, Sabah, General) with volume, 📚 Prophets of the Quran (video in 4 languages), qibla compass detects magnetic disturbance and reports finished calibration."
   },
   "beta": {
     "versionCode": 80,
