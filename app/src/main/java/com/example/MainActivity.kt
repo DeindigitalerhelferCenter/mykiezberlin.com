@@ -323,7 +323,7 @@ fun MyKiezMainApp(viewModel: MyKiezViewModel) {
         bottomBar = {
             Column {
             // 2026-11-21 (owner): werben box at the end of every page (admin test first)
-            androidx.compose.animation.AnimatedVisibility(visible = boostOn && pageEndShown && uiState.currentScreen !in setOf(AppScreen.WERBEN, AppScreen.ADMIN, AppScreen.WEB_ADMIN)) {
+            androidx.compose.animation.AnimatedVisibility(visible = boostOn && pageEndShown && uiState.currentScreen !in setOf(AppScreen.WERBEN, AppScreen.ADMIN, AppScreen.WEB_ADMIN, AppScreen.WEB_PAGE)) { // 2026-12-14: + WEB_PAGE
                 com.example.ui.components.WerbenCta(uiState.language, modifier = Modifier.background(MaterialTheme.colorScheme.background).padding(horizontal = 12.dp, vertical = 6.dp))
             }
             MyKiezBottomNav(
@@ -354,7 +354,8 @@ fun MyKiezMainApp(viewModel: MyKiezViewModel) {
             }
 
             // Sponsor on every page change, sized by its package (home and the business lists have their own sponsors)
-            if (uiState.currentScreen !in setOf(AppScreen.HOME, AppScreen.BUSINESSES, AppScreen.KIEZ_BETRIEBE, AppScreen.KIEZ_MATCH, AppScreen.COMMUNITY, AppScreen.WERBEN, AppScreen.ADMIN, AppScreen.WEB_ADMIN)) {
+            // 2026-12-14 (owner): no sponsor on the İslam / Radyo pages (WEB_PAGE) until the user leaves them
+            if (uiState.currentScreen !in setOf(AppScreen.HOME, AppScreen.BUSINESSES, AppScreen.KIEZ_BETRIEBE, AppScreen.KIEZ_MATCH, AppScreen.COMMUNITY, AppScreen.WERBEN, AppScreen.ADMIN, AppScreen.WEB_ADMIN, AppScreen.WEB_PAGE)) {
                 com.example.ui.components.PageSponsorSlot(
                     screenKey = uiState.currentScreen.name,
                     language = uiState.language,
@@ -363,7 +364,8 @@ fun MyKiezMainApp(viewModel: MyKiezViewModel) {
                 )
             }
             // 2026-11-21 (owner): "Ihr Betrieb in ganz Berlin sichtbar?" on top of every page (admin test first)
-            if (boostOn && uiState.currentScreen !in setOf(AppScreen.WERBEN, AppScreen.ADMIN, AppScreen.WEB_ADMIN, AppScreen.KIEZ_DETAIL)) {
+            // 2026-12-14 (owner): no "İşletmeniz tüm Berlin'de görünsün mü?" box on the İslam / Radyo pages either
+            if (boostOn && uiState.currentScreen !in setOf(AppScreen.WERBEN, AppScreen.ADMIN, AppScreen.WEB_ADMIN, AppScreen.KIEZ_DETAIL, AppScreen.WEB_PAGE)) {
                 com.example.ui.components.WerbenCta(uiState.language, compact = true, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
             }
             } } // end of the part that hides while scrolling
