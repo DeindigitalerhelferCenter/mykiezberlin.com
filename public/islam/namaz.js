@@ -366,7 +366,7 @@
   setInterval(function () {
     if (heading == null) { kalLine(); return; }
     var q = qual(), now = Date.now();
-    if (q === 0) { wasBad = true; kalDone = false; goodSince = 0; }
+    if (q === 0) { wasBad = true; kalDone = false; goodSince = 0; if (!kalOpen && !autoKal) { autoKal = true; var kb = $("kible-kal-btn"); if (kb) kb.click(); } }
     if (q === 2) { if (!goodSince) goodSince = now; } else if (q !== null) goodSince = 0;
     if (q === 2 && goodSince && now - goodSince > 2000 && (wasBad || kalOpen) && !kalDone) {
       kalDone = true; wasBad = false;
