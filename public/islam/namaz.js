@@ -329,7 +329,7 @@
   window.mkNativeHeading = function (h, a, pitch, field, incl) {
     if (field != null && field > 0) {
       magF = field; magI = incl;
-      var df = Math.abs(field - EXP_F), di = incl == null ? 0 : Math.abs(Math.abs(incl) - EXP_I);
+      var df = Math.abs(field - EXP_F), di = incl == null ? 0 : Math.abs(incl - EXP_I); // sign matters: field must point DOWN in Berlin (+68°); upside-down field = magnet / no calibration
       a = (df < 8 && di < 12) ? 10 : (df < 16 && di < 22) ? 16 : -1;
     }
     nativeOld(h, a, pitch);
@@ -356,7 +356,7 @@
     var box = $("kible-kal"); if (!box) return;
     var l = $("kal-durum");
     if (!l) { box.insertAdjacentHTML("afterbegin", '<div id="kal-durum" style="font-weight:800;font-size:16px;margin-bottom:6px"></div>'); l = $("kal-durum"); }
-    var q = qual(), f = magF != null ? " · alan " + Math.round(magF) + " µT (olması gereken ≈ " + EXP_F.toFixed(0) + ")" : "";
+    var q = qual(), f = magF != null ? " · alan " + Math.round(magF) + " µT / eğim " + Math.round(magI || 0) + "° (olması gereken ≈ " + EXP_F.toFixed(0) + " µT / " + EXP_I + "°)" : "";
     if (heading == null) { l.style.color = "#b9cdc2"; l.textContent = "Önce \"🧭 Pusulayı aç\"a basın, sonra 8 çizin."; }
     else if (q == null) { l.style.color = "#b9cdc2"; l.textContent = "Bu tarayıcı kalibrasyon durumunu bildirmiyor – en doğru sonuç için My Kiez uygulaması veya 🗺 Haritada kontrol."; }
     else if (q === 0) { l.style.color = "#ffb4a2"; l.textContent = "Durum: ❌ kalibre değil" + f; }
@@ -380,7 +380,7 @@
     var dd = $("kible-don");
     if (dd && q === 0 && !tilt) {
       dd.style.color = "#ffb4a2"; dd.style.fontSize = "15px";
-      dd.textContent = magF != null && Math.abs(magF - EXP_F) > 16 ? "⚠ Pusula yanlış ölçüyor (" + Math.round(magF) + " µT): mıknatıslı kılıf, kartlık, tutucu veya metal yakında. Çıkarın ve 8 çizin."
+      dd.textContent = magF != null && (Math.abs(magF - EXP_F) > 16 || (magI != null && Math.abs(magI - EXP_I) > 22)) ? "⚠ Pusula yanlış ölçüyor (" + Math.round(magF) + " µT): mıknatıslı kılıf, kartlık, tutucu veya metal yakında. Çıkarın ve 8 çizin."
         : "⚠ Pusula güvenilmez – önce 8 çizerek kalibre edin.";
     }
   }, 300);
