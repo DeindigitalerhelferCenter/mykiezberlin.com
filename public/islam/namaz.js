@@ -319,12 +319,12 @@
   }
   setInterval(turn, 200);
   // 2026-12-14 (owner "UYGULA": "hâlâ yanlış yön; kalibrasyon bitince haber vermeli"):
-  // - app ≥ 1.78 also sends the magnetic field (µT) and its inclination; Berlin should be ~49.5 µT / ~68° (WMM 2025).
+  // - app ≥ 1.78 also sends the magnetic field (µT) and its inclination; Berlin should be ~49.5 µT / about -68° (Android sign) (WMM 2025).
   //   S22 test showed ~36 µT with almost no vertical part = magnet/metal near the phone or not calibrated -> arrow greyed + warning
   // - calibration status in the box (❌ / 🟡 / ✅); good for 2 s after being bad -> "✅ Kalibrasyon tamamlandı", vibration, box closes
   // - compass switches itself off after 3 minutes or when the page is hidden (battery)
   // - "🗺 Haritada kontrol" = Google Qibla Finder (map line, needs no magnet sensor)
-  var EXP_F = 49.5, EXP_I = 68, magF = null, magI = null, goodSince = 0, wasBad = false, kalDone = false, stopT = null;
+  var EXP_F = 49.5, EXP_I = -68, /* Android getInclination: field pointing down = negative (phone face up: Bz ≈ -45 µT) */ magF = null, magI = null, goodSince = 0, wasBad = false, kalDone = false, stopT = null;
   var nativeOld = window.mkNativeHeading;
   window.mkNativeHeading = function (h, a, pitch, field, incl) {
     if (field != null && field > 0) {
