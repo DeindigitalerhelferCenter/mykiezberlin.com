@@ -78,6 +78,8 @@ fun KiezWebScreen(url: String, onBack: () -> Unit, adminToken: String = "", page
                 layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+                // 2026-12-14 (owner "UYGULA"): the ezan on the İslam page may start by itself when a prayer time comes in
+                settings.mediaPlaybackRequiresUserGesture = false
                 webViewClient = object : WebViewClient() {
                     // 2026-11-17 (owner): web admin in the app – the app's admin session is written into the page
                     // (same keys as admin-auth-ui.js) and the page loads once more, so no second login is needed.
@@ -102,7 +104,8 @@ fun KiezWebScreen(url: String, onBack: () -> Unit, adminToken: String = "", page
                             host.endsWith("stripe.com") || host == "wa.me" || host.endsWith("instagram.com") ||
                             // 2026-11-19: own social channels open in their apps, not inside the page
                             host.endsWith("tiktok.com") || host.endsWith("facebook.com") || host == "t.me" || host.endsWith("whatsapp.com") ||
-                            host.endsWith("youtube.com") || host == "youtu.be"
+                            host.endsWith("youtube.com") || host == "youtu.be" ||
+                            host.endsWith("withgoogle.com") // 2026-12-14: Google Qibla Finder (camera/map) in the browser
                         if (!external) return false
                         return try {
                             view.context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, target))

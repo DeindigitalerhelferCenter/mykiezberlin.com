@@ -90,6 +90,7 @@
   }
   function notify(title, body) {
     try { if (window.Notification && Notification.permission === "granted") new Notification(title, { body: body, icon: "/assets/images/mykiez_logo.png" }); } catch (e) {}
+    if (window.mkEzanPlay) { try { if (window.mkEzanPlay(title)) return; } catch (e) {} } // 2026-12-14: real ezan (ezan.js)
     try { var a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 660; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(0.15, a.currentTime); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + 1.2); o.start(); o.stop(a.currentTime + 1.2); } catch (e) {}
   }
   function load() {
@@ -307,6 +308,7 @@
       d.textContent = "⚠ Ok şu an telefonunuzu takip etmiyor. Önce \"🧭 Pusulayı aç\"a basın.";
       return;
     }
+    if (!tilt && qual() === 0) return; // 2026-12-14: bad compass -> warning text from the check below
     d.style.fontSize = "20px";
     if (tilt) { d.style.color = "#ffb4a2"; d.textContent = "📱 Telefonu düz tutun"; return; }
     var rot = ((qibla - heading) % 360 + 540) % 360 - 180, n = Math.round(Math.abs(rot));
@@ -316,6 +318,72 @@
     if (!autoKal && acc != null && (acc < 0 || acc > 20) && !kalOpen) { autoKal = true; var b = $("kible-kal-btn"); if (b) b.click(); }
   }
   setInterval(turn, 200);
+  // 2026-12-14 (owner "UYGULA": "hâlâ yanlış yön; kalibrasyon bitince haber vermeli"):
+  // - app ≥ 1.78 also sends the magnetic field (µT) and its inclination; Berlin should be ~49.5 µT / ~68° (WMM 2025).
+  //   S22 test showed ~36 µT with almost no vertical part = magnet/metal near the phone or not calibrated -> arrow greyed + warning
+  // - calibration status in the box (❌ / 🟡 / ✅); good for 2 s after being bad -> "✅ Kalibrasyon tamamlandı", vibration, box closes
+  // - compass switches itself off after 3 minutes or when the page is hidden (battery)
+  // - "🗺 Haritada kontrol" = Google Qibla Finder (map line, needs no magnet sensor)
+  var EXP_F = 49.5, EXP_I = 68, magF = null, magI = null, goodSince = 0, wasBad = false, kalDone = false, stopT = null;
+  var nativeOld = window.mkNativeHeading;
+  window.mkNativeHeading = function (h, a, pitch, field, incl) {
+    if (field != null && field > 0) {
+      magF = field; magI = incl;
+      var df = Math.abs(field - EXP_F), di = incl == null ? 0 : Math.abs(Math.abs(incl) - EXP_I);
+      a = (df < 8 && di < 12) ? 10 : (df < 16 && di < 22) ? 16 : -1;
+    }
+    nativeOld(h, a, pitch);
+  };
+  function qual() { if (acc == null) return null; return (acc < 0 || acc > 20) ? 0 : acc > 12 ? 1 : 2; }
+  function stopCompass(why) {
+    clearTimeout(stopT); stopT = null;
+    try { if (window.MkCompass && window.MkCompass.stop) window.MkCompass.stop(); } catch (e) {}
+    window.removeEventListener("deviceorientationabsolute", onOri); window.removeEventListener("deviceorientation", onOri);
+    if (heading == null) return;
+    heading = null; sx = sy = null; gotAny = false; absSeen = false; paintQ();
+    setMsg(why || "Pusula pil tasarrufu için durdu. Tekrar bakmak için \"🧭 Pusulayı aç\"a basın.", false);
+  }
+  var startOld2 = startCompass;
+  startCompass = function () { goodSince = 0; wasBad = false; kalDone = false; startOld2(); clearTimeout(stopT); stopT = setTimeout(function () { stopCompass(); }, 180000); };
+  document.addEventListener("visibilitychange", function () { if (document.hidden) stopCompass("Sayfadan çıkıldığı için pusula durdu."); });
+  var paintMapOld = paintQ;
+  paintQ = function () {
+    paintMapOld();
+    var k = $("kible-kal-btn");
+    if (k && !$("kible-map")) k.insertAdjacentHTML("afterend", ' <a class="more" id="kible-map" href="https://qiblafinder.withgoogle.com/intl/tr/" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">🗺 Haritada kontrol</a>');
+  };
+  function kalLine() {
+    var box = $("kible-kal"); if (!box) return;
+    var l = $("kal-durum");
+    if (!l) { box.insertAdjacentHTML("afterbegin", '<div id="kal-durum" style="font-weight:800;font-size:16px;margin-bottom:6px"></div>'); l = $("kal-durum"); }
+    var q = qual(), f = magF != null ? " · alan " + Math.round(magF) + " µT (olması gereken ≈ " + EXP_F.toFixed(0) + ")" : "";
+    if (heading == null) { l.style.color = "#b9cdc2"; l.textContent = "Önce \"🧭 Pusulayı aç\"a basın, sonra 8 çizin."; }
+    else if (q == null) { l.style.color = "#b9cdc2"; l.textContent = "Bu tarayıcı kalibrasyon durumunu bildirmiyor – en doğru sonuç için My Kiez uygulaması veya 🗺 Haritada kontrol."; }
+    else if (q === 0) { l.style.color = "#ffb4a2"; l.textContent = "Durum: ❌ kalibre değil" + f; }
+    else if (q === 1) { l.style.color = "#f0d682"; l.textContent = "Durum: 🟡 neredeyse – devam edin" + f; }
+    else { l.style.color = "#7dffb0"; l.textContent = "Durum: ✅ iyi" + f; }
+  }
+  setInterval(function () {
+    if (heading == null) { kalLine(); return; }
+    var q = qual(), now = Date.now();
+    if (q === 0) { wasBad = true; kalDone = false; goodSince = 0; }
+    if (q === 2) { if (!goodSince) goodSince = now; } else if (q !== null) goodSince = 0;
+    if (q === 2 && goodSince && now - goodSince > 2000 && (wasBad || kalOpen) && !kalDone) {
+      kalDone = true; wasBad = false;
+      if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+      var d = $("kible-don"); if (d) d.insertAdjacentHTML("afterend", '<div id="kal-tamam" class="greet" style="font-size:18px">✅ Kalibrasyon tamamlandı</div>');
+      setTimeout(function () { var t = $("kal-tamam"); if (t) t.remove(); }, 5000);
+      setTimeout(function () { if (kalOpen) { var b = $("kible-kal-btn"); if (b) b.click(); } }, 2500);
+    }
+    kalLine();
+    var g = document.querySelector("#kible svg g.arrow"); if (g) g.style.opacity = q === 0 ? "0.3" : "1";
+    var dd = $("kible-don");
+    if (dd && q === 0 && !tilt) {
+      dd.style.color = "#ffb4a2"; dd.style.fontSize = "15px";
+      dd.textContent = magF != null && Math.abs(magF - EXP_F) > 16 ? "⚠ Pusula yanlış ölçüyor (" + Math.round(magF) + " µT): mıknatıslı kılıf, kartlık, tutucu veya metal yakında. Çıkarın ve 8 çizin."
+        : "⚠ Pusula güvenilmez – önce 8 çizerek kalibre edin.";
+    }
+  }, 300);
   paintQ();
 
   // ---------- mosques ----------
