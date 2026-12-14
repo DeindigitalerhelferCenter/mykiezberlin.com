@@ -109,7 +109,7 @@ export async function openStories(database, channel, now = Date.now()) {
   const authors = [...OWN_AUTHORS, ...(await sponsorNames(database))];
   const extra = channel === "meta" ? `AND s.id NOT IN (SELECT story_id FROM meta_sent)` : "";
   const { results } = await database
-    .prepare(`SELECT s.id, s.headline, s.subtext, s.kiez, s.media_key, s.media_type, s.author, s.approved_at FROM stories s
+    .prepare(`SELECT s.id, s.headline, s.subtext, s.kiez, s.media_key, s.media_type, s.author, s.approved_at, s.link FROM stories s
       LEFT JOIN social_items i ON i.story_id = s.id AND i.channel = ?
       WHERE i.story_id IS NULL AND s.status = 'approved' AND s.approved_at >= ? AND s.approved_at <= ?
         AND s.approved_at + s.duration_hours * 3600000 > ? ${extra}
@@ -122,13 +122,19 @@ export async function openStories(database, channel, now = Date.now()) {
   return (results || []).filter((s) => authors.includes(s.author) || (ok && ok(s.author))).map((s) => ({ ...s, media: s.media_key ? `${SITE}/media/${s.media_key}` : "" }));
 }
 
+// 2026-12-14 (owner "hepsi UYGULA"): the story's own https link, if any
+const linkOf = (s) => (/^https:\/\/[^\s]+$/.test(String((s && s.link) || "").trim()) ? String(s.link).trim() : "");
+
 /** Text for a collection post – max 5 hashtags (Instagram + TikTok limit). */
 export function collectionText(stories, now = Date.now()) {
   const h = Number(new Date(now + berlinOffsetMs(now)).toISOString().slice(11, 13));
   const part = h < 12 ? "am Morgen" : h < 19 ? "am Nachmittag" : "am Abend";
   const date = new Date(now + berlinOffsetMs(now)).toISOString().slice(0, 10).split("-").reverse().join(".");
   const lines = [`📰 My Kiez Berlin ${part} · ${date}`, ""];
-  for (const s of stories.slice(0, 10)) lines.push(`• ${String(s.headline || "").trim().slice(0, 120)}${s.kiez && s.kiez !== "Ganz Berlin" ? ` (📍 ${s.kiez})` : ""}`);
+  for (const s of stories.slice(0, 10)) {
+    lines.push(`• ${String(s.headline || "").trim().slice(0, 120)}${s.kiez && s.kiez !== "Ganz Berlin" ? ` (📍 ${s.kiez})` : ""}`);
+    if (linkOf(s)) lines.push(`   👉 ${linkOf(s)}`); // 2026-12-14 (owner "hepsi UYGULA"): own link of the story
+  }
   lines.push("", `👉 ${SITE} · 📲 App: My Kiez Berlin`, "", "#berlin #mykiezberlin #kiez #berlinnews #kiezleben");
   return lines.join("\n").slice(0, 2100);
 }
@@ -272,7 +278,10 @@ function kiezText(group, stories, now) {
   const h = Number(new Date(now + berlinOffsetMs(now)).toISOString().slice(11, 13));
   const part = h < 12 ? "Guten Morgen" : h < 19 ? "Neu am Nachmittag" : "Neu am Abend";
   const lines = [`📍 My Kiez ${group.name} · ${part}`, ""];
-  for (const s of stories) lines.push(`• ${String(s.headline || "").trim().slice(0, 120)}${s.kiez && !WA_GENERAL.test(s.kiez) && group.key === "berlin" ? ` (📍 ${s.kiez})` : ""}`);
+  for (const s of stories) {
+    lines.push(`• ${String(s.headline || "").trim().slice(0, 120)}${s.kiez && !WA_GENERAL.test(s.kiez) && group.key === "berlin" ? ` (📍 ${s.kiez})` : ""}`);
+    if (linkOf(s)) lines.push(`   👉 ${linkOf(s)}`); // 2026-12-14 (owner "hepsi UYGULA")
+  }
   lines.push("", `👉 Alles mit Bildern: ${SITE}`, "📲 App: My Kiez Berlin · Tümü resimli: mykiezberlin.com");
   return lines.join("\n").slice(0, 2000);
 }

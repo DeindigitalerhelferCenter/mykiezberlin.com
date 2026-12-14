@@ -25,6 +25,9 @@ function cut(text, max) {
 
 function caption(story) {
   const lines = [`<b>${esc(cut(story.headline, 200))}</b>`];
+  // 2026-12-14 (owner "hepsi UYGULA"): the story's own link (e.g. /islam/peygamberler/) – clickable, at the top
+  const own = /^https:\/\/[^\s"<>]+$/.test(String(story.link || "").trim()) ? String(story.link).trim() : "";
+  if (own) lines.push("", `👉 <a href="${esc(own)}">${esc(own.replace(/^https:\/\//, ""))}</a>`);
   if (story.subtext) lines.push("", esc(cut(story.subtext, 650)));
   if (story.kiez) lines.push("", `📍 ${esc(story.kiez)}`);
   lines.push(`👉 <a href="${SITE}/">mykiezberlin.com</a> · 📲 My Kiez Berlin App`);
@@ -76,7 +79,7 @@ export async function telegramSweep(env, database) {
     if (!lock.meta || !lock.meta.changes) return;
     const since = Number((await database.prepare(`SELECT value FROM telegram_state WHERE key = 'since'`).first())?.value) || now;
     const { results } = await database
-      .prepare(`SELECT s.id, s.headline, s.subtext, s.kiez, s.media_key, s.media_type FROM stories s
+      .prepare(`SELECT s.id, s.headline, s.subtext, s.kiez, s.media_key, s.media_type, s.link FROM stories s
         LEFT JOIN telegram_sent t ON t.story_id = s.id
         WHERE t.story_id IS NULL AND s.status = 'approved' AND s.approved_at <= ? AND s.approved_at >= ? AND s.approved_at > ?
           AND s.approved_at + s.duration_hours * 3600000 > ?
@@ -128,7 +131,7 @@ export async function telegramBacklog(env, database, { mode = "count", limit = 5
   try { sponsors = ((await database.prepare(`SELECT name FROM ads WHERE active = 1`).all()).results || []).map((r) => r.name).filter(Boolean); } catch (e) { sponsors = []; }
   const authors = [...OWN_AUTHORS, ...sponsors];
   const { results } = await database
-    .prepare(`SELECT s.id, s.headline, s.subtext, s.kiez, s.media_key, s.media_type, s.author FROM stories s
+    .prepare(`SELECT s.id, s.headline, s.subtext, s.kiez, s.media_key, s.media_type, s.author, s.link FROM stories s
       LEFT JOIN telegram_sent t ON t.story_id = s.id
       WHERE t.story_id IS NULL AND s.status = 'approved' AND s.approved_at <= ? AND s.approved_at + s.duration_hours * 3600000 > ?
       ORDER BY s.approved_at ASC LIMIT 200`)

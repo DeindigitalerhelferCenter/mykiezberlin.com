@@ -26,8 +26,17 @@ function cut(text, max) {
   return t.length <= max ? t : t.slice(0, max - 1).trimEnd() + "…";
 }
 
-function caption(story) {
+// 2026-12-14 (owner "hepsi UYGULA"): a story with its own link (e.g. /islam/peygamberler/) carries that link at the top –
+// Facebook makes it clickable; Instagram cannot (links in captions never work there) -> "Link in Bio" + readable address.
+export function storyLink(story) {
+  const l = String((story && story.link) || "").trim();
+  return /^https:\/\/[^\s]+$/.test(l) ? l : "";
+}
+
+function caption(story, ig = false) {
   const lines = [cut(story.headline, 200)];
+  const own = storyLink(story);
+  if (own) lines.push("", ig ? `🔗 Link in Bio · Linki bioda 👉 ${own.replace(/^https:\/\//, "")}` : `👉 Hier klicken · Tıkla: ${own}`);
   if (story.subtext) lines.push("", cut(story.subtext, 1500));
   if (story.kiez && story.kiez !== "Ganz Berlin") lines.push("", `📍 ${story.kiez}`);
   lines.push("", `👉 ${SITE} · 📲 My Kiez Berlin App`, "#berlin #mykiezberlin #kiez");
@@ -63,7 +72,7 @@ async function postFacebook(env, story, media, isVideo, storyNow = false) {
   const page = env.FB_PAGE_ID;
   const out = { post: "", story: "" };
   if (isVideo) {
-    const v = await graph(env, `${page}/videos`, { file_url: media, description: caption(story) });
+    const v = await graph(env, `${page}/videos`, { file_url: media, description: caption(story), title: cut(story.headline, 90) });
     out.post = (v && v.id) || "";
     // video story: needs an upload session – skipped, the lasting video post is enough
   } else if (media) {
@@ -78,7 +87,7 @@ async function postFacebook(env, story, media, isVideo, storyNow = false) {
       out.story = (s && (s.post_id || s.id || "ok")) || "";
     }
   } else {
-    const f = await graph(env, `${page}/feed`, { message: caption(story), link: SITE });
+    const f = await graph(env, `${page}/feed`, { message: caption(story), link: storyLink(story) || SITE });
     out.post = (f && f.id) || "";
   }
   return out;
@@ -94,7 +103,7 @@ async function postInstagram(env, story, media, isVideo) {
     return (r && r.id) || "";
   };
   if (isVideo) {
-    const reel = await graph(env, `${ig}/media`, { media_type: "REELS", video_url: media, caption: caption(story).slice(0, 2100), share_to_feed: "true" });
+    const reel = await graph(env, `${ig}/media`, { media_type: "REELS", video_url: media, caption: caption(story, true).slice(0, 2100), share_to_feed: "true" });
     const st = await graph(env, `${ig}/media`, { media_type: "STORIES", video_url: media });
     out.wait = JSON.stringify({ reel: (reel && reel.id) || "", story: (st && st.id) || "" });
     return out;
@@ -102,7 +111,7 @@ async function postInstagram(env, story, media, isVideo) {
   // 2026-11-23: the background work is cut after ~30 s -> pictures: only make the containers now, they are
   // published in the next run (finishInstagramVideos) when Instagram says FINISHED
   const st = await graph(env, `${ig}/media`, { media_type: "STORIES", image_url: media });
-  const feed = await graph(env, `${ig}/media`, { image_url: media, caption: caption(story).slice(0, 2100) });
+  const feed = await graph(env, `${ig}/media`, { image_url: media, caption: caption(story, true).slice(0, 2100) });
   out.wait = JSON.stringify({ story: (st && st.id) || "", feed: (feed && feed.id) || "" });
   if (!st && !feed) out.wait = "";
   return out;
@@ -158,7 +167,7 @@ export async function metaSweep(env, database) {
     if (await finishFacebookStories(env, database).catch(() => false)) return; // 2026-11-23: one heavy step per run
     // 2026-11-23: a run that was cut after Facebook (all result fields empty, older than 2 min) -> only Instagram now,
     // Facebook is NOT sent again (no double post)
-    const cutRow = await database.prepare(`SELECT m.story_id, s.headline, s.subtext, s.kiez, s.media_key, s.media_type FROM meta_sent m JOIN stories s ON s.id = m.story_id
+    const cutRow = await database.prepare(`SELECT m.story_id, s.headline, s.subtext, s.kiez, s.media_key, s.media_type, s.link FROM meta_sent m JOIN stories s ON s.id = m.story_id
       WHERE m.fb_post IS NULL AND m.ig_post IS NULL AND m.ig_story IS NULL AND m.ig_wait IS NULL AND m.log IS NULL AND m.sent_at < ? AND m.sent_at > ? LIMIT 1`).bind(now - 120000, now - MAX_AGE_MS).first().catch(() => null);
     await fixRangeRover2311(database).catch(() => {}); // 2026-11-23 (owner "UYGULA 1"): once
     if (cutRow) {
@@ -177,7 +186,7 @@ export async function metaSweep(env, database) {
     // differently, trusted users, the admin's choice); admin stories (by_admin = 1) always
     const okAuthor = await shareAuthors(database).catch(() => null);
     const { results: cands } = await database
-      .prepare(`SELECT s.id, s.headline, s.subtext, s.kiez, s.media_key, s.media_type, s.author, s.by_admin FROM stories s
+      .prepare(`SELECT s.id, s.headline, s.subtext, s.kiez, s.media_key, s.media_type, s.author, s.by_admin, s.link FROM stories s
         LEFT JOIN meta_sent m ON m.story_id = s.id
         WHERE m.story_id IS NULL AND s.status = 'approved' AND s.media_key NOT LIKE 'stories/news-%' /* 2026-11-23 (owner "öneri"): news only in the collections */ AND s.approved_at <= ? AND s.approved_at >= ? AND s.approved_at > ?
           AND s.approved_at + s.duration_hours * 3600000 > ?
