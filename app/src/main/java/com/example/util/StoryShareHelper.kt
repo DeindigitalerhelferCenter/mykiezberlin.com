@@ -30,8 +30,10 @@ object StoryShareHelper {
         return buildString {
             append("📍 My Kiez Berlin · ").append(story.kiez).append('\n')
             append(story.headline)
-            if (story.subtext.isNotBlank()) append('\n').append(story.subtext)
-            append("\n\n👉 ").append(link)
+            // 2026-12-14 (owner "hepsi UYGULA" 6): link right under the headline (WhatsApp Status cuts long texts)
+            append("\n👉 ").append(link)
+            if (story.subtext.isNotBlank()) append("\n\n").append(story.subtext)
+            if (false) append("\n\n👉 ").append(link) // old place (kept, not used)
             append("\n📲 App: ").append(APK_URL)
             append("\n🌐 mykiezberlin.com")
             append("\n").append(com.example.ui.components.MkSocial.shareLine(false)) // 2026-11-21 (owner); 2026-12-02 (owner "UYGULA"): one group instead of the channel
