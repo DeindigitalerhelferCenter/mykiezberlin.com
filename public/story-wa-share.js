@@ -29,9 +29,17 @@
     if (!/^https:\/\//.test(l) || /instagram\.com\//.test(l)) l = SITE + "/";
     return l;
   }
-  function textOf(s) {
+  function textOfLong(s) { // old text (kept, not used)
     var head = plain(s.headline);
     return (head ? head + "\n\n" : "") + "👉 " + linkOf(s) + "\n📲 My Kiez Berlin";
+  }
+  // 2026-12-14 (owner "UYGULA" 6): WhatsApp writes the status text over the lower part of the picture –
+  // only 2 short lines (one language of the headline, max 70 chars + the link), so the card stays readable.
+  function textOf(s) {
+    var head = plain(s.headline), parts = head.split(" · ");
+    if (parts.length === 2) head = tr() ? parts[0] : parts[1];
+    if (head.length > 70) head = head.slice(0, 68).replace(/\s+\S*$/, "") + "…";
+    return (head ? head + "\n" : "") + "👉 " + linkOf(s);
   }
   function mediaOf(s) {
     // what is on screen now: story-multi.js may show the n-th picture/video of an admin story
