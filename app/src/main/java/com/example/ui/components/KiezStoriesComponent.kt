@@ -1953,6 +1953,7 @@ fun AdminShareRow(story: KiezStory) {
     var askMsg by remember(story.id) { mutableStateOf("") }
     val targets = listOf(
         Triple("whatsapp", "WhatsApp", Color(0xFF25D366)),
+        Triple("wastatus", "WA Status", Color(0xFF128C7E)), // 2026-12-14 (owner "UYGULA" 6): short text for WhatsApp Status
         Triple("instagram", "Instagram", Color(0xFFC13584)),
         Triple("facebook", "Facebook", Color(0xFF1877F2)),
         Triple("tiktok", "TikTok", Color(0xFF111111))
@@ -1975,7 +1976,7 @@ fun AdminShareRow(story: KiezStory) {
                                 }
                                 com.example.util.StoryShareHelper.share(context, story, key, media)
                                 busy = false
-                                askFor = key; askMsg = "" // 2026-11-23 (v1.51): ask "Paylaştım?" after sharing
+                                askFor = if (key == "wastatus") "whatsapp" else key; askMsg = "" // 2026-11-23 (v1.51): ask "Paylaştım?" after sharing
                             }
                         }
                         .padding(vertical = 8.dp),

@@ -20,6 +20,7 @@ object StoryShareHelper {
 
     private val PACKAGES = mapOf(
         "whatsapp" to listOf("com.whatsapp", "com.whatsapp.w4b"),
+        "wastatus" to listOf("com.whatsapp", "com.whatsapp.w4b"),
         "instagram" to listOf("com.instagram.android"),
         "facebook" to listOf("com.facebook.katana", "com.facebook.lite"),
         "tiktok" to listOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill")
@@ -38,6 +39,18 @@ object StoryShareHelper {
             append("\n🌐 mykiezberlin.com")
             append("\n").append(com.example.ui.components.MkSocial.shareLine(false)) // 2026-11-21 (owner); 2026-12-02 (owner "UYGULA"): one group instead of the channel
         }
+    }
+
+    /**
+     * 2026-12-14 (owner "UYGULA" 6): WhatsApp Status writes the text over the lower part of the picture –
+     * only 2 short lines (one language of the headline, max 70 chars + the link), so the card stays readable.
+     */
+    fun statusText(story: KiezStory, turkish: Boolean = java.util.Locale.getDefault().language == "tr"): String {
+        val link = story.link.takeIf { it.isNotBlank() && it.startsWith("https://") } ?: "https://mykiezberlin.com"
+        val parts = story.headline.split(" · ")
+        var head = if (parts.size == 2) (if (turkish) parts[0] else parts[1]) else story.headline
+        if (head.length > 70) head = head.take(68).substringBeforeLast(' ') + "…"
+        return head.trim() + "\n👉 " + link
     }
 
     /** Builds the media file in the cache (blocking – call off the main thread). Null = text only. */
@@ -69,7 +82,7 @@ object StoryShareHelper {
 
     /** Opens the chosen app with media + text. The text is always copied too (Instagram / Facebook / TikTok drop it). */
     fun share(context: Context, story: KiezStory, target: String, media: Pair<Uri, String>?) {
-        val text = shareText(story)
+        val text = if (target == "wastatus") statusText(story) else shareText(story)
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText("My Kiez Berlin", text))
 
@@ -96,6 +109,7 @@ object StoryShareHelper {
         }
         val hint = when (target) {
             "whatsapp" -> "Text + Link sind dabei · Metin ve link ekli"
+            "wastatus" -> "„Status“ wählen · „Durum“u seçin – kurzer Text + Link · kısa metin + link"
             "instagram" -> "Link kopiert – als Link-Sticker einfügen · Link kopyalandı – link çıkartmasına yapıştır"
             else -> "Text + Link kopiert – dort einfügen · Metin ve link kopyalandı – orada yapıştır"
         }
