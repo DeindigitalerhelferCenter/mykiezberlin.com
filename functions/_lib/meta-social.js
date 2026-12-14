@@ -33,13 +33,16 @@ export function storyLink(story) {
   return /^https:\/\/[^\s]+$/.test(l) ? l : "";
 }
 
+const SEO_LINE = "Berlin haberleri · Berlin News · Türkçe & Deutsch · Kiez";
 function caption(story, ig = false) {
   const lines = [cut(story.headline, 200)];
+  // 2026-12-14 (owner "UYGULA 1"): search words right under the headline – Instagram/Facebook search reads the caption
+  lines.push(SEO_LINE);
   const own = storyLink(story);
   if (own) lines.push("", ig ? `🔗 Link in Bio · Linki bioda 👉 ${own.replace(/^https:\/\//, "")}` : `👉 Hier klicken · Tıkla: ${own}`);
   if (story.subtext) lines.push("", cut(story.subtext, 1500));
   if (story.kiez && story.kiez !== "Ganz Berlin") lines.push("", `📍 ${story.kiez}`);
-  lines.push("", `👉 ${SITE} · 📲 My Kiez Berlin App`, "#berlin #mykiezberlin #kiez");
+  lines.push("", `👉 ${SITE} · 📲 My Kiez Berlin App`, "#berlin #mykiezberlin #kiez #berlinhaberleri #berlinnews #berlintürk");
   return lines.join("\n").slice(0, 2100);
 }
 
