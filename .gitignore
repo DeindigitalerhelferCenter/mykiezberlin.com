@@ -19,3 +19,9 @@ local.properties
 *.keystore
 debug.keystore
 .wrangler
+
+# 2026-12-14 ig-story tool outputs
+tools/ig-story/trend2/
+tools/ig-story/*.xml
+tools/ig-story/*.png
+tools/ig-story/*.json
