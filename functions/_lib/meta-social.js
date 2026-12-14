@@ -40,9 +40,10 @@ function caption(story, ig = false) {
   lines.push(SEO_LINE);
   const own = storyLink(story);
   if (own) lines.push("", ig ? `🔗 Link in Bio · Linki bioda 👉 ${own.replace(/^https:\/\//, "")}` : `👉 Hier klicken · Tıkla: ${own}`);
-  if (story.subtext) lines.push("", cut(story.subtext, 1500));
+  // 2026-12-14: Instagram allows max 5 hashtags – on IG the hashtags inside the story text are dropped, only the 5 below stay
+  if (story.subtext) lines.push("", cut(ig ? String(story.subtext).replace(/(^|\s)#[\p{L}\p{N}_]+/gu, "").replace(/[ \t]+\n/g, "\n").trim() : story.subtext, 1500));
   if (story.kiez && story.kiez !== "Ganz Berlin") lines.push("", `📍 ${story.kiez}`);
-  lines.push("", `👉 ${SITE} · 📲 My Kiez Berlin App`, "#berlin #mykiezberlin #kiez #berlinhaberleri #berlinnews #berlintürk");
+  lines.push("", `👉 ${SITE} · 📲 My Kiez Berlin App`, "#berlin #berlinhaberleri #berlinnews #mykiezberlin #kiez"); // Instagram: max 5 hashtags (2026-12)
   return lines.join("\n").slice(0, 2100);
 }
 
