@@ -112,6 +112,8 @@ const MIGRATIONS = [
   // 2026-11-17 (owner): text the admin puts on top of the first video (pictures get the text burned in).
   // JSON { t, x, y, s, c, b } – see cleanOverlay
   `ALTER TABLE stories ADD COLUMN overlay TEXT DEFAULT ''`,
+  // 2026-12-15 (owner "C (a)"): music / nature sound / effect of the story, JSON { id, v } (see _lib/story-music.js)
+  `ALTER TABLE stories ADD COLUMN music TEXT DEFAULT ''`,
 ];
 
 /**

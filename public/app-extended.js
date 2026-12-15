@@ -174,6 +174,7 @@ async function loadServerStories() {
       durationHours: s.duration_hours,
       deal: s.deal && s.deal.what ? { what: s.deal.what, price: s.deal.price, old: s.deal.old || "" } : null, // 2026-11-14
       cats: Array.isArray(s.cats) ? s.cats : [], // 2026-11-14: story folders (story-folders.js)
+      music: s.music && s.music.url ? s.music : null, // 2026-12-15 (owner "C (a)"): story music (story-music.js)
       approvedAt: s.approved_at,
       status: "approved",
       link: safeUrl(s.link || "https://mykiezberlin.com"),
@@ -270,6 +271,8 @@ async function submitUserStory() {
   form.append("deal_price", document.getElementById("new-story-deal-price")?.value.trim() || "");
   form.append("deal_old", document.getElementById("new-story-deal-old")?.value.trim() || "");
   form.append("category", document.getElementById("new-story-category")?.value || ""); // 2026-11-14: story folder ("" = automatic)
+  form.append("music", document.getElementById("new-story-music")?.value || ""); // 2026-12-15 (owner "C (a)"): music / effect
+  form.append("music_vol", document.getElementById("new-story-music-vol")?.value || "0.6");
   if (file) form.append("file", file);
   form.append("device", mkStoryDevice()); // 2026-11-14: daily limit + trusted devices
 

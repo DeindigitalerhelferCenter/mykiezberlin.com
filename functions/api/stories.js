@@ -22,6 +22,7 @@ import { newsSweep } from "../_lib/news-auto.js";
 import { socialPlanerSweep } from "../_lib/social-planer.js";
 import { inviteDailySweep } from "../_lib/invite-daily.js"; // 2026-11-26 (owner): daily invite card story
 import { autoRegion } from "../_lib/region.js"; // 2026-12-15 (owner "UYGULA B")
+import { storyMusicFrom, storyMusicOut } from "../_lib/story-music.js"; // 2026-12-15 (owner "C (a)")
 import { cleanLongText, cleanOverlay, cleanText, cleanupExpiredStories, db, ipHash, isAdmin, json, noDb, rateLimited, sha256Hex, parseDeal, storyDeal, storyMediaList, storyTextKey, validAuthor } from "../_lib/util.js";
 
 const HOUR_MS = 3600000;
@@ -93,16 +94,16 @@ export async function onRequestGet({ request, env, waitUntil }) {
   waitUntil(folgePostSweep(env, database)); // 2026-12-09: every Sunday one "Folge uns" card (from 07:00)
   const now = Date.now();
   const { results } = await database
-    .prepare(`SELECT id, headline, subtext, kiez, kind, author, media_key, media_type, media_extra, overlay, deal, duration_hours, approved_at, link, cats FROM stories WHERE status = 'approved' AND approved_at <= ? AND approved_at + duration_hours * 3600000 > ? ORDER BY approved_at DESC LIMIT 60`)
+    .prepare(`SELECT id, headline, subtext, kiez, kind, author, media_key, media_type, media_extra, overlay, deal, duration_hours, approved_at, link, cats, music FROM stories WHERE status = 'approved' AND approved_at <= ? AND approved_at + duration_hours * 3600000 > ? ORDER BY approved_at DESC LIMIT 60`)
     .bind(now, now)
     .all();
   // 2026-11-13: "media" = every picture/video of the story in order (old clients keep using media_key)
   // 2026-11-27 (owner): every offer story (also without a price) is in "Güncel indirimler" with its picture;
   // the admin can change or remove the offer (deal "none")
-  const out = results.map(({ media_extra, overlay, deal, cats, ...r }) => {
+  const out = results.map(({ media_extra, overlay, deal, cats, music, ...r }) => {
     const list = catsOf({ ...r, cats, deal });
     const offer = offerOf({ ...r, deal }, list);
-    return { ...r, link: safeLink(r.link), media: storyMediaList({ ...r, media_extra, overlay }), deal: offer, cats: offer && !list.includes("angebote") ? [...list, "angebote"].slice(0, 6) : list };
+    return { ...r, link: safeLink(r.link), media: storyMediaList({ ...r, media_extra, overlay }), deal: offer, cats: offer && !list.includes("angebote") ? [...list, "angebote"].slice(0, 6) : list, music: storyMusicOut(music) };
   });
   // 2026-11-30 (owner): "Günün Esması" always at the front (app shows server stories first, topic stories at the end).
   // Picture comes from /media/stories/esma/… which functions/media serves from /assets/esma/ (no R2 copy).
@@ -285,6 +286,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
     // 2026-11-17 (owner): text on top of the first video (pictures already carry the text inside the picture)
     const mainOverlay = mediaType === "video" ? cleanOverlay(form.get("overlay_1")) : null;
     if (mainOverlay) await database.prepare(`UPDATE stories SET overlay = ? WHERE id = ?`).bind(JSON.stringify(mainOverlay), id).run().catch(() => {});
+    const adminMusic = storyMusicFrom(form); // 2026-12-15 (owner "C (a)")
+    if (adminMusic) await database.prepare(`UPDATE stories SET music = ? WHERE id = ?`).bind(adminMusic, id).run().catch(() => {});
     return json({ id, status: start > now ? "scheduled" : "approved", publishAt: start, durationHours: hours }, 201);
   }
 
@@ -303,6 +306,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
     .bind(id, headline, subtext, kiez, kind, author, mediaKey, mediaType, durationHours, blocked ? "rejected" : direct ? "approved" : "pending", ip, created, mediaHash, textHash, deal, device, check, direct ? created : 0, catsText)
     .run();
   if (blocked) return json({ error: "content_blocked", id, review }, 422);
+  const userMusic = storyMusicFrom(form); // 2026-12-15 (owner "C (a)"): users + sponsors choose music too
+  if (userMusic) await database.prepare(`UPDATE stories SET music = ? WHERE id = ?`).bind(userMusic, id).run().catch(() => {});
   // 2026-11-22 (owner): AI folders in the background (the story already has the word-rule folders)
   if (catsLater && typeof waitUntil === "function") {
     waitUntil((async () => {

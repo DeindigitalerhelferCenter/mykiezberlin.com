@@ -361,6 +361,7 @@ function renderPlannerRows() {
         ${input(row, "headline", "Başlık *", 'maxlength="300"')}
         <textarea class="form-control" rows="6" maxlength="10000" placeholder="Metin (admin: 10.000 karaktere kadar)" oninput="plannerSet(${row.key}, 'subtext', this.value)">${adminEsc(row.subtext)}</textarea>
         <div style="display: flex; gap: 5px;">${input(row, "kiez", "Kiez", 'style="flex: 1;"')}${input(row, "kind", "Kategori", 'list="planner-kinds" style="flex: 1;"')}</div>
+        ${window.mkMusicRowPicker ? window.mkMusicRowPicker(row) : ""}
         ${input(row, "link", "Web linki (isteğe bağlı) https://…")}
         <div style="display: flex; gap: 5px; flex-wrap: wrap;" title="2026-11-14: doluysa story 'Özel Kiez İndirimleri' bölümünde de görünür">🏷️ ${input(row, "deal_what", "İndirim: ne? (örn. Ayran 1 L)", 'maxlength="80" style="flex: 2; min-width: 160px;"')}${input(row, "deal_price", "Yeni fiyat (0,99 €)", 'maxlength="30" style="flex: 1; min-width: 90px;"')}${input(row, "deal_old", "Eski fiyat (isteğe bağlı)", 'maxlength="30" style="flex: 1; min-width: 90px;"')}</div>
         ${plannerExtrasHtml(row)}
@@ -421,6 +422,8 @@ async function plannerUploadAll() {
       form.set("kiez", row.kiez.trim() || "Ganz Berlin");
       form.set("kind", row.kind.trim() || "news");
       form.set("link", row.link.trim());
+      form.set("music", row.music || ""); // 2026-12-15 (owner "C (a)"): music / effect (story-music.js)
+      form.set("music_vol", row.music_vol || "0.6");
       // 2026-11-14: offer of the story (also shown under "Exklusive Kiez-Vorteile")
       form.set("deal_what", (row.deal_what || "").trim());
       form.set("deal_price", (row.deal_price || "").trim());
