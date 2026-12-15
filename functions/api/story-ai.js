@@ -4,6 +4,7 @@
 import { db, isAdmin, json } from "../_lib/util.js";
 import { parseExtra } from "../_lib/plans.js";
 import kiezData from "../_lib/kieze.json";
+import { detectRegion, placeAsRegion } from "../_lib/region.js";
 import { finishPair, mixedLang, tidy } from "../_lib/text-polish.js";
 
 // 2026-11-24: planner text "TR · DE" + "🇹🇷 …\n\n🇩🇪 …" -> both languages checked and corrected, same layout back.
@@ -87,7 +88,10 @@ function matchKiez(place, fullText) {
   const t = String(fullText || "").toLowerCase();
   const named = names.find((k) => k.length > 4 && t.includes(k.toLowerCase()));
   if (named) return named;
-  return /umgebung|brandenburg/.test(t) ? "Berlin & Umgebung" : "";
+  if (/umgebung|brandenburg/.test(t)) return "Berlin & Umgebung";
+  // 2026-12-15 (owner "UYGULA B"): not Berlin -> Türkiye / Deutschland / Europa / the city (also a city not in any list)
+  return detectRegion(`${place}
+${fullText || ""}`) || placeAsRegion(place) || "";
 }
 
 // Turkish text when the vision model left it out (translation model, German -> Turkish)

@@ -21,6 +21,7 @@ import { bigRef, formFiles } from "../_lib/big-upload.js";
 import { newsSweep } from "../_lib/news-auto.js";
 import { socialPlanerSweep } from "../_lib/social-planer.js";
 import { inviteDailySweep } from "../_lib/invite-daily.js"; // 2026-11-26 (owner): daily invite card story
+import { autoRegion } from "../_lib/region.js"; // 2026-12-15 (owner "UYGULA B")
 import { cleanLongText, cleanOverlay, cleanText, cleanupExpiredStories, db, ipHash, isAdmin, json, noDb, rateLimited, sha256Hex, parseDeal, storyDeal, storyMediaList, storyTextKey, validAuthor } from "../_lib/util.js";
 
 const HOUR_MS = 3600000;
@@ -188,7 +189,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const headline = polishHeadline(cleanText(form.get("headline"), big ? BIG_HEADLINE : 120));
   // 2026-11-20 (owner): users may write 3x more (1500 instead of 500) and everybody reads the full text.
   const subtext = polishText(cleanLongText(form.get("subtext"), big ? BIG_TEXT : 1500));
-  const kiez = cleanText(form.get("kiez"), 60);
+  // 2026-12-15 (owner "UYGULA B"): admin story left on "Ganz Berlin" but clearly about Türkiye / Deutschland / another city -> that place
+  const kiez = autoRegion(admin, cleanText(form.get("kiez"), 60), headline, subtext);
   const kind = KINDS.includes(form.get("kind")) ? form.get("kind") : "news";
   // Name of the person who shares (needed for the weekly Kiez-Stars)
   const author = cleanText(form.get("author"), 40) || (vip ? cleanText(vip.name, 40) : "") || "Kiez Community";

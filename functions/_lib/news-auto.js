@@ -12,6 +12,7 @@ import { renderNewsImage } from "./news-image.js";
 import { metaDeleteStory } from "./meta-social.js"; // 2026-11-23: edited story -> old Facebook post out
 import { telegramDeleteStory } from "./telegram.js";
 import { tidy } from "./text-polish.js";
+import { detectRegion } from "./region.js"; // 2026-12-15 (owner "UYGULA B"): place of non-Berlin news
 
 export const NEWS_SLOTS = [6, 8, 10, 12, 14, 16, 18, 20, 22];
 export const NEWS_TOPICS = 10; // 2026-11-23 (owner): 10 topics per list (was 5)
@@ -552,7 +553,9 @@ export async function publishItems(env, database, slot, ids, opts = {}) {
     const start = (opts.startAt != null ? Number(opts.startAt) : now) + n * gapMs; // 2026-11-22: auto mode publishes one per step, times from the first
     await database
       .prepare(`INSERT INTO stories (id, headline, subtext, kiez, kind, author, media_key, media_type, duration_hours, status, ip, created_at, approved_at, link, by_admin, media_hash, text_hash, media_extra, deal, cats, overlay) VALUES (?, ?, ?, ?, ?, ?, ?, 'image', 24, 'approved', '', ?, ?, ?, 1, '', '', '[]', '', ?, ?)`)
-      .bind(id, p.title1, subtext.slice(0, 2000), "Ganz Berlin", it.urgent ? "warn" : "news", "My Kiez Berlin", mediaKey, now, start, it.url || "", it.urgent ? "eil,berlin" : /tagesschau$/.test(it.source) ? "deutschland" : "berlin", overlay ? JSON.stringify(overlay) : null)
+      .bind(id, p.title1, subtext.slice(0, 2000), detectRegion(`${p.title1}
+${p.text1 || ""}
+${p.text2 || ""}`) || "Ganz Berlin", it.urgent ? "warn" : "news", "My Kiez Berlin", mediaKey, now, start, it.url || "", it.urgent ? "eil,berlin" : /tagesschau$/.test(it.source) ? "deutschland" : "berlin", overlay ? JSON.stringify(overlay) : null)
       .run();
     it.shares = [...(it.shares || (it.published ? [it.published] : [])), id];
     it.published = id;

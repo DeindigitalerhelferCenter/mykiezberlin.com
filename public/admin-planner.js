@@ -403,6 +403,9 @@ async function plannerUploadAll() {
   const todo = plannerRows.filter((r) => r.status !== "ok");
   const missing = todo.filter((r) => !r.headline.trim());
   if (missing.length) { alert(`${missing.length} story'de başlık eksik.`); return; }
+  // 2026-12-15 (owner "UYGULA B"): a story that stays longer than 48 h is asked once more (e.g. 394 h by mistake)
+  const long = todo.filter((r) => Number(r.end) - Number(r.start) > 48 * 3600000);
+  if (long.length && !confirm(`${long.length} story 48 saatten uzun kalacak:\n` + long.map((r) => `• ${r.headline.trim().slice(0, 50)} – ${Math.round((Number(r.end) - Number(r.start)) / 3600000)} saat`).join("\n") + "\n\nYine de gönderilsin mi? · Trotzdem senden?")) return;
   for (const row of todo) {
     // 2026-11-29 (owner "UYGULA 10"): text the admin typed himself (not filled + checked by the KI) is corrected
     // automatically before sending – grammar, capital letters, punctuation; names stay (same as "🔤 Düzelt")
