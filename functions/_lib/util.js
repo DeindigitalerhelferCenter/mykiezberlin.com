@@ -112,6 +112,14 @@ const MIGRATIONS = [
   // 2026-11-17 (owner): text the admin puts on top of the first video (pictures get the text burned in).
   // JSON { t, x, y, s, c, b } – see cleanOverlay
   `ALTER TABLE stories ADD COLUMN overlay TEXT DEFAULT ''`,
+  // 2026-12-16 (owner "UYGULA 3"): D1 free tier daily read limit (5 Mio rows) was reached – these queries read the whole
+  // table every time (D1 insights: social_items by story_id alone ~4.5 Mio rows/day). Indexes only, no data change.
+  `CREATE INDEX IF NOT EXISTS idx_social_items_story ON social_items(story_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_social_jobs_created ON social_jobs(created)`,
+  `CREATE INDEX IF NOT EXISTS idx_news_slots_created ON news_slots(created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_news_bgs_created ON news_bgs(created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_sponsor_media_admin ON sponsor_media(by_admin, created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_stories_admin_approved ON stories(by_admin, approved_at)`,
 ];
 
 /**

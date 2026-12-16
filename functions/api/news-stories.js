@@ -24,7 +24,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   // 2026-12-08 (owner: "adminde her şey 24 saat açık"): at night (00–06) the night list "<date>-00" (texts are written too)
   if (waitUntil) waitUntil(ensureCurrentSlot(env, database, { write: 1, slot: activeSlot() }).catch(() => {})); else await ensureCurrentSlot(env, database, { write: 1, slot: activeSlot() });
   const day = berlinSlot().day || (berlinSlot().slot || new Date().toISOString().slice(0, 10)).slice(0, 10); // 2026-12-08: Berlin date (UTC was the day before after midnight)
-  const { results } = await database.prepare(`SELECT slot FROM news_slots WHERE slot LIKE ? ORDER BY slot DESC LIMIT 9`).bind(`${day}%`).all();
+  const { results } = await database.prepare(`SELECT slot FROM news_slots WHERE slot >= ? AND slot < ? ORDER BY slot DESC LIMIT 9`).bind(day, `${day}~`) /* 2026-12-16: range instead of LIKE -> uses the primary key (D1 read limit) */.all();
   const slots = [];
   for (const r of results) slots.push(await getSlot(database, r.slot));
   const flags = await readFlags(database);
@@ -140,7 +140,7 @@ export async function onRequestPost({ request, env }) {
     const keep = old ? old.items.filter((x) => x.published) : [];
     const seen = new Set();
     const day = cur.slice(0, 10);
-    const { results: daySlots } = await database.prepare(`SELECT items FROM news_slots WHERE slot LIKE ?`).bind(`${day}%`).all();
+    const { results: daySlots } = await database.prepare(`SELECT items FROM news_slots WHERE slot >= ? AND slot < ?`).bind(day, `${day}~`) /* 2026-12-16: range instead of LIKE (D1 read limit) */.all();
     for (const r of daySlots || []) { try { for (const x of JSON.parse(r.items || "[]")) if (x.orig) seen.add(x.orig); } catch (e) { /* skip */ } }
     const blocked = new Set(await readBlocked(database));
     for (const b of blocked) seen.add(b);
