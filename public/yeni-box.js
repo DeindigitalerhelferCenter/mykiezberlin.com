@@ -42,7 +42,11 @@
 
   var SITE = "https://mykiezberlin.com";
   function urlOf(it) { return SITE + it.link; }
-  function textOf(it) { return it.emoji + " " + it.title + "\n" + it.sub + "\n👉 " + urlOf(it); }
+  var WA_ISLAM = "https://whatsapp.com/channel/0029VbE7uKXFHWqA8OEsS70W"; // 2026-12-17: channel "My Kiez Berlin – İslam"
+  function textOf(it) {
+    return it.emoji + " " + it.title + "\n" + it.sub + "\n👉 " + urlOf(it) +
+      ((it.cats || []).indexOf("islam") >= 0 ? "\n🌙 WhatsApp İslam kanalı: " + WA_ISLAM : "");
+  }
   function copy(t) {
     try { if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t); } catch (e) {}
     try { var a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.left = "-9999px"; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); } catch (e) {}
