@@ -12,6 +12,9 @@ export async function onRequestGet({ request, params, env, waitUntil }) {
   // 2026-11-30 (owner): "Günün Esması" cards live in /assets/esma/ (static), the story list points here
   const esma = /^stories\/esma\/(esma-\d{3}\.webp)$/.exec(key);
   if (esma && env.ASSETS) return env.ASSETS.fetch(new URL("/assets/esma/" + esma[1], request.url));
+  // 2026-12-17 (owner "UYGULA"): voiced esma videos in /assets/esma/video/ – Range header passed on so players can seek
+  const esmaVid = /^stories\/esma\/(esma-\d{3}\.mp4)$/.exec(key);
+  if (esmaVid && env.ASSETS) return env.ASSETS.fetch(new Request(new URL("/assets/esma/video/" + esmaVid[1], request.url), request));
   // 2026-12-03 (owner "UYGULA"): background posters of the daily "Fırsat" story live in /assets/firsat/ (static)
   const firsat = /^stories\/firsat\/((?:bedava|acilis|kupon|market|online|tarif)(?:-\d)?)\.webp$/.exec(key); // 2026-12-09: -3 = owner's templates
   if (firsat && env.ASSETS) return env.ASSETS.fetch(new URL("/assets/firsat/" + firsat[1] + ".webp", request.url));

@@ -5,6 +5,8 @@
   var NAMES = ["Allah", "Er-Rahman", "Er-Rahim", "El-Melik", "El-Kuddüs", "Es-Selam", "El-Mü'min", "El-Müheymin", "El-Aziz", "El-Cebbar", "El-Mütekebbir", "El-Halik", "El-Bari", "El-Musavvir", "El-Gaffar", "El-Kahhar", "El-Vehhab", "Er-Rezzak", "El-Fettah", "El-Alim", "El-Kabıd", "El-Basit", "El-Hafid", "Er-Rafi", "El-Muizz", "El-Müzill", "Es-Semi", "El-Basir", "El-Hakem", "El-Adl", "El-Latif", "El-Habir", "El-Halim", "El-Azim", "El-Gafur", "Eş-Şekur", "El-Aliyy", "El-Kebir", "El-Hafiz", "El-Mukit", "El-Hasib", "El-Celil", "El-Kerim", "Er-Rakib", "El-Mucib", "El-Vasi", "El-Hakim", "El-Vedud", "El-Mecid", "El-Bais", "Eş-Şehid", "El-Hakk", "El-Vekîl", "El-Kaviyy", "El-Metîn", "El-Veliyy", "El-Hamîd", "El-Muhsî", "El-Mübdi", "El-Mu'îd", "El-Muhyi", "El-Mümit", "El-Hayy", "El-Kayyum", "El-Vacid", "El-Macid", "El-Vahid", "El-Ehad", "Es-Samed", "El-Kadir", "El-Muktedir", "El-Mukaddim", "El-Muahhir", "El-Evvel", "El-Ahir", "Ez-Zahir", "El-Batın", "El-Vali", "El-Müteali", "El-Berr", "Et-Tevvab", "El-Müntakim", "El-Afuvv", "Er-Rauf", "Malikül-Mülk", "Zülcelali Vel-İkram", "El-Muksit", "El-Cami", "El-Ganiyy", "El-Muğni", "El-Mani", "Ed-Darr", "En-Nafi", "En-Nur", "El-Hadi", "El-Bedi", "El-Baki", "El-Varis", "Er-Reşid", "Es-Sabur"];
   var START = Date.UTC(2026, 11, 1); // 01.12.2026 = card 001
   var HOUR = 7;                      // new card at 07:00 Berlin time
+  // 2026-12-17 (owner "UYGULA"): card numbers that have a voiced video (TR then DE, zooming card) in /assets/esma/video/esma-NNN.mp4 – the story shows the video instead of the picture
+  var VIDEOS = { 17: 1 };
 
   // Berlin wall-clock parts of a moment (summer/winter time handled by Intl)
   function berlinParts(ms) {
@@ -40,6 +42,7 @@
       headline: "Günün Esması " + e.n + "/100: " + e.name,
       subtext: "99 Esmaül Hüsna – Die 99 schönsten Namen Allahs",
       image: (site || "") + e.img,
+      video: VIDEOS[e.n] ? (site || "") + "assets/esma/video/esma-" + e.nn + ".mp4" : "", // 2026-12-17
       link: "https://mykiezberlin.com/islam/#esma", // 2026-12-02 (owner "UYGULA" 2): button in the story opens the İslam page
       cats: ["islam"], // 2026-12-02 (owner "UYGULA"): own folder "🕌 İslam" (was "berlin")
       esma: e.n,

@@ -108,9 +108,10 @@ export async function onRequestGet({ request, env, waitUntil }) {
   // Picture comes from /media/stories/esma/… which functions/media serves from /assets/esma/ (no R2 copy).
   const e = globalThis.mkEsma ? globalThis.mkEsma.esmaStory(now, "") : null;
   if (e) {
-    const key = "stories/esma/" + e.image.split("/").pop();
-    out.unshift({ id: e.id, headline: e.headline, subtext: e.subtext, kiez: e.kiez, kind: e.kind, author: e.author, media_key: key, media_type: "image",
-      duration_hours: 24, approved_at: now - (24 * 3600000 - e.endsInMs), link: e.link || "", media: [{ key, type: "image", caption: "", overlay: null }], deal: null, cats: e.cats });
+    const key = "stories/esma/" + (e.video || e.image).split("/").pop();
+    const type = e.video ? "video" : "image"; // 2026-12-17 (owner "UYGULA"): voiced esma video replaces the picture when there is one
+    out.unshift({ id: e.id, headline: e.headline, subtext: e.subtext, kiez: e.kiez, kind: e.kind, author: e.author, media_key: key, media_type: type,
+      duration_hours: 24, approved_at: now - (24 * 3600000 - e.endsInMs), link: e.link || "", media: [{ key, type, caption: "", overlay: null }], deal: null, cats: e.cats });
   }
   // 2026-12-02 (owner "UYGULA"): "Tarihte Bugün" card directly after Esma (folder "islam"); picture via functions/media from /assets/tarih/
   const t = await tarihStory(env, now, "").catch(() => null);
