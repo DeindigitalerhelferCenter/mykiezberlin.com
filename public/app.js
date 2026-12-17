@@ -1035,9 +1035,7 @@ function renderStorySlide() {
         </button>
       </div>
 
-      <div class="story-watermark-logo">
-        <img src="assets/images/mykiez_logo_watermark.png" alt="">
-      </div>
+      <!-- story-watermark-logo removed 2026-12-17: videos/cards already carry the logo (double logo) -->
 
       <div class="story-content-view">
         <div class="story-nav-tap story-nav-prev" onclick="prevStory()"></div>

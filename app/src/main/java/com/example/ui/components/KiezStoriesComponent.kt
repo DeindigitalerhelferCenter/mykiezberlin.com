@@ -639,17 +639,7 @@ fun StoryViewerDialog(
                         )
                     }
 
-                    // Plain logo watermark, top right, transparent (same as the saved image and the web)
-                    Image(
-                        painter = painterResource(id = R.drawable.mykiez_logo_watermark),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(top = 10.dp, end = 10.dp)
-                            .fillMaxWidth(0.24f)
-                            .aspectRatio(1f)
-                            .alpha(0.92f)
-                    )
+                    // No logo overlay in the viewer (2026-12-17): videos/cards already carry the logo; saved/shared images are still stamped
                 }
 
                 // Zoom hint overlay for user convenience
