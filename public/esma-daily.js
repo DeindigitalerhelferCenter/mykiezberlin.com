@@ -6,7 +6,7 @@
   var START = Date.UTC(2026, 11, 1); // 01.12.2026 = card 001
   var HOUR = 7;                      // new card at 07:00 Berlin time
   // 2026-12-17 (owner "UYGULA"): card numbers that have a voiced video (TR then DE, zooming card) in /assets/esma/video/esma-NNN.mp4 – the story shows the video instead of the picture
-  var VIDEOS = {}; // 2026-12-17: 17 removed – first video was silent (owner: delete silent everywhere), back after owner OK
+  var VIDEOS = { 17: 1 }; // 2026-12-17: 17 = voiced v2 (no music, Enceladus with echo), owner "UYGULA HEPSINI"
 
   // Berlin wall-clock parts of a moment (summer/winter time handled by Intl)
   function berlinParts(ms) {
