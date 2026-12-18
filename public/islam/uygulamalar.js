@@ -5,7 +5,7 @@
     { key: "peygamberler", t: "Kur'an'da Geçen Peygamberler ve Şahıslar", s: "25 peygamber • 9 şahıs • 350+ resim", tag: "🎬 Video · TR DE FR EN",
       img: "/assets/uygulamalar/peygamberler-tr.webp", href: "/islam/peygamberler/", isNew: "2026-12-13" },
     { key: "kuran26", t: "Kur'an-ı Kerim 26", s: "114 sure • meal • ezan • kıble • tesbih", tag: "📖 Web + Android · Ücretsiz",
-      img: "/assets/uygulamalar/kuran-kerim-26-tr.webp", href: "https://kuran-kerim.bakiciersen.workers.dev/", isNew: "2026-12-18" }
+      img: "/assets/uygulamalar/kuran-kerim-26-tr.webp?v=2", href: "https://kuran-kerim.bakiciersen.workers.dev/", isNew: "2026-12-18" }
   ];
   var box = document.getElementById("uygulamalar"); if (!box) return;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
