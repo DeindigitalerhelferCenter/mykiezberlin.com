@@ -5,7 +5,7 @@
 // Cards are drawn on the server (resvg, Turkish text; Arabic is only on the page – the card font has no Arabic letters).
 import { DRAW, hijriOf, tarihIsoNow } from "./tarih-card.js";
 
-export const GVERSION = "g4"; // g4 2026-12-08: whole verse passage, verse text never cut // g2 2026-12-02: Arabic, paragraphs, no black window // change when the drawing changes -> new picture keys
+export const GVERSION = "g5"; // g5 2026-12-18: date line removed // g4 2026-12-08: whole verse passage, verse text never cut // g2 2026-12-02: Arabic, paragraphs, no black window // change when the drawing changes -> new picture keys
 export const KINDS = ["ayet", "hadis", "dua"];
 const HEAD = { ayet: "GÜNÜN AYETİ", hadis: "GÜNÜN HADİSİ", dua: "GÜNÜN DUASI" };
 
@@ -56,7 +56,7 @@ export async function renderGunCard(iso, g, kind, assets) {
   if (assets.logo) svg += `<image href="data:${assets.logo.mime};base64,${toBase64(assets.logo.bytes)}" x="475" y="100" width="130" height="130" preserveAspectRatio="xMidYMid meet"/>`;
   const before = svg; svg = ""; // text part gets a cheap shadow (DRAW.shadowed)
   svg += txt(540, 318, HEAD[kind], 62, GOLD2, true, "middle");
-  svg += txt(540, 372, d.getUTCDate() + " " + MON[d.getUTCMonth()] + " · " + DAYN[d.getUTCDay()] + (h ? " · " + h.label : ""), 32, SOFT, false, "middle");
+  // 2026-12-18 (owner): no date on Ayet/Hadis/Dua cards any more – cards must be reusable on any day
   svg += `<line x1="260" y1="408" x2="500" y2="408" stroke="${GOLD}" stroke-width="2"/><line x1="580" y1="408" x2="820" y2="408" stroke="${GOLD}" stroke-width="2"/><circle cx="540" cy="408" r="11" fill="none" stroke="${GOLD}" stroke-width="3"/>`;
   const top = 450, bot = H - 215, maxW = W - 200, left = kind === "hadis";
   let ar = kind === "ayet" ? g.ayet.ar : kind === "dua" && g.dua.tur === "kuran" ? g.dua.ar : ""; // hadith prayers: Arabic = whole narration -> only on the page
